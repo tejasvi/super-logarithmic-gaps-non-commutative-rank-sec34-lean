@@ -1,6 +1,6 @@
 # Resolution of the audit findings
 
-The nine parts below answer the nine audits in `AUDIT.md`, in the same order.
+The eleven parts below answer the eleven audits in `AUDIT.md`, in the same order.
 
 # Part 1 (stage 1)
 
@@ -402,3 +402,61 @@ The axiom output is byte-identical to that of the audited build.
   consequence of the classification".
 
 These are documentation edits only, with no rebuild.
+
+# Part 10 (stage 10)
+
+### Audit resolution: Paper III, Sections 3–4, every-field passage (stage 10)
+
+The audit (Part 10 of `AUDIT.md`) found no problem in the Lean statements, proofs or build. It required one wording
+correction in the novelty note (D1) and listed nits (A1/D3, B1/D4, D2) and one optional addition (D5). All
+were applied.
+
+1. **D1 (required), `NOVELTY.md`.** The sentence contrasting this package's filtration argument with the
+   separate package's is replaced. It now says that this package proves the compression part of Lemma 2.1
+   itself, with its own definitions, so that it stays standalone, and that the filtration argument has the
+   same form in both packages (induction on the dimension of the space of entries), in place of the paper's
+   filtration by coordinates and averaging.
+2. **A1/D3.** "Theorem 1.2 (1)–(3) over every field" now reads "the bounds of Theorem 1.2 (1)–(3)" in
+   `AnyField.lean`, `Main.lean` (docstrings), `NOVELTY.md` and `FORMALIZATION.md`. The delta
+   also says that the limit `Δ(r)/log r → ∞` is stated over one infinite field
+   (`defectK_div_log_tendsto_final`) and has no `_anyField` form.
+3. **B1/D4.** Note 21 now says that `U ∩ ker f` has entries in `S ∩ ker f` and is mapped into `W ∩ ker f`, and
+   that no condition on the entries of `W` is needed.
+4. **D2.** The "One field" bullets under Differences now except the `_anyField` forms.
+5. **D5.** "Not formalized" now lists the equality `ncrk_K(L_K) = ncrk_F(L)` for non-algebraic `K/F` (only
+   `≤` is proved, `ncrk_bc_le`).
+
+The docstring edits changed `PaperIII/AnyField.lean` and `PaperIII/Main.lean` (comments only). The package was
+rebuilt from scratch (the final clean build): 33/33 modules, no compiler messages apart from the `#print axioms` output,
+137 declarations with standard axioms only, 8,890 lines. Only those two source files differ from the first clean build.
+
+After the re-verification (PASS), two optional points were applied to the documentation only: the "One field"
+exception now covers all statements of `AnyField.lean`, and a few reflowed lines in the delta and the novelty
+note were rewrapped. No source file changed.
+
+# Part 11 (stage 11)
+
+### Audit resolution: Paper III, Theorem 1.2 (4), slice rank over every field (stage 11)
+
+The audit (Part 11 of `AUDIT.md`) found no problem in the Lean statements, proofs or build, and no change to the Lean
+is needed. It recommended three documentation fixes (D1–D3) and listed optional points (D4, D5, B1). All were
+applied, to the documentation only; no source file changed, so the audited clean build stands.
+
+1. **D1.** "Differences 3", first bullet, now names `SliceRank.lean` as a second exception, alongside
+   `AnyField.lean`.
+2. **D2.** "Differences 4" now lists `2r − 3` for `r ≥ 7` among the bounds stated directly. It also says that
+   the content of `SR_F(T) ≤ 2r − Δ(r)` for one tensor is `sliceRank_le_ncrk` together with `ncrk_bc_eq` and
+   `genRank_eq_crk`.
+3. **D3.** The first "Not formalized" bullet now says the bounds of Theorem 1.2 (1)–(4).
+4. **D4.** The two badly wrapped paragraphs are rewrapped, and so is the long line that the D5 edit created
+   (noted in the re-verification).
+5. **D5.** The novelty note now says that slice rank is defined in some independent Lean projects, around Tao's
+   slice-rank lemma and tensor ranks, and that Mathlib does not define it.
+6. **B1.** Note 22 now says that the `_anyField` forms contain the descent `ncrk_F(M) ≤ ncrk(M)` of Lemma 2.1,
+   which the paper applies before covering.
+
+This package ships together with the earlier every-field step (stage 10: Lemma 2.1 without `PR_F` and the
+`_anyField` forms), whose audit and resolution are included as Part 10 of `AUDIT.md` and Part 10 of `AUDIT_RESOLUTION.md`.
+The logs shipped in `logs/full/` are those of the stage 11 clean build (34 modules), which contains the audited stage 10
+sources unchanged apart from the import of `SliceRank` and the docstring bullet in `Main.lean`, the new axiom
+lines and the new `DEPS.txt` entries.

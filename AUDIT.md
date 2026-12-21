@@ -1,6 +1,6 @@
 # Independent audits: Lean formalization of Paper III, Sections 3–4 (part)
 
-The record was built in nine stages, each audited independently by reading the Lean sources and the
+The record was built in eleven stages, each audited independently by reading the Lean sources and the
 documentation against the paper. The reports are reproduced below, in order:
 
 - **Part 1 (stage 1):** Lemma 3.1 (1), Lemma 3.2, the arithmetic of Theorem 1.2, Lemma 4.1 (1)–(2), and the
@@ -16,14 +16,18 @@ documentation against the paper. The reports are reproduced below, in order:
   classification (version 3 of this record).
 - **Part 8 (stage 8):** Theorem 1.2 (3) beyond its main display: the tower, `Δ(r)/log r → ∞` and the bound
   through `log₂*`.
-- **Part 9 (stage 9, this release):** the classification input itself, proved over every infinite field, and
-  the results of Sections 3–4 over every infinite field with no named input (version 4 of this record, which
-  contains stages 8–9).
+- **Part 9 (stage 9):** the classification input itself, proved over every infinite field, and the results of
+  Sections 3–4 over every infinite field with no named input (version 4 of this record, which contains
+  stages 8–9).
+- **Part 10 (stage 10):** Lemma 2.1 without `PR_F` (field invariance of the minimal compression size), and the
+  bounds of Theorem 1.2 (1)–(3) for matrix spaces over every field, finite or infinite.
+- **Part 11 (stage 11, this release):** Theorem 1.2 (4), the bounds for order-3 slice rank over every field
+  (version 5 of this record, which contains stages 10–11).
 
-Each stage contains the previous one, and stage 9 is the released package. File and line references in
-Parts 1–8 refer to the sources and documentation as they stood at that stage; in particular `FORMALIZATION.md`
+Each stage contains the previous one, and stage 11 is the released package. File and line references in
+Parts 1–10 refer to the sources and documentation as they stood at that stage; in particular `FORMALIZATION.md`
 and `NOVELTY.md` there mean the versions audited at that stage. "The first", "second" and "final clean build"
-refer to the builds of the stage being audited; the logs of the final build of stage 9 are shipped as
+refer to the builds of the stage being audited; only the logs of the clean build of stage 11 are shipped, as
 `logs/full/`.
 
 # Part 1 (stage 1)
@@ -3433,7 +3437,7 @@ The nits are optional.
 ### Re-verification
 
 Scope: the resolution note Part 9 of `AUDIT_RESOLUTION.md`, the current `FORMALIZATION.md` and
-`NOVELTY.md`, the two changed sources, and the new clean build in the logs of the final clean build (`logs/full/`). Method: reading only, as
+`NOVELTY.md`, the two changed sources, and the new clean build in the logs of the final clean build of that stage (not shipped). Method: reading only, as
 before. Nothing in this report above this section was changed.
 
 Versions re-verified (sha256):
@@ -3487,7 +3491,7 @@ Versions re-verified (sha256):
 - The other 31 files of `src/` have the same hashes as in the audited build. The two `SOURCES.sha256` files
   differ only in the lines for `Main.lean` and `Prop33.lean`.
 
-#### (c) Build evidence in the logs of the final clean build (`logs/full/`)
+#### (c) Build evidence in the logs of the final clean build of that stage (not shipped)
 
 - `sha256sum -c` of its `SOURCES.sha256` against `src/` passes for all 33 entries. `src/` holds exactly 33 files,
   and its `DEPS.txt` is identical to `src/DEPS.txt`.
@@ -3565,3 +3569,558 @@ Findings:
   phrase about labs, no infrastructure jargon, and no claims beyond what is proved.
 
 **Verdict: PASS.** No open findings remain.
+
+# Part 10 (stage 10)
+
+### Audit of stage 10: Lemma 2.1 and Theorem 1.2 (1)–(3) over every field (`PaperIII/AnyField.lean`)
+
+Scope: the new module `src/PaperIII/AnyField.lean`, the edits to `src/PaperIII/Main.lean`,
+`src/AxiomsCheck/PaperIIIAxioms.lean` and `src/DEPS.txt`, the logs of the first clean build, and the documents
+`FORMALIZATION.md` and `NOVELTY.md`. I compared against the paper source (lines 80, 132–172,
+224–262) and checked Mathlib lemma statements as text. I did not build anything.
+
+Diff against stage 9: `diff -rq` of the two source trees shows only `PaperIII/AnyField.lean` (new),
+`PaperIII/Main.lean` (one import, one docstring bullet), `AxiomsCheck/PaperIIIAxioms.lean` (12 new
+`#print axioms` lines) and `DEPS.txt` (new line for `AnyField`, plus `AnyField` as a dependency of `Main`).
+Nothing else in the sources changed.
+
+---
+
+### (a) Statements: PASS (one wording nit, shared with (d))
+
+- **`bc K L` is `L ⊗_F K`** (`src/PaperIII/AnyField.lean:39-41`). It is the `K`-span of `{A.map (algebraMap F K) | A ∈ L}`
+  in `Matrix m n K`. Over a field, `L ⊗_F K → Mat(F) ⊗_F K ≅ Mat(K)` is injective, so this span is the paper's
+  `L_K`. The docstring describes it correctly.
+- **`crk (bc (AlgebraicClosure F) L)` is the paper's `crk(L)`.** `crk` (`src/PaperIII/Defs.lean:28-29`) is the sup of
+  ranks of the members of the space. For `bc F̄ L` this is `max_{A ∈ L ⊗ F̄} rank A`, which is the paper's
+  definition (paper line 80). The set is nonempty and bounded by `card n`, so the `sSup` is a maximum.
+- **`IsCompression`/`ncrk` over `K` for `bc K L`** match the paper's `(p, q)`-compressions of `L_K`:
+  `Y = W^⊥` with `p = dim Y`, `q = codim U`. This holds because "`A(U) ⊆ Y` for every `A ∈ L_K`" is
+  equivalent to the paper's `W(A(U)) = 0`.
+- **Lemma 2.1.** `ncrk_bc_le` (`:168`) assumes only `[Algebra F K]`. `ncrk_le_ncrk_bc` and `ncrk_bc_eq`
+  (`:227`, `:343`) also assume `[Algebra.IsAlgebraic F K]`. The paper's Lemma 2.1 is the case `K = F̄` of the
+  second equality, without `PR_F`. The Lean statement is that equality, generalized to every algebraic `K/F`.
+- **The `_anyField` theorems** (`:354-406`).
+  - Hypotheses: `F` is any field, with no `Infinite`, `Fintype` or characteristic assumption. `m n : Type`
+    are finite with decidable equality, and `L` is an `F`-submodule of `Matrix m n F`. The conditions
+    `7 ≤ r`, `1 ≤ r`, `Rseq κ ≤ r`, `tower (κ+4) ≤ r` and `tower 5 < r` are on `r = crk(bc F̄ L)`, as in the
+    paper (Theorem 1.2 (1)–(3), lines 151, 160–163, 165–170).
+  - No hypothesis is vacuous, and there is no hidden extra assumption.
+  - The conclusions bound `ncrk L`, i.e. `ncrk_F(L)` over `F`, as claimed. The paper's `ncrk(L) := ncrk_F̄(L)`
+    and `ncrk_F̄ ≤ ncrk_F`, so these statements are at least as strong as the paper's Theorem 1.2 (1)–(3)
+    upper bounds. For (2) they are exactly the paper's displayed form `ncrk_F(L) = ncrk(L) ≤ …`, minus
+    `PR_F`.
+  - The truncated subtraction `(2r − ncrk L : ℕ)` in (3) does not weaken anything. If `ncrk L > 2r`, the
+    right side is `0` and the statement would be false, so the theorem also implies `ncrk L ≤ 2r`.
+- **Nit A1 (wording).** The summary phrase "Theorem 1.2 (1)–(3) for matrix spaces over every field" is
+  slightly broader than what is proved. The limit statement `Δ(r)/log r → ∞` of Theorem 1.2 (3) has no
+  `_anyField` form: `defectK_div_log_tendsto_final` stays over a fixed infinite field. The table row
+  `FORMALIZATION.md:66` lists the lifted statements precisely and is correct. The phrase occurs at
+  `src/PaperIII/AnyField.lean:12` and `:22-23`, `src/PaperIII/Main.lean:111`, `NOVELTY.md:34-36` and
+  `FORMALIZATION.md:130-131`, `:428-429` and `:471-472`.
+  **Fix:** write "the bounds of Theorem 1.2 (1)–(3)" there, or add "(all its bounds; the limit
+  `Δ(r)/log r → ∞` remains over infinite fields, `defectK_div_log_tendsto_final`)".
+
+### (b) Proofs: PASS with nits
+
+- **Forbidden constructs.** A grep over all 34 source files finds no `sorry`, `admit`, `axiom`,
+  `native_decide`, `set_option`, `implemented_by`, `extern`, `unsafe`, `run_cmd` or `#eval`.
+- **Axioms.** All 12 new declarations (`act`, `blowup_aux`, `blowup`, `ncrk_bc_le`, `ncrk_le_ncrk_bc`,
+  `ncrk_bc_eq` and the six `_anyField` forms) depend on `[propext, Classical.choice, Quot.sound]`
+  (the axiom output of the first clean build, last 12 lines).
+- **The argument is correct.** I checked each step:
+  - `blowup_aux` (`:65-150`) is induction on `d = dim S`.
+    - Base case: `S = ⊥` forces `U = ⊥`.
+    - Step: pick `f` with `f s ≠ 0` for some `s ∈ S`. Then `S' = S ⊓ ker f` has dimension `d`, by
+      rank–nullity of `f|_S` with range `⊤`.
+    - `U' = U ⊓ ker πn` has entries in `S'`, and `act A` maps `U'` into `W' = W ⊓ ker πm`, because
+      `πm ∘ act A = A ∘ πn` (`hact`).
+    - `(πn U, πm W)` is a compression of `L`, which gives `ncrk L ≤ dim πm W + (b − dim πn U)` with
+      `dim πn U ≤ b`.
+    - Adding this to the induction hypothesis, and using rank–nullity on `U` and `W`, gives the
+      `(d+1)`-statement.
+  - `ncrk_le_ncrk_bc` (`:227-340`):
+    - `K₀ = F(S)`, where `S` holds the coordinates of the bases of `U*`, `Y*` and the coefficients `c`. It is
+      finite-dimensional because `K/F` is algebraic.
+    - `u'` is `K₀`-independent, so `dim_{K₀} U = u`; also `dim_{K₀} W ≤ w`.
+    - `L` maps `U` into `W` (expand `A` in the basis `bL`).
+    - `blowup` with `V = K₀`, together with the tower law, gives `e(u + ncrk L) ≤ e(w + b)` with `e > 0`.
+    - Hence `ncrk L ≤ w + b − u`.
+  - `ncrk_bc_le` (`:168-224`): the base change of a minimal compression is a compression of `L_K` of no
+    larger size.
+- **Note 21 against the Lean proof.** Note 21 (`FORMALIZATION.md:372-397`) describes the proof
+  accurately in its structure: the choice of `K₀` and how it differs from the paper, the induction on
+  `dim S` with a linear form, the replacement of the paper's averaging by summation, the final cancellation
+  by `e`, and the use of `ncrk_le_ncrk_bc` at `F̄` with the `_final` forms. It is also mathematically
+  correct.
+- **Nit B1.** `FORMALIZATION.md:389-390` says: "The kernels `U ∩ ker f`, `W ∩ ker f` have entries in
+  `S ∩ ker f`". The Lean proof never constrains the entries of `W`: the only hypothesis is
+  `∀ z ∈ U, ∀ j, z j ∈ S` (`AnyField.lean:67`), and `W ∩ ker f` is just the new target. (The
+  sentence fits the separate package's version, which does require both spaces to have entries in the
+  subspace.)
+  **Fix:** "`U ∩ ker f` has entries in `S ∩ ker f`, of dimension `d − 1`, and `L` maps it into `W ∩ ker f`. No
+  condition on the entries of `W` is needed."
+
+### (c) Build: PASS
+
+- The results file of the first clean build: 33 modules (32 under `PaperIII/` plus `AxiomsCheck/PaperIIIAxioms.lean`), all
+  `rc=0`, then `ALLDONE`. Every module has its own start and end time in this run. The start times respect
+  `DEPS.txt` (no module starts before a dependency ends). The `import` lines of every module match
+  `DEPS.txt` exactly.
+- All 32 `PaperIII_*.out` files are empty. The only non-empty compiler output is
+  `AxiomsCheck_PaperIIIAxioms.out`. Every `*.time` file shows `Exit status: 0` and contains no extra
+  (stderr) lines.
+- `AxiomsCheck_PaperIIIAxioms.out` has 137 lines, one per `#print axioms` line in the same order, with 137
+  distinct names. 132 lines report `[propext, Classical.choice, Quot.sound]` and 5 report
+  `[propext, Quot.sound]`. No other axiom appears.
+- The 137 names are the theorems named in `src/PaperIII/Main.lean` (docstring and declarations) plus
+  `ilog_tower`, `ilog_strictMono`, `blowup_aux` and `act`. This matches `FORMALIZATION.md:7-9`.
+- **Hashes.** The sources match the source hashes of the first clean build for all 34 files, and no source
+  file is missing from the list.
+  - All source modification times precede the build start.
+  - The dependency list recorded with the first clean build is identical to `src/DEPS.txt`.
+
+### (d) Documents: FAIL (one required wording fix), otherwise nits
+
+**D1 (required).** `NOVELTY.md:48-50`: "This package proves the compression part of Lemma 2.1
+independently, with its own definitions and a different form of the filtration argument (induction on the
+dimension of the space of entries)."
+- The sentence follows a sentence about the separate package, so it reads as a contrast with that package.
+  That contrast is false. The separate package's descent (`lean/MLNC/FieldInvB.lean`, theorem `descent`) is
+  itself an induction on the dimension `e` of an `F`-subspace `E₁ ⊆ K` that contains all coordinates. It
+  picks a functional nonzero on `E₁`, passes to kernels, and compares with the image compression. That is
+  the same form as `blowup_aux`.
+- The real contrast is with the paper's filtration by coordinates in an `F`-basis plus averaging. Note 21
+  states that contrast correctly.
+- "Independently" also overstates. The stage 10 descent follows the same construction: the same generator set,
+  and the same basis and coefficient extraction. The wording at `FORMALIZATION.md:480-482`
+  ("proves the compression part of Lemma 2.1 itself, with its own definitions, so that it stays standalone")
+  is accurate.
+- **Fix:** replace the sentence with: "This package proves the compression part of Lemma 2.1 itself, with its
+  own definitions, so that it stays standalone. The filtration argument has the same form in both packages
+  (induction on the dimension of the space of entries), in place of the paper's filtration by coordinates and
+  averaging."
+
+**D2 (nit, stale).** `FORMALIZATION.md:413-417` ("One field"). The bullets "Matrix-space statements are
+over one field `K`, and `crk` is the largest rank over `K`" and "… the matrix-space forms of Theorem 1.2
+(1)–(3) assume `K` infinite" are no longer true for the `_anyField` forms. Those take `L` over `F` and `crk`
+over `F̄`, and do not assume `F` infinite.
+**Fix:** add "except the `_anyField` forms (`AnyField.lean`), which take a matrix space over any field `F` and
+its commutative rank over `F̄`", and "(except the `_anyField` forms)" after "Theorem 1.2 (1)–(3)".
+
+**D3 (nit).** Same as A1: the phrase "Theorem 1.2 (1)–(3) … over every field" leaves out the limit statement.
+Fix as in A1.
+
+**D4 (nit).** Same as B1: note 21 says `W ∩ ker f` has entries in `S ∩ ker f`. Fix as in B1.
+
+**D5 (optional).** The paper's abstract says that minimal compression size "is invariant under arbitrary field
+extensions". Lemma 2.1 and the Lean prove equality only for algebraic extensions, and `≤` for every
+extension. The documents do not claim more, but a reader comparing with the abstract may assume more.
+**Fix:** add under "Not formalized": "equality `ncrk_K(L_K) = ncrk_F(L)` for non-algebraic `K/F` (only `≤`,
+`ncrk_bc_le`)".
+
+**Checked and accurate:**
+- The counts: 137 declarations (stage 9 had 125, plus 12 new), and 33 modules (32 + 1).
+- The removal of every "Lemma 2.1 not formalized" and "finite fields not covered" claim. The updated
+  "Not formalized" items at `FORMALIZATION.md:469-476` are correct.
+- The `bc`, `act` and `crk`/`ncrk` identifications at `FORMALIZATION.md:25-31`.
+- Table rows 63-66. Row 66's list of lifted statements matches the six theorems.
+- The Mathlib claim in `NOVELTY.md:42-45`: `linearIndependent_algebraMap_comp_iff` exists at this commit
+  and is used at `AnyField.lean:180`.
+- The description of the separate package's Lemma 2.1:
+  - `lem_field_invariance` proves `partitionRank M = ncrk_F = ncrk_F̄` for `d = 1`, and `ncrk_le_ncrk_ext` covers
+    every algebraic `K/F`.
+  - Its finite subextension is generated by the coordinates of both bases and the coefficients `λ_{tik}`. It
+    is built as `Algebra.adjoin`, which equals the generated subfield because the generators are
+    algebraic. So "the same choice of a finite subextension" is fair.
+- **Wording rules.** Neither document contains any of the excluded terms, internal names, absolute paths or
+  infrastructure jargon. The new docstrings in `AnyField.lean` and `Main.lean` are also clean.
+
+### (e) Mathematical soundness of the every-field claim: PASS
+
+- **`Algebra.IsAlgebraic F (AlgebraicClosure F)`** is a global instance
+  (`AlgebraicClosure.isAlgebraic`, Mathlib `FieldTheory/IsAlgClosed/AlgebraicClosure.lean:179`). It uses the
+  canonical `Algebra F (AlgebraicClosure F)`, the same instance that `bc (AlgebraicClosure F) L` elaborates
+  with, so no instance mismatch is possible.
+- **`Infinite (AlgebraicClosure F)`.** The `_final` theorems need `[Infinite K]`
+  (`src/PaperIII/FinalForms.lean:28`). The instance comes from `AlgebraicClosure.isAlgClosed` (`:203`) together
+  with `instance [IsAlgClosed K] : Infinite K` (Mathlib `FieldTheory/IsAlgClosed/Basic.lean:381`). The module
+  compiled with no messages, so it was synthesized. No `Infinite F` is required anywhere in
+  `AnyField.lean`.
+- **Tower law.**
+  - `Module.finrank_mul_finrank` (Mathlib `LinearAlgebra/Dimension/Free.lean:68`:
+    `finrank F K * finrank K A = finrank F A`) is applied with `A = U` and `A = W`, which are
+    `K₀`-subspaces seen as `F`-spaces. This gives `dim_F U = e·u` and `dim_F W = e·dim_{K₀} W ≤ e·w`.
+  - The cancellation needs `e > 0`. That comes from `Module.finrank_pos`, using
+    `FiniteDimensional F K₀` (`IntermediateField.finiteDimensional_adjoin`, with integrality from
+    algebraicity). The same instance feeds `blowup`'s `[FiniteDimensional F V]`. So the inequality is not
+    the degenerate `finrank = 0` case.
+- **The chain is sound.** It is `ncrk_F(L) ≤ ncrk_F̄(L_F̄)` (descent), then
+  `ncrk_F̄(L_F̄) ≤ bound(crk(L_F̄))` (the `_final` theorems over the infinite field `F̄`, applied to the
+  matrix space `bc F̄ L` with the same index types `m`, `n`).
+- **Informational, about the paper.** The abstract says the filtration lemma gives invariance "under arbitrary
+  field extensions". Lemma 2.1 as stated and proved (lines 224–262) covers only `F̄`, or algebraic
+  extensions. Non-algebraic extensions need an extra step (for example, comparing `F̄ ⊆ K̄` by a
+  Nullstellensatz argument, or citing FR04). This does not affect any stage 10 claim.
+
+---
+
+### Overall verdict
+
+The Lean deliverable passes. The statements are faithful to the paper's Lemma 2.1 (without `PR_F`) and to
+the upper bounds of Theorem 1.2 (1)–(3) over every field, with `crk` over `F̄`. The proofs are correct, use
+only standard axioms, and contain no forbidden constructs. The build is clean, and the hashes match the
+current sources.
+
+The documents need one required wording correction (D1, the comparison with the separate package in
+`NOVELTY.md:48-50`) and should take the nits A1/D3, B1/D4 and D2 (D5 optional).
+
+**Overall: PASS after D1 is fixed.** The Lean needs no changes. The only Lean-side edits suggested are the
+docstring wording of A1 in `AnyField.lean` and `Main.lean`, which would require a rebuild only if applied
+to the sources.
+
+---
+
+### Re-verification
+
+Scope: Part 10 of `AUDIT_RESOLUTION.md`, the revised `NOVELTY.md` and `FORMALIZATION.md`, the
+revised docstrings in `src/PaperIII/AnyField.lean` and `src/PaperIII/Main.lean`, and the new clean build
+the logs of the final clean build of that stage (not shipped).
+
+#### (1) Fixes: all applied correctly, no new inaccuracy
+
+- **D1** (`NOVELTY.md:46-53`). The contrast with the separate package is gone. The new text says this
+  package proves the compression part "itself, with its own definitions, so that it stays standalone". It
+  also says the filtration argument "has the same form in both packages (induction on the dimension of the
+  space of entries), in place of the paper's filtration by coordinates and averaging". This matches
+  `blowup_aux` and the separate package's `descent`.
+- **A1/D3.** The summary phrase now reads "the bounds of Theorem 1.2 (1)–(3)" everywhere I flagged it:
+  - `src/PaperIII/AnyField.lean:12` and `:23-24`;
+  - `src/PaperIII/Main.lean:111`;
+  - `NOVELTY.md:34-36` and `:51`;
+  - `FORMALIZATION.md:66`, `:130-131`, `:432-433` and `:476-477`.
+
+  `FORMALIZATION.md:132-133` adds that the limit `Δ(r)/log r → ∞` is stated for the least defect
+  over one infinite field (`defectK_div_log_tendsto_final`) and has no `_anyField` form. This is correct.
+- **B1/D4** (`FORMALIZATION.md:391-392`). Note 21 now says that `U ∩ ker f` has entries in
+  `S ∩ ker f`, of dimension `d − 1`, that `L` maps it into `W ∩ ker f`, and that no condition on the
+  entries of `W` is needed. This matches `AnyField.lean:65-150`.
+- **D2** (`FORMALIZATION.md:416-421`). Both "One field" bullets now except the `_anyField` forms. This
+  is correct.
+  - Optional nit: the Lemma 2.1 statements `ncrk_bc_le`, `ncrk_le_ncrk_bc` and `ncrk_bc_eq` also involve two
+    fields. "except the statements of `AnyField.lean`" would cover them as well. This is not an inaccuracy,
+    since those results are about field extensions by definition.
+- **D5** (`FORMALIZATION.md:478-479`). "Not formalized" now lists equality for non-algebraic `K/F`
+  (only `≤`, `ncrk_bc_le`). This is correct.
+- **Cosmetic only, no fix required:**
+  - Some reflowed lines break oddly or run long: `src/PaperIII/Main.lean:111-113` ("finite or / infinite,"),
+    `FORMALIZATION.md:392` (176 characters), `:433-434`, and `NOVELTY.md:52`.
+  - All render correctly as Markdown or docstrings.
+- **Wording rules.** The revised documents and Part 10 of `AUDIT_RESOLUTION.md` contain none of the excluded terms,
+  internal names, absolute paths or infrastructure jargon.
+
+#### (2) Source changes: comment-only
+
+- The source hashes of the first and the final clean builds differ only in `./PaperIII/AnyField.lean`
+  and `./PaperIII/Main.lean`.
+- I compared both files against the exact copies submitted for the first build, whose hashes `642d808b…` and
+  `8527166a…` equal the audited ones. The differences are:
+  - `AnyField.lean`: lines 12-13 and 23-25, inside the module docstring `/-! … -/` (lines 8-26);
+  - `Main.lean`: line 111, split into 111-112, inside the module docstring (lines 20-117).
+- No declaration, statement, proof, import or attribute changed. `DEPS.txt` and
+  `AxiomsCheck/PaperIIIAxioms.lean` are unchanged.
+
+#### (3) The final clean build is clean
+
+- The results file of the final clean build: 33 modules, all `rc=0`, then `ALLDONE`. Every module was recompiled in this run,
+  and the start times respect `DEPS.txt`.
+- All 32 `PaperIII_*.out` files are empty, and only `AxiomsCheck_PaperIIIAxioms.out` is non-empty. Every
+  `*.time` file shows `Exit status: 0` with no extra (stderr) lines.
+- `AxiomsCheck_PaperIIIAxioms.out` has 137 lines: 132 report `[propext, Classical.choice, Quot.sound]` and 5
+  report `[propext, Quot.sound]`. It is byte-identical to the axiom output of the first clean build.
+- **Hashes.**
+  - The sources match the source hashes of the final clean build for all 34 files.
+  - The dependency list recorded with the final clean build equals `src/DEPS.txt`.
+  - The source modification times precede the build start.
+- No `sorry`, `axiom`, `native_decide` or `set_option` appears in the sources.
+
+#### (4) Part 10 of `AUDIT_RESOLUTION.md` is accurate
+
+- Items 1-5 describe the applied fixes correctly.
+- The claims "comments only", "33/33 modules", "no compiler messages apart from the `#print axioms` output",
+  "137 declarations with standard axioms only" and "only those two source files differ from the first clean
+  build" are all verified above.
+- "8,890 lines" equals the total line count of the 33 `.lean` sources.
+
+#### Re-verification verdict
+
+**PASS.** All required and optional fixes are applied correctly and introduce no new inaccuracy. The source
+changes are comment-only, and the final clean build is clean with 137 standard-axiom declarations and hashes
+matching the current sources. The resolution note is accurate.
+
+All five areas are now PASS: (a) statements, (b) proofs, (c) build, (d) documents and (e) soundness. The
+remaining items are one optional wording nit (D2 scope) and cosmetic line wrapping.
+
+# Part 11 (stage 11)
+
+### Audit of stage 11: Theorem 1.2 (4), order-3 slice rank over every field (`PaperIII/SliceRank.lean`)
+
+Scope: the new module `src/PaperIII/SliceRank.lean`, the edits to `src/PaperIII/Main.lean`,
+`src/AxiomsCheck/PaperIIIAxioms.lean` and `src/DEPS.txt`, the logs of the clean build (`logs/full/`), and the documents
+`FORMALIZATION.md` and `NOVELTY.md`. I compared against the paper source (line 80, the slice-rank
+paragraph at line 128, Theorem 1.2 at lines 132–172 with part (4) at lines 161–166, and the proof of part (4)
+at line 612) and checked the Mathlib lemmas used as text at commit `56a00585`. I did not build anything.
+
+Diff against stage 10: `diff -r` of the two source trees shows only:
+- `PaperIII/SliceRank.lean` (new);
+- `PaperIII/Main.lean`: one `public import PaperIII.SliceRank` and one five-line docstring bullet;
+- `AxiomsCheck/PaperIIIAxioms.lean`: 10 new `#print axioms` lines (`sliceRank_le_card`, `sliceRank_spec`,
+  `sliceRank_le_ncrk`, `genRank_eq_crk` and the six bounds);
+- `DEPS.txt`: a new line `PaperIII/SliceRank.lean PaperIII/AnyField.lean`, and `SliceRank` added to `Main`'s line.
+
+Nothing else in the sources changed. The import matches the `DEPS.txt` line.
+
+---
+
+### (a) Statements: PASS
+
+- **`IsSlice`** (`src/PaperIII/SliceRank.lean:42-45`) is the standard rank-1 slice. Its three disjuncts are
+  `S_{ijk} = u_i M_{jk}`, `u_j M_{ik}` and `u_k M_{ij}`, with `u` and `M` taking values in `F`. This is the
+  paper's "tensors of the form `u ⊗ M` along any of the three modes" (main.tex:128). The zero tensor counts as
+  a slice (`u = 0`). That is harmless for a minimum.
+- **`sliceRank`** (`:48-49`) is `sInf {s | ∃ f : Fin s → tensor, (∀ t, IsSlice (f t)) ∧ ∑ t, f t = T}`. It
+  is not degenerate.
+  - The set is nonempty for finite `a`. `sliceRank_spec` (`:67-78`) exhibits the decomposition
+    `T = ∑_i e_i ⊗ T_{i,·,·}` into `card a` mode-1 slices and applies `Nat.sInf_mem`. So the value is an
+    attained minimum.
+  - `sliceRank_le_card` (`:57-63`) shows that no decomposition indexed by any finite type is shorter.
+  - Together the two results characterize `sliceRank T` as the least length of a slice decomposition with
+    entries in `F`. That is `SR_F(T)`.
+  - Junk value: the definition itself needs no `Fintype`. For index types that are all infinite, the set can
+    be empty and `sInf ∅ = 0`. No stated result depends on this. Every bound assumes `a`, `b`, `c` finite,
+    and `sliceRank_le_ncrk` (which omits `Fintype a`) builds a decomposition explicitly.
+- **`slice` and `pencil`** (`:35`, `:38-39`). The slices are taken along the first mode, `T_{i,·,·} ∈ Mat_{b×c}`.
+  `pencil T` is their `F`-span, i.e. `{M(x) : x ∈ F^a}` with `M(x) = ∑ᵢ xᵢ T_{i,·,·}`. This is the paper's
+  `L := M(F^a)` (main.tex:612) in the paper's orientation: columns are indexed by `c`, and the compression
+  data `U ≤ F^c`, `Y ≤ F^b` give `p = dim Y`, `q = codim U` (`src/PaperIII/Defs.lean:31-38`).
+- **`genRank K T`** (`:52-53`) is `sSup {rank(∑ᵢ xᵢ • T_i^K) : x ∈ K^a}`. The ranks are bounded by `card c`
+  and the set is nonempty, so the `sSup` is a maximum. At `K = AlgebraicClosure F` this is exactly the paper's
+  `r := max_{x ∈ F̄^a} rank M(x)` (main.tex:161). `genRank_eq_crk` (`:146-147`) identifies it with
+  `crk (bc K (pencil T))` for every extension `K`, and hence with the paper's `crk(L)` (main.tex:80) at `K = F̄`.
+- **The bounds** (`:184-239`) take any field `F`, with no `Infinite`, characteristic or perfectness
+  assumption. The index types `a b c : Type` are finite, with `DecidableEq b`, `DecidableEq c`. These are data
+  instances that are not mentioned in the statements and are needed only by the `_anyField` lemmas, so they
+  are harmless.
+  - `sliceRank_le_ncrk`: `SR_F(T) ≤ ncrk_F(pencil T)`, the paper's covering statement (main.tex:128).
+  - `sliceRank_le_H12`: `SR_F(T) ≤ H₁₂(r)`, with no `r ≥ 1` hypothesis. This is correct and slightly
+    stronger. At `r = 0` every slice is `0`, so `T = 0` and `SR = 0 = H₁₂(0)`.
+  - `sliceRank_le_two_mul_sub_three`: `SR + 3 ≤ 2r` for `r ≥ 7`. This is the paper's `2r − Δ(r)` together
+    with `Δ(r) ≥ 3` for `r ≥ 7` (Theorem 1.2 (1)).
+  - `sliceRank_log_bound`: `SR + (⌊log₂ r⌋/3 + 1 + 1_{r≥7}) ≤ 2r` for `r ≥ 1`. `Nat.log 2 r / 3` equals
+    `⌊(log₂ r)/3⌋`, which is the paper's second term in the `min`.
+  - `sliceRank_superlog`: `c_κ ∏_{j=1}^{κ} log₂^{(j)} r ≤ (2r ∸ SR : ℝ)` for `κ ≥ 1`, `r ≥ R_κ`. This is the
+    last display of part (4).
+  - `sliceRank_superlog_tower` and `sliceRank_logstar`: the forms for `r ≥ T_{κ+4}` and through `log₂*` for
+    `r > T_5`. The paper's part (4) implies them through `2r − Δ(r)` and part (3).
+  - Truncated subtraction does not weaken the statements. If the left side is positive, `2r ∸ SR ≥ LHS > 0`
+    gives the real inequality. If it is not positive, the paper's form follows from `SR ≤ H₁₂(r) ≤ 2r`.
+  - The `min(H₁₂(r), …)` of the paper is given by the two separate bounds.
+- **Non-vacuity.** Take `a = 1` and `T_{1,·,·} = I_n`. Then `genRank = n`, so each hypothesis `r ≥ 1`, `r ≥ 7`,
+  `r ≥ R_κ`, `r ≥ T_{κ+4}`, `r > T_5` is satisfiable. For tensors with `a`, `b`, `c` much larger than `r`, the
+  trivial bound `SR ≤ min(a, b, c)` is far weaker than these bounds.
+- **Relation to `SR_F(T) ≤ 2r − Δ(r)`.** That form is not stated, and `FORMALIZATION.md:462-465`
+  (Differences 4) describes this correctly: `M(r)` over all fields is not defined in the package. Its content
+  for a single tensor is `SR_F(T) ≤ ncrk_F(M) = ncrk(M_{F̄})`, with `crk(M_{F̄}) = r`, which is `≤ M(r)` by the
+  definition of `M`. In Lean this is `sliceRank_le_ncrk` with `ncrk_bc_eq` and `genRank_eq_crk`, all in the
+  package. Every explicit bound of part (4) is stated directly.
+- Informational: `a b c : Type` is universe 0, inherited from `bc`'s `{m n : Type}`. Every finite index set is
+  equivalent to some `Fin n`, so this is not a mathematical restriction. No fix needed.
+
+### (b) Proofs: PASS
+
+- **Forbidden constructs.** A grep over all 34 source files finds no `sorry`, `admit`, `axiom` (other than
+  `#print axioms`), `native_decide`, `set_option`, `implemented_by`, `extern`, `unsafe`, `opaque`, `run_cmd`,
+  `#exit`, `elab`, `macro` or `syntax`. `SliceRank.lean` imports only `PaperIII.AnyField`.
+- **Axioms.** All 10 new declarations depend on `[propext, Classical.choice, Quot.sound]` (the last 10 lines
+  of `logs/full/AxiomsCheck_PaperIIIAxioms.out`).
+- **The argument is correct.** I checked each step.
+  - `sliceRank_le_ncrk` (`:89-142`):
+    - Take a minimal compression `(U, Y)` via `Nat.sInf_mem`. The set is nonempty by `(⊤, ⊤)`, and `ncrk`
+      equals `dim Y + (card c − dim U)`.
+    - Take a complement `U'` (`Submodule.exists_isCompl`, Mathlib/LinearAlgebra/Basis/VectorSpace.lean:280),
+      so `dim U + dim U' = card c` (`Submodule.finrank_add_eq_of_isCompl`,
+      Mathlib/LinearAlgebra/FiniteDimensional/Lemmas.lean:249).
+    - Split `e_k = α_k + β_k`. Then `T_{ijk} = (T_i e_k)_j = (T_i α_k)_j + (T_i β_k)_j`
+      (`Matrix.mulVec_single_one`).
+    - `T_i α_k ∈ Y`, since `T_i ∈ pencil T` and `α_k ∈ U`. Expanding it in a basis `(y_s)` of `Y` gives the
+      `dim Y` mode-2 slices `(y_s)_j γ_s(i,k)`.
+    - Expanding `β_k` in a basis `(v_l)` of `U'` gives the `dim U'` mode-3 slices `δ_l(k) (T_i v_l)_j`.
+    - The slice witnesses (`:116-118`) match the second and third disjuncts of `IsSlice` exactly. The count
+      `dim Y + dim U' = ncrk` closes by `omega`.
+  - `genRank_eq_crk` (`:146-173`): `bc K (pencil T) = span_K {T_i^K}`. For `⊆`, `span_induction` uses the
+    map being additive and `F`-semilinear. For `⊇`, it uses `map_mem_bc`. Then
+    `Submodule.mem_span_range_iff_exists_fun` identifies the carrier with `{∑ xᵢ T_i^K}`, and the two `sSup`s
+    coincide by `Set.range_comp`. Nothing is assumed about `K`.
+  - The six bounds rewrite `genRank` to `crk (bc F̄ (pencil T))` and compose `sliceRank_le_ncrk` with the
+    corresponding `_anyField` lemma (`src/PaperIII/AnyField.lean:354-406`, audited with stage 10). The
+    super-logarithmic bounds use `Nat.sub_le_sub_left`.
+- **Note 22** (`FORMALIZATION.md:415-424`) describes these proofs accurately: the complement, the
+  decomposition `e_k = α_k + β_k`, the mode-2 slices from `Y` and mode-3 slices from `U'`, the span argument for
+  `genRank_eq_crk`, and the final composition.
+  - The paper (main.tex:612) takes the `F`-defined compression of size `ncrk(L)` from Lemma 2.1 and covers by
+    adapted bases. The Lean takes a minimal compression over `F` (`ncrk_F`) and then applies the descent
+    `ncrk_F ≤ ncrk_{F̄}` inside the `_anyField` forms. This is the same argument with the two steps in the
+    other order.
+  - Optional nit B1: the last bullet of note 22 could say so. **Fix:** "The bounds then follow from the
+    `_anyField` forms applied to the pencil (they contain the descent `ncrk_F(M) ≤ ncrk(M)` of Lemma 2.1, which
+    the paper applies before covering)."
+
+### (c) Build: PASS
+
+- `logs/full/RESULTS.txt` lists all 34 modules with `rc=0`, between `START` and `ALLDONE`. Every `.time`
+  file records `Exit status: 0`. All 34 compile commands write into this build's own fresh output directory.
+  `SliceRank` starts after `AnyField` ends, and `Main` after `SliceRank`.
+- Every `.out` file is empty except `AxiomsCheck_PaperIIIAxioms.out`, so there are no compiler messages.
+  That file has exactly 147 lines, each of the form `'PaperIII.<name>' depends on axioms: …`:
+  - 142 with `[propext, Classical.choice, Quot.sound]`;
+  - 5 with `[propext, Quot.sound]`;
+  - in the same order as the 147 `#print axioms` lines of `src/AxiomsCheck/PaperIIIAxioms.lean`, with no
+    duplicates.
+- The sources match the source hashes recorded with the clean build: OK for all 35 entries: 34 `.lean` files and
+  `DEPS.txt`. These are all the files in `src/`. The hashes of the source copy that was built, recorded at
+  build time, are identical to those hashes. `logs/full/DEPS.txt` is identical to `src/DEPS.txt`.
+- **The description of the 147 printed names holds** (`FORMALIZATION.md:7-9`). I compared them by
+  script with the identifiers in `src/PaperIII/Main.lean`.
+  - Every printed name except `ilog_tower`, `ilog_strictMono`, `blowup_aux` and `act` occurs in the `Main.lean`
+    summary. `alt3Classification` occurs as `alt3Classification : Alt3Classification K`.
+  - Every theorem named there is printed. The only declared names in the summary that are not printed are the
+    definitions `crk`, `ncrk`, `tower`, `logstar`, `BlockStep` and `Bootstrap`, which "the theorems listed"
+    excludes.
+  - The count is 137 + 10 = 147.
+
+### (d) Documents: PASS with nits
+
+Checked and correct:
+- The counts: 147 declarations (`:7`); 34 modules, 33 under `PaperIII/` (`:522`, matching the 33 files).
+- The new Definitions paragraph (`:33-41`) and table rows `:77-78`.
+- The cross-reference to note 22 (`:145`). Notes 1–22 and Differences 1–6 are numbered consecutively, and
+  "note 14", "note 20", "note 21" and "note 22" point to the right notes.
+- No document or source refers to a Differences item by number, only "(see Differences)" at `:60`, so the
+  renumbering 4→5, 5→6 broke nothing.
+- "Theorem 1.2 (4) (slice rank)" is correctly removed from "Not formalized" (`:513`).
+- The `Main.lean` bullet (`src/PaperIII/Main.lean:117-121`) and the `SliceRank.lean` docstrings are accurate.
+- The NOVELTY bullet `NOVELTY.md:38-39` is accurate. "Mathlib does not define [slice rank]" holds: a
+  grep of Mathlib at `56a00585` for `slice rank`, `sliceRank` and `slice_rank` finds nothing.
+
+Public-record wording: PASS.
+- Neither document contains the excluded qualifiers or a generic reference to labs.
+- There are no lane, agent, session or build-round names, no absolute paths and no infrastructure jargon.
+
+Findings (all nits; none makes a claim false):
+
+- **D1 (stale exception), `FORMALIZATION.md:441-444`** (Differences 3, first bullet). "Matrix-space
+  statements are over one field `K`, … except the statements of `AnyField.lean`". `SliceRank.lean` is now a
+  second exception: `genRank_eq_crk` relates the pencil over `F` to its base change to any extension `K`, and
+  the `sliceRank_*` bounds take a tensor over any field `F` with `r` taken over `F̄`. After the stage 10
+  resolution this bullet was meant to cover every two-field statement.
+  **Fix:** "… except the statements of `AnyField.lean` and `SliceRank.lean`: … the `_anyField` forms take a
+  matrix space over any field `F` and its commutative rank over `F̄`, and the slice-rank bounds take a tensor
+  over any field `F` and `r = max_{x ∈ F̄^a} rank M(x)`."
+- **D2 (incomplete list), `FORMALIZATION.md:462-465`** (Differences 4). The list of bounds "stated
+  directly" omits `SR_F(T) ≤ 2r − 3` for `r ≥ 7` (`sliceRank_le_two_mul_sub_three`). Table row `:78` lists that
+  bound under Theorem 1.2 (4).
+  **Fix:** add "and `2r − 3` for `r ≥ 7` (from `Δ(r) ≥ 3`)". Optionally also add: "Its content for one tensor,
+  `SR_F(T) ≤ ncrk_F(M) = ncrk(M)` with `crk(M) = r`, is `sliceRank_le_ncrk` with `ncrk_bc_eq` and
+  `genRank_eq_crk`."
+- **D3 (incomplete), `FORMALIZATION.md:503-506`** ("Not formalized", first bullet). "Over a finite
+  field `F` they are not needed for the bounds of Theorem 1.2 (1)–(3)". This now also holds for (4).
+  **Fix:** "… for the bounds of Theorem 1.2 (1)–(4): those are obtained over `F̄` and carried to `F` by
+  Lemma 2.1 (the `_anyField` forms, and for slice rank `SliceRank.lean`)."
+- **D4 (cosmetic, line wrap).** The edits left short lines at `FORMALIZATION.md:513` ("… the
+  partition-rank bound of" followed by a break) and `NOVELTY.md:4-6` ("tensor). No" followed by
+  "statement …"). They render correctly in Markdown. **Fix:** rewrap both paragraphs.
+- **D5 (vague attribution), `NOVELTY.md:57`.** The sentence reads "Slice rank appears in other Lean
+  developments around the slice-rank method for cap sets."
+  - The best-known cap set formalization (Lean 3, 2019) follows Ellenberg–Gijswijt's original formulation,
+    not slice rank. As far as I could tell from keyword searches, it does not define slice rank.
+  - Keyword searches do return several independent Lean 4 repositories that define slice rank: around Tao's
+    slice-rank lemma, and in tensor-rank projects. I did not inspect them.
+  - The sentence is plausible but imprecise. **Fix (optional):** "Slice rank is defined in some independent
+    Lean projects (around Tao's slice-rank lemma and tensor ranks); Mathlib does not define it."
+  - The following claim, "no Lean result bounding slice rank by minimal compression size or by the generic
+    rank of the slice pencil", is consistent with what I found.
+
+### (e) Mathematical soundness of the every-field claim: PASS
+
+- **What is bounded.** `sliceRank T` uses slices `u ⊗ M` with `u`, `M` valued in `F`, so it is `SR_F(T)`, as in
+  the paper. In general `SR_F(T) ≥ SR_{F̄}(T)`, so bounding `SR_F` is the stronger statement, and it is the one
+  proved.
+- **The chain** has three links, each proved in the package:
+  1. `SR_F(T) ≤ ncrk_F(pencil T)` (`sliceRank_le_ncrk`, every field).
+  2. `ncrk_F(pencil T) ≤ ncrk_{F̄}(bc F̄ (pencil T))` (descent `ncrk_le_ncrk_bc`, Lemma 2.1, audited with stage 10),
+     followed by the `_final` bounds over the infinite field `F̄`.
+  3. `crk(bc F̄ (pencil T)) = genRank F̄ T` (`genRank_eq_crk`).
+
+  Nothing requires `F` infinite, perfect or of any characteristic.
+- **The transfer `genRank = crk(bc …)`** is correct. `bc K L` is the `K`-span of the images of `L`. When `L` is
+  spanned by the slices, that span equals the `K`-span of the images of the slices: the image map is additive
+  and sends `r • A` to `algebraMap r • A^K`. Its members are therefore exactly the `M(x)`, `x ∈ K^a`, and the
+  two suprema range over the same set of ranks. This is the paper's identification
+  `crk(L) = max_{A ∈ L ⊗ F̄} rank A = max_{x ∈ F̄^a} rank M(x)` (main.tex:80, :161).
+- **Orientation.** The pencil is `b × c` with compressions `U ≤ F^c`, `Y ≤ F^b`. A compression of size `p + q`
+  yields `p` slices along the second mode and `q` along the third, exactly as in the paper's covering remark.
+
+### Overall verdict
+
+**PASS.** The new module states Theorem 1.2 (4) faithfully: the standard order-3 slice rank over `F`, attained
+and not degenerate; `r` taken over `F̄`; all explicit bounds of part (4) together with their tower and `log₂*`
+forms; no hidden hypotheses. The proofs are correct and use only the standard axioms. The clean build matches
+the current sources. No Lean change is needed. The document nits D1–D3 are recommended. D4, D5 and B1 are
+optional.
+
+---
+
+### Re-verification
+
+I checked the documentation fixes listed in Part 11 of `AUDIT_RESOLUTION.md` against `FORMALIZATION.md`
+and `NOVELTY.md` (diffed again against the stage 10 versions) and re-ran the source hash check.
+
+**(1) The fixes are applied correctly and add no inaccuracy.**
+- **D1** (`FORMALIZATION.md:442-446`). The "One field" exception now covers `AnyField.lean` and
+  `SliceRank.lean`. It says that `genRank_eq_crk` relates a space over `F` to its base change, and that the
+  slice-rank bounds take a tensor over any field `F` with `r = max_{x ∈ F̄^a} rank M(x)`. Correct.
+- **D2** (`:464-469`). Differences 4 now lists `2r − 3` for `r ≥ 7`. It adds that the paper's form, for one
+  tensor, amounts to `SR_F(T) ≤ ncrk_F(M) = ncrk(M)` with `crk(M) = r`, given by `sliceRank_le_ncrk`,
+  `ncrk_bc_eq` and `genRank_eq_crk`. This is correct: `ncrk(M) ≤ M(r)` holds by the definition of `M`, and
+  `ncrk(M)` is the paper's `ncrk` over `F̄`, matching the notation fixed at `:29-31`.
+- **D3** (`:508-510`). "Not formalized" now says Theorem 1.2 (1)–(4) and names `SliceRank.lean`. Correct.
+- **D4.** `FORMALIZATION.md:517-518` and `NOVELTY.md:4-5` are rewrapped.
+- **D5** (`NOVELTY.md:56-58`). The novelty sentence now uses the suggested wording. The claim that Mathlib
+  does not define slice rank was checked in the audit.
+- **B1** (`FORMALIZATION.md:424-425`). Note 22 now says that the `_anyField` forms contain the descent
+  `ncrk_F(M) ≤ ncrk(M)` of Lemma 2.1, which the paper applies before covering. Correct.
+- The rest of the diff against stage 10 is unchanged from the audited version:
+  - counts 147 and 34/33;
+  - table rows `:77-78`;
+  - notes 1–22 and Differences 1–6 numbered consecutively;
+  - the note 22 cross-reference at `:145`.
+- Wording rules: still met in both documents and in the resolution file.
+- **Cosmetic nit (optional).** The D5 edit left one overlong line, `NOVELTY.md:57` (121 characters),
+  followed by a short line. **Fix:** rewrap lines 56-58. The overlong lines of `FORMALIZATION.md`
+  (`:290`, `:327`, `:349-350`, `:461`) were already present in stage 10 and are not new.
+
+**(2) The sources are unchanged.** The sources again match the source hashes recorded with the clean build: OK for
+all 35 entries, which are all the files in `src/`. `diff -r` against stage 10 still shows only the four audited
+changes. The audited clean build therefore stands.
+
+**(3) The resolution file is accurate.**
+- It states correctly that no Lean change was needed. D1–D3 were the recommended fixes and D4, D5 and B1 the
+  optional ones.
+- Items 1–6 match the edits above.
+- Item 4 is true for the two paragraphs flagged in the audit. It does not mention the new overlong line from D5
+  (cosmetic only).
+
+#### Re-verification verdict
+
+**PASS.** All six points are applied correctly, with no new inaccuracy. The sources are unchanged and the
+resolution file is accurate. One optional cosmetic rewrap remains (`NOVELTY.md:56-58`).

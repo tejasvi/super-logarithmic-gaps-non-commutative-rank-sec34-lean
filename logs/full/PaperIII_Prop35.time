@@ -1,18 +1,18 @@
 	Command being timed: "nice -n 19 lean -DElab.async=false -DautoImplicit=false -DrelaxedAutoImplicit=false --threads=1 -o build/PaperIII/Prop35.olean -i build/PaperIII/Prop35.ilean PaperIII/Prop35.lean"
-	User time (seconds): 8.63
-	System time (seconds): 0.64
+	User time (seconds): 14.74
+	System time (seconds): 1.06
 	Percent of CPU this job got: 100%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:09.26
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:15.79
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 1516064
+	Maximum resident set size (kbytes): 1513276
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 47331
-	Voluntary context switches: 1194
-	Involuntary context switches: 42
+	Minor (reclaiming a frame) page faults: 47539
+	Voluntary context switches: 1229
+	Involuntary context switches: 70
 	Swaps: 0
 	File system inputs: 0
 	File system outputs: 8696

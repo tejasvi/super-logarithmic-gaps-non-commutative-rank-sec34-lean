@@ -15,6 +15,8 @@ public import PaperIII.Prop35Eight
 public import PaperIII.MFour
 public import PaperIII.TowerBounds
 public import PaperIII.FinalForms
+public import PaperIII.AnyField
+public import PaperIII.SliceRank
 
 /-!
 # Paper III, Sections 3–4: summary
@@ -105,6 +107,18 @@ Formalized (no hypotheses beyond the stated ones):
   (`lemma34_final`), and Theorem 1.2 (1)–(3) for matrix spaces: `ncrk_le_H12_final`,
   `ncrk_le_two_mul_sub_three_final`, `ncrk_log_bound_final`, `ncrk_superlog_final`,
   `ncrk_superlog_tower_final`, `defectK_div_log_tendsto_final`, `ncrk_logstar_final`.
+* Lemma 2.1 without `PR_F` (`AnyField.lean`): for an algebraic extension `K/F`, `ncrk_K(L_K) = ncrk_F(L)`
+  (`ncrk_bc_eq`; `ncrk_bc_le` for every extension, and the descent `ncrk_le_ncrk_bc` via the filtration
+  argument `blowup`). Hence the bounds of Theorem 1.2 (1)–(3) for matrix spaces over every field `F`, finite or
+  infinite,
+  with no named input and with `crk` taken over the algebraic closure: `ncrk_le_H12_anyField`,
+  `ncrk_le_two_mul_sub_three_anyField`, `ncrk_log_bound_anyField`, `ncrk_superlog_anyField`,
+  `ncrk_superlog_tower_anyField`, `ncrk_logstar_anyField`.
+* Theorem 1.2 (4), order-3 slice rank over every field `F` (`SliceRank.lean`): `sliceRank_le_ncrk`
+  (`SR_F(T) ≤ ncrk_F` of the slice pencil, via a minimal compression), `genRank_eq_crk` (`r` is the
+  commutative rank of the pencil over `F̄`), and `sliceRank_le_H12`, `sliceRank_le_two_mul_sub_three`,
+  `sliceRank_log_bound`, `sliceRank_superlog`, `sliceRank_superlog_tower`, `sliceRank_logstar`. The slice rank
+  is attained (`sliceRank_spec`) and no decomposition is shorter (`sliceRank_le_card`).
 * Spaces of linear maps — `lncrk_map_arrowCongr` (invariance of `ncrk` under changes of basis) and
   `SpaceBound.lin` (transfer of bounds from matrix spaces to spaces of linear maps).
 -/

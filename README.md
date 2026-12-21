@@ -1,4 +1,4 @@
-# Lean 4 formalization of Paper III, Sections 3–4 (part) — version 4
+# Lean 4 formalization of Paper III, Sections 3–4 (part) — version 5
 
 **License:** Apache-2.0 (see `LICENSE`).
 
@@ -8,41 +8,42 @@ This record contains a Lean 4 formalization of results of Sections 3–4 of the 
 > Tightness of the Multilinear Partition-Rank Constant 2^d* (2026). Zenodo `10.5281/zenodo.25458155`
 > (concept `10.5281/zenodo.25458154`), aiXiv `2612.07834`, Hexagon `2612.04951`.
 
-It is a standalone package (namespace `PaperIII`) that depends only on Mathlib: 31 library modules and one
-axiom-check file, 8,458 lines of Lean in total. `AxiomsCheck/PaperIIIAxioms.lean` prints the axioms of 125
-theorems. Each depends only on `propext`, `Classical.choice` and `Quot.sound`. The sources contain no `sorry`,
+It is a standalone package (namespace `PaperIII`) that depends only on Mathlib: 33 library modules and one
+axiom-check file, 9,151 lines of Lean in total. `AxiomsCheck/PaperIIIAxioms.lean` prints the axioms of 147
+declarations (146 theorems and one definition). Each depends only on `propext`, `Classical.choice` and
+`Quot.sound`. The sources contain no `sorry`,
 no `axiom` declaration, no `native_decide` and no `set_option`.
 
-## What is new in version 4
+## What is new in version 5
 
-Version 1 of this record is Zenodo `10.5281/zenodo.25475920`, version 2 is `10.5281/zenodo.25481935`, and
-version 3 is `10.5281/zenodo.25487588`. Version 3 derived all base cases of Theorem 1.2 (1) and Lemma 3.4 from
-one named input, `Alt3Classification K`. That input is the consequence, which Paper III uses, of the
-classification of matrix spaces of rank at most 2: every matrix space with `crk = 2` and `ncrk = 3` is, after
-changes of basis, the full space `Alt₃` in a `3 × 3` block. Version 4 adds:
+Version 1 of this record is Zenodo `10.5281/zenodo.25475920`, version 2 is `10.5281/zenodo.25481935`,
+version 3 is `10.5281/zenodo.25487588`, and version 4 is `10.5281/zenodo.25491473`. Version 4 proved the
+results of Sections 3–4 over every infinite field with no named input. Version 5 adds:
 
-- **The classification input, proved over every infinite field:** `alt3Classification : Alt3Classification K`
-  (module `Alt3Class.lean`). The proof follows the self-contained proof in the earlier paper, with the
-  compression arguments of this formalization in place of part of its coordinate analysis; see
-  `FORMALIZATION.md`, note 20.
-- **Sections 3–4 over every infinite field with no named input** (module `FinalForms.lean`):
-  - `ncrkBound_four_final`, `ncrkBound_five_final`, `ncrkBound_eight_final`, `ncrkBound_twelve_final`
-    (`M(4) ≤ 6`, Proposition 3.3, Proposition 3.5);
-  - `lemma34_final` (Lemma 3.4);
-  - `ncrk_le_H12_final`, `ncrk_le_two_mul_sub_three_final`, `ncrk_log_bound_final`, `ncrk_superlog_final`,
-    `ncrk_superlog_tower_final`, `defectK_div_log_tendsto_final` and `ncrk_logstar_final`
-    (Theorem 1.2 (1)–(3)).
-- **Theorem 1.2 (3) beyond its main display** (module `TowerBounds.lean`): the form "every `r ≥ T_{K+4}`",
-  `Δ(r)/log r → ∞`, and the bound through `log₂*` for `r > T_5`, with every factor `log₂^{(j)}(r)/48 > 1365`.
-  Each is given both for an abstract defect function and for matrix spaces.
+- **Lemma 2.1 without `PR_F`** (module `AnyField.lean`): for a matrix space `L` over a field `F` and its base
+  change `L_K` (`bc K L`), `ncrk_K(L_K) ≤ ncrk_F(L)` for every extension `K/F` (`ncrk_bc_le`), and equality for
+  every algebraic extension (`ncrk_le_ncrk_bc`, `ncrk_bc_eq`), through the filtration argument (`blowup`); see
+  `FORMALIZATION.md`, note 21.
+- **The bounds of Theorem 1.2 (1)–(3) for matrix spaces over every field `F`, finite or infinite, with no named
+  input**, the commutative rank being taken over the algebraic closure as in the paper:
+  `ncrk_le_H12_anyField`, `ncrk_le_two_mul_sub_three_anyField`, `ncrk_log_bound_anyField`,
+  `ncrk_superlog_anyField`, `ncrk_superlog_tower_anyField` and `ncrk_logstar_anyField`.
+- **Theorem 1.2 (4), order-3 slice rank over every field** (module `SliceRank.lean`): the slice rank `SR_F(T)`
+  (`sliceRank`, an attained minimum), the covering step `SR_F(T) ≤ ncrk_F` of the slice pencil
+  (`sliceRank_le_ncrk`), and, with `r = max_{x ∈ F̄^a} rank M(x)` (`genRank`, `genRank_eq_crk`), the bounds
+  `SR_F(T) ≤ H₁₂(r)`, `SR_F(T) ≤ 2r − 3` for `r ≥ 7`, the logarithmic bound, the bound through `c_K`, its form
+  for `r ≥ T_{K+4}` and the bound through `log₂*` (`sliceRank_le_H12`, `sliceRank_le_two_mul_sub_three`,
+  `sliceRank_log_bound`, `sliceRank_superlog`, `sliceRank_superlog_tower`, `sliceRank_logstar`); see note 22.
 
-All other source files of version 3 are unchanged except `Main.lean` (new entries and docstrings),
-`AxiomsCheck/PaperIIIAxioms.lean` and `DEPS.txt` (new entries), and one docstring of `Prop33.lean`.
+All other source files of version 4 are unchanged except `Main.lean` (new imports and docstrings),
+`AxiomsCheck/PaperIIIAxioms.lean` and `DEPS.txt` (new entries).
 
 ## What is formalized
 
 The full inventory, with the inputs of every theorem, is **`FORMALIZATION.md`**. In summary:
 
+- **The bounds of Theorem 1.2 (1)–(4) over every field, finite or infinite, with no named input** (the
+  `_anyField` forms and `SliceRank.lean`), from the following.
 - **Theorem 1.2, for matrix spaces over every infinite field, with no named input** (the `_final` forms).
   Intermediate forms are also included: `ncrk_le_H12_inf`, `ncrk_log_bound_all` and `ncrk_superlog` take the
   base cases of Theorem 1.2 (1) at commutative rank `r = 4, 5, 8, 12` as explicit premises, and the `_classif`
@@ -61,25 +62,30 @@ The full inventory, with the inputs of every theorem, is **`FORMALIZATION.md`**.
 - **The five lower bounds on `δ_M` in Theorem 1.3 (2)**, for an abstract function `M` with the stated
   properties.
 - Theorem 1.2 (2)–(3) also for an abstract defect function `Δ`, from the inputs listed in `FORMALIZATION.md`.
+- **Lemma 2.1 without `PR_F`**: `ncrk_F(L) = ncrk_K(L_K)` for algebraic `K/F`, and `≤` for every extension.
 
 Not formalized are, in particular:
 - the full classification of matrix spaces of rank at most 2 (only its consequence for `crk = 2`, `ncrk = 3`
   is proved);
-- the passage from infinite to finite fields;
-- the identity `PR_F(L) = ncrk_F(L) = ncrk(L)`;
-- Theorem 1.2 (4), Theorem 1.3 (1), and the partition-rank bound of Theorem 1.3 (2);
+- the identity `PR_F(L) = ncrk_F(L)` (partition rank is not defined here; `ncrk_F(L) = ncrk(L)` is proved);
+- the limit `Δ(r)/log r → ∞` in a form over every field (it is proved over infinite fields), and the form
+  `SR_F(T) ≤ 2r − Δ(r)` with `Δ` defined over all fields (the bounds that follow from it are proved);
+- the equality of minimal compression size under non-algebraic extensions (only `≤` is proved);
+- the lower bounds behind the exact table `M(0..8)`, including `Δ(6) = 2`;
+- Theorem 1.3 (1) and the partition-rank bound of Theorem 1.3 (2);
 - Theorems 1.1 and 1.4, and Section 5.
 
 ## Relation to the companion record
 
 Theorem 1.1, Lemma 2.1 and further results of the same paper are formalized in the companion Lean record
-(version 2: Zenodo `10.5281/zenodo.25475235`, concept `10.5281/zenodo.25468399`). That record also contains:
+(Zenodo concept `10.5281/zenodo.25468399`; version 2 is `10.5281/zenodo.25475235`). Its Lemma 2.1 includes
+`PR_F(L) = ncrk_F(L)`. That record also contains:
 - Lemmas 3.1–3.2;
 - the bound `ncrk(L) ≤ 2r − s₂(r)`.
 
-This record reproves those results independently, as building blocks, and does not depend on the companion
-record. Its new coverage relative to the companion record is:
-- Theorem 1.2 (1)–(3);
+This record reproves those results, and the minimal-compression part of Lemma 2.1, with its own definitions
+as building blocks, and does not depend on the companion record. Its new coverage relative to the companion record is:
+- Theorem 1.2 (1)–(4), with the bounds over every field;
 - the classification input, Proposition 3.3, Lemma 3.4, Proposition 3.5 and `M(4) ≤ 6`, over every infinite
   field;
 - Lemmas 4.1 (1)–(3) and 4.2;
@@ -88,7 +94,7 @@ record. Its new coverage relative to the companion record is:
 ## Layout
 
 - `paper3_lean.tar.gz` contains:
-  - `lean/PaperIII/*.lean`, the 31 library modules;
+  - `lean/PaperIII/*.lean`, the 33 library modules;
   - `lean/AxiomsCheck/PaperIIIAxioms.lean`;
   - `lean/DEPS.txt`, the import graph.
 - `logs/full/` holds the logs of the recorded clean build: per-module exit codes, compiler output, timings
