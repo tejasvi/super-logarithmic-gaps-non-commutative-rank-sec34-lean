@@ -1,8 +1,8 @@
-# Novelty check: Lean formalization of Paper III, Sections 3–4 (part)
+# Novelty check: Lean formalization of Paper III, Sections 3–4 (part), with parts of Sections 2 and 5
 
 Date: 2026-12-21. Method: keyword-only web searches (Lean 4, Mathlib, non-commutative rank, commutative
 rank, compression spaces, matrix spaces, field extension, algebraic closure, descent, finite fields, slice
-rank, tensor). No statement of the paper was typed into a search.
+rank, tensor, Kronecker canonical form, matrix pencil). No statement of the paper was typed into a search.
 
 - The results formalized here appear in the paper itself (Zenodo 10.5281/zenodo.25458155), which proves
   them by hand, except two results that the paper cites: the bound `M(4) ≤ 6` (from the earlier paper) and
@@ -35,7 +35,12 @@ rank, tensor). No statement of the paper was typed into a search.
     Theorem 1.2 (1)–(3) for matrix spaces over every field, finite or infinite, with no named input and with
     the commutative rank taken over the algebraic closure, as in the paper;
   - Theorem 1.2 (4): the bound of the slice rank of an order-3 tensor by the minimal compression size of its
-    slice pencil, and with it the bounds of Theorem 1.2 (4) for slice rank over every field.
+    slice pencil, and with it the bounds of Theorem 1.2 (4) for slice rank over every field;
+  - the lower bounds behind the exact table `M(0..8)` of Theorem 1.2 (1), over every field (three modules
+    written for this package by the developers of the separate formalization of Theorem 1.1, included
+    unchanged), and with the upper bounds the exact table itself, including `Δ(6) = 2`;
+  - Theorem 1.4 (1) and the upper bound of Theorem 1.4 (2), over every field, with a proof of part (1) from
+    Lemma 3.1 in place of the Kronecker canonical form.
 - For the classification statement, our keyword searches (Lean, spaces of matrices of bounded rank,
   Atkinson–Lloyd) found no Lean formalization of the classification of matrix spaces of rank at most 2 or of
   the consequence used here. One search summary mentioned a formalized classification of singular subspaces of
@@ -56,6 +61,8 @@ rank, tensor). No statement of the paper was typed into a search.
 - Slice rank is defined in some independent Lean projects (around Tao's slice-rank lemma and tensor ranks);
   Mathlib does not define it. Our searches found no Lean result bounding slice rank by minimal compression
   size or by the generic rank of the slice pencil.
+- Mathlib has no Kronecker canonical form for matrix pencils; our searches found no Lean formalization of
+  it, or of the equality of commutative and non-commutative rank for pencils.
 - Our searches found no other Lean formalization of results on commutative versus non-commutative rank
   gaps. A Lean development on rank tests for noncommutative rational formulas (M. Schroeder, 2026) exists;
   its description does not mention matrix spaces, compressions or minimal compression size, or compare

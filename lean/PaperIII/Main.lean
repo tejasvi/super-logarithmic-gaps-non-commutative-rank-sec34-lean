@@ -17,9 +17,12 @@ public import PaperIII.TowerBounds
 public import PaperIII.FinalForms
 public import PaperIII.AnyField
 public import PaperIII.SliceRank
+public import PaperIII.TableLowerC
+public import PaperIII.DimBounds
+public import PaperIII.ExactTable
 
 /-!
-# Paper III, Sections 3–4: summary
+# Paper III, Sections 3–4 (with parts of Sections 2 and 5): summary
 
 Formalized (no hypotheses beyond the stated ones):
 
@@ -119,6 +122,16 @@ Formalized (no hypotheses beyond the stated ones):
   commutative rank of the pencil over `F̄`), and `sliceRank_le_H12`, `sliceRank_le_two_mul_sub_three`,
   `sliceRank_log_bound`, `sliceRank_superlog`, `sliceRank_superlog_tower`, `sliceRank_logstar`. The slice rank
   is attained (`sliceRank_spec`) and no decomposition is shorter (`sliceRank_le_card`).
+* Theorem 1.2 (1), the lower bounds behind the exact table (`TableLowerA.lean`, `TableLowerB.lean`,
+  `TableLowerC.lean`): `thm12_1_lower`, over every field `K` and for each `r ≤ 8`, a matrix space with
+  `crk = r` and `ncrk = Mtable r`, where `Mtable = (0, 1, 3, 4, 6, 7, 10, 11, 13)`. With the upper bound
+  `ncrk ≤ H₁₂(crk)` and `H12_eq_Mtable` this is the exact table `M(0..8)` (`exact_table`, `ExactTable.lean`); in
+  particular `Δ(6) = 2`, so the threshold `r = 7` of Theorem 1.2 (1) is exact.
+* Theorem 1.4 (1) and the upper bound of Theorem 1.4 (2) (`DimBounds.lean`): `ncrk_eq_crk_of_finrank_le_two`
+  (`dim L ≤ 2` gives `ncrk L = crk L`) and `ncrk_le_of_finrank_le_three` (`dim L ≤ 3` gives
+  `ncrk L ≤ ⌊3 crk L / 2⌋`) over an infinite field, via `ncrk_le_of_pencil` (a Krylov-space compression in
+  normal form, in place of the Kronecker canonical form); over every field `F`, with `crk` over `F̄`:
+  `ncrk_eq_crk_of_finrank_le_two_anyField`, `ncrk_le_of_finrank_le_three_anyField`.
 * Spaces of linear maps — `lncrk_map_arrowCongr` (invariance of `ncrk` under changes of basis) and
   `SpaceBound.lin` (transfer of bounds from matrix spaces to spaces of linear maps).
 -/

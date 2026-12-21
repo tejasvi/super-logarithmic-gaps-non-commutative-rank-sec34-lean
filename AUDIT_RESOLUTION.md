@@ -1,6 +1,6 @@
 # Resolution of the audit findings
 
-The eleven parts below answer the eleven audits in `AUDIT.md`, in the same order.
+The twelve parts below answer the twelve audits in `AUDIT.md`, in the same order.
 
 # Part 1 (stage 1)
 
@@ -457,6 +457,45 @@ applied, to the documentation only; no source file changed, so the audited clean
 
 This package ships together with the earlier every-field step (stage 10: Lemma 2.1 without `PR_F` and the
 `_anyField` forms), whose audit and resolution are included as Part 10 of `AUDIT.md` and Part 10 of `AUDIT_RESOLUTION.md`.
-The logs shipped in `logs/full/` are those of the stage 11 clean build (34 modules), which contains the audited stage 10
+The logs shipped with version 5 were those of the stage 11 clean build (34 modules), which contains the audited stage 10
 sources unchanged apart from the import of `SliceRank` and the docstring bullet in `Main.lean`, the new axiom
 lines and the new `DEPS.txt` entries.
+
+# Part 12 (stage 12)
+
+### Audit resolution: Paper III, exact table and Theorem 1.4 (1)–(2) upper bounds (stage 12)
+
+The audit (Part 12 of `AUDIT.md`) found no problem in the Lean statements, proofs or build. Its recommended fixes were
+to the documentation and docstrings; all were applied, and the optional point D6 was taken as a new module.
+
+1. **A2 (`Δ(6) = 2`).** The lower bounds alone give `M(6) ≥ 10`, i.e. `Δ(6) ≤ 2`. A new module
+   `ExactTable.lean` proves `H12_eq_Mtable` (`H₁₂(r) = Mtable r` for `r ≤ 8`) and `exact_table`, which combines
+   the upper bound over every field (`ncrk_le_H12_anyField`) with the lower bounds (`thm12_1_lower`). The claims of
+   `Δ(6) = 2` in `Main.lean` and the delta now cite `exact_table`, and the novelty note now derives it from the
+   exact table; the lower-bound row of the
+   delta says `Δ(6) ≤ 2`, and a new row lists the exact table.
+2. **B1.** Note 23 now says that the triangularity of `B₂` uses the paper's bijection `Ψ` and is certified by a
+   potential function in place of the paper's argument.
+3. **D1.** The titles of the delta and the novelty note, and the summary heading of `Main.lean`, now say
+   "Sections 3–4 (part), with parts of Sections 2 and 5".
+4. **D2.** Note 23 now says "the separate package that formalizes Theorem 1.1".
+5. **D3.** The list of results that assume `K` infinite and the first "Not formalized" bullet now include
+   Theorem 1.4 (1)–(2) (except the `_anyField` forms).
+6. **D4.** The novelty note now says that only part (1) of Theorem 1.4 is proved from Lemma 3.1 in place of the
+   Kronecker canonical form.
+7. **D5.** The credit to the separate package no longer mentions the partition-rank bound of Theorem 1.3 (2).
+8. **A1.** The heading of `DimBounds.lean` and of note 24 now say "Theorem 1.4 (1) and the upper bound of
+   Theorem 1.4 (2)".
+9. **D7.** "Differences" now says that `α_F(m)` is not defined here, that `α_F(1) = α_F(2) = 1` and
+   `α_F(3) ≤ 3/2` are the content of the two `_anyField` theorems of `DimBounds.lean`, and "Not formalized" lists
+   `α_F(3) = 3/2` (which needs the exactness statement) and the bounds for `m ≥ 4`.
+
+The source changes (the new module `ExactTable.lean`, its import and docstrings in `Main.lean`, one docstring
+of `DimBounds.lean`, two new `#print axioms` lines and the `DEPS.txt` entries) were followed by a clean
+rebuild from scratch: 39 modules, no
+compiler messages apart from the `#print axioms` output, 161 declarations with standard axioms only,
+10,927 lines. Relative to the first clean build, only `ExactTable.lean` (new), `Main.lean`, `DimBounds.lean`,
+`AxiomsCheck/PaperIIIAxioms.lean` and `DEPS.txt` differ.
+
+After the re-verification (PASS), its cosmetic points were applied to the documentation only: the delta now
+says that `H12_eq_Mtable` is in `ExactTable.lean`, and three lines were rewrapped. No source file changed.

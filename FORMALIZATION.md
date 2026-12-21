@@ -1,12 +1,13 @@
-# Lean formalization: Paper III, Sections 3–4 (part)
+# Lean formalization: Paper III, Sections 3–4 (part), with parts of Sections 2 and 5
 
 Paper: "Super-Logarithmic Gaps for Non-Commutative Rank, Dimension-Dependent Bounds, and Tightness of
 the Multilinear Partition-Rank Constant 2^d" (Zenodo 10.5281/zenodo.25458155). Toolchain: Lean 4.35.0,
 Mathlib `56a00585`. A standalone package (namespace `PaperIII`) that depends only on Mathlib.
 
-`AxiomsCheck/PaperIIIAxioms.lean` prints the axioms of 147 declarations: the theorems listed in
-`PaperIII/Main.lean`, together with the helper results `ilog_tower`, `ilog_strictMono`, `blowup_aux` and the
-definition `act`.
+`AxiomsCheck/PaperIIIAxioms.lean` prints the axioms of 161 declarations: the theorems listed in
+`PaperIII/Main.lean`, together with the helper results `ilog_tower`, `ilog_strictMono`, `blowup_aux`,
+`krylov_invariant`, `krylov_ker`, `exists_pencil`, `exists_normal_form_dim`, `finrank_map_add_one_le`,
+`finrank_bc_le` and the definition `act`.
 Each uses only the standard axioms: `[propext, Classical.choice, Quot.sound]`, or for some only
 `[propext, Quot.sound]`. The sources contain no `sorry`, no `axiom`, no `native_decide` and no
 `set_option`.
@@ -39,6 +40,10 @@ The paper's commutative rank of a matrix space `L` over `F` is the largest rank 
   (`sliceRank_spec`) and no decomposition is shorter (`sliceRank_le_card`);
 - `genRank K T` — `max_{x ∈ K^a} rank M(x)` for an extension `K`. At `K = F̄` this is the `r` of the paper's
   Theorem 1.2 (4), and `genRank_eq_crk` identifies it with `crk (bc K (pencil T))`.
+
+`PaperIII/TableLowerC.lean` defines `Mtable = (0, 1, 3, 4, 6, 7, 10, 11, 13)`, the values `M(0), …, M(8)` of
+Theorem 1.2 (1); `H12_eq_Mtable` (`ExactTable.lean`) proves `H₁₂(r) = Mtable r` for `r ≤ 8`.
+`PaperIII/DimBounds.lean` defines `krylov P Q`, the span of the images of all `Pᵏ Q`.
 
 `PaperIII/LinSpace.lean` defines the same three notions for spaces of linear maps between
 finite-dimensional spaces (`lcrk`, `LIsComp`, `lncrk`), together with `lcol`, the span of the images. It
@@ -76,6 +81,11 @@ Every input that a theorem takes as an argument is listed in the third column.
 | The bounds of Theorem 1.2 (1)–(3) for matrix spaces over every field `F`, finite or infinite, with no named input: with `r = crk(L)` the commutative rank over `F̄`, `ncrk_F(L) ≤ H₁₂(r)`; `ncrk_F(L) ≤ 2r − 3` for `r ≥ 7`; `ncrk_F(L) ≤ 2r − ⌊(log₂ r)/3⌋ − 1 − 1_{r ≥ 7}` for `r ≥ 1`; `2r − ncrk_F(L) ≥ c_κ ∏_{j=1}^{κ} log₂^{(j)} r` for `r ≥ R_κ`, in particular for `r ≥ T_{κ+4}`; the bound through `log₂*` for `r > T_5` | `ncrk_le_H12_anyField`, `ncrk_le_two_mul_sub_three_anyField`, `ncrk_log_bound_anyField`, `ncrk_superlog_anyField`, `ncrk_superlog_tower_anyField`, `ncrk_logstar_anyField` (`AnyField.lean`) | none |
 | Theorem 1.2 (4), the covering step: a compression of the slice pencil of size `p + q` covers `T` by `p + q` rank-1 slices, so `SR_F(T) ≤ ncrk_F(M)`, over every field | `sliceRank_le_ncrk` (`SliceRank.lean`) | none |
 | Theorem 1.2 (4) over every field `F`, with no named input: with `r = max_{x ∈ F̄^a} rank M(x)`, `SR_F(T) ≤ H₁₂(r)`; `SR_F(T) ≤ 2r − 3` for `r ≥ 7`; `SR_F(T) ≤ 2r − ⌊(log₂ r)/3⌋ − 1 − 1_{r ≥ 7}` for `r ≥ 1`; `SR_F(T) ≤ 2r − c_K ∏_{j=1}^{K} log₂^{(j)} r` for `r ≥ R_K`, in particular for `r ≥ T_{K+4}`; and the bound through `log₂*` for `r > T_5` | `sliceRank_le_H12`, `sliceRank_le_two_mul_sub_three`, `sliceRank_log_bound`, `sliceRank_superlog`, `sliceRank_superlog_tower`, `sliceRank_logstar` (`SliceRank.lean`), with `genRank_eq_crk` | none |
+| Theorem 1.2 (1), the lower bounds behind the exact table: over every field `K` and for each `r ≤ 8`, a matrix space with `crk = r` and `ncrk = M(r)`, `M(0..8) = (0, 1, 3, 4, 6, 7, 10, 11, 13)` (so `M(r) ≥ Mtable r`, and `Δ(6) ≤ 2`) | `thm12_1_lower` (`TableLowerC.lean`; tools in `TableLowerA.lean`, `TableLowerB.lean`) | none |
+| Theorem 1.2 (1), the exact table: both halves together, `H₁₂(r) = M(r)` for `r ≤ 8`, so `ncrk_F(L) ≤ M(r)` over every field with `crk(L) = r` over `F̄`, and `M(r)` is attained over every field; in particular `Δ(6) = 2`, so the threshold `r = 7` of `Δ(r) ≥ 3` is exact | `exact_table`, `H12_eq_Mtable` (`ExactTable.lean`) | none |
+| Theorem 1.4 (1) over an infinite field: `dim L ≤ 2` gives `ncrk L = crk L` | `ncrk_eq_crk_of_finrank_le_two`, via `ncrk_le_of_pencil` (`DimBounds.lean`) | none (infinite field) |
+| Theorem 1.4 (2), the upper bound, over an infinite field: `dim L ≤ 3` gives `ncrk L ≤ ⌊3 crk L / 2⌋` | `ncrk_le_of_finrank_le_three` (`DimBounds.lean`) | none (infinite field) |
+| Theorem 1.4 (1) and the upper bound of Theorem 1.4 (2) over every field `F`: with `crk` over `F̄`, `dim_F L ≤ 2` gives `ncrk_F(L) = ncrk(L) = crk(L)`, and `dim_F L ≤ 3` gives `ncrk_F(L) ≤ ⌊3 crk(L)/2⌋` | `ncrk_eq_crk_of_finrank_le_two_anyField`, `ncrk_le_of_finrank_le_three_anyField` (`DimBounds.lean`) | none |
 | Lemma 4.2 for matrix spaces over an infinite field: `Δ(r) ≥ D + η + 1` for `r ≥ 8 r₀ + 4D + 9η` | `spaceBound_bootstrap`, `lemma42_core` (`Lemma42.lean`), `compBlocks` (`CompBlocks.lean`); the form `r ≥ 16 r₀`: `bootstrap_defectK` (`SuperLogSpaces.lean`) | none besides the hypotheses of the lemma: `D ≥ 1`, `r₀ ≥ 1`, `3η < D`, `SpaceBound K D r₀`, and `SpaceBound K (4η + 1) ⌈(D − 3η + 1)/2⌉` |
 | Theorem 1.2 (3), main display, for matrix spaces over an infinite field: `2 crk X − ncrk X ≥ c_κ ∏_{j=1}^{κ} log₂^{(j)}(crk X)` for `crk X ≥ R_κ` | `ncrk_superlog` (`SuperLogSpaces.lean`) | the base cases `r = 4, 5, 8, 12` of Theorem 1.2 (1) |
 | Theorem 1.2 (3), main display, for an abstract `Δ` | `defect_superlog` (`Thm12Three.lean`), `defect_superlog_of` (`Main.lean`) | Lemma 4.2's conclusion in the form `r ≥ 16 r₀` (`Bootstrap`); `Δ(t) ≤ t`; for `defect_superlog`, the bound of Theorem 1.2 (2); for `defect_superlog_of`, the first assertion of Theorem 1.2 (2) and `Δ(t) ≥ 3` for `t ≥ 7` |
@@ -424,6 +434,36 @@ hypothesis `SpaceBound K D 0` fails at the zero space, so nothing is lost.
     - The bounds then follow from the `_anyField` forms applied to the pencil. They contain the descent
       `ncrk_F(M) ≤ ncrk(M)` of Lemma 2.1, which the paper applies before covering.
 
+23. **The lower bounds of the exact table** (`TableLowerA.lean`, `TableLowerB.lean`, `TableLowerC.lean`). These
+    three modules were written for this package by the developers of the separate package that formalizes
+    Theorem 1.1, against `PaperIII/Defs.lean`, and are included unchanged. They use only `PaperIII/Defs.lean`
+    and Mathlib, and their auxiliary results are in the namespace `PaperIII.TableLower`.
+    - The witnesses are the paper's: direct sums in independent variables of `E = (x)` (`crk = ncrk = 1`),
+      `Alt₃` (`crk = 2`, `ncrk = 3`) and `X(2, 5)` (`crk = 6`, `ncrk = 10`): `0`, `E`, `Alt₃`, `E ⊕ Alt₃`,
+      `Alt₃²`, `E ⊕ Alt₃²`, `X`, `E ⊕ X`, `Alt₃ ⊕ X`.
+    - `crk` of each witness is computed over the points of the space itself, so the statement holds over
+      every field, finite or infinite; over an algebraically closed field it is the paper's lower bound.
+    - `ncrk = #columns` is proved by a blow-up: a compression of size `p + q` bounds the rank of
+      `∑ A_i ⊗ T_i` by `s (p + q)` for `s × s` matrices `T_i`. The blow-ups used have full rank over every
+      field. For `X(2, 5)` this is the Toeplitz blow-up `B₂`, shown unitriangular up to permutation with the
+      paper's bijection `Ψ` from the proof of Theorem 1.1 (3); the triangularity is certified by a potential
+      function in place of the paper's argument.
+    - `crk` is additive and `ncrk = #columns` is preserved under these direct sums.
+24. **Theorem 1.4 (1) and the upper bound of Theorem 1.4 (2)** (`DimBounds.lean`). The paper proves part (1)
+    with the Kronecker canonical form of a pencil over `F̄`. Here part (1) is proved from Lemma 3.1 instead.
+    - In normal form (`diag(I_r, 0) ∈ L`, `crk L = r`), a space of dimension at most 2 is spanned by
+      `diag(I_r, 0)` and one matrix `B₀ = [[P, Q], [R, S]]` (`exists_pencil`). Lemma 3.1 gives `S = 0` and
+      `R Pᵏ Q = 0` for all `k`.
+    - The Krylov space `W` of `P` on the image of `Q` is `P`-invariant, contains the image of `Q`, and is
+      killed by `R`. So every member of `L` maps `W ⊕ K^{b−r}` into `W ⊕ 0`, a compression of size
+      `dim W + (r − dim W) = r` (`ncrk_le_of_pencil`). With `crk ≤ ncrk` this gives `ncrk L = crk L`.
+    - The case `r = 0` follows from `ncrk ≤ 2r − s₂(r)`.
+    - Part (2) is the paper's argument: `Q(L)` and `R(L)` vanish at `diag(I_r, 0) ≠ 0`, so they have dimension at
+      most 2 (`finrank_map_add_one_le`). Part (1) gives `ncrk Q = crk Q` and `ncrk R = crk R`, and Lemma 3.1 (2)
+      with `crk Q + crk R ≤ r` gives `ncrk L ≤ r + ⌊r/2⌋`.
+    - Over every field: `dim_{F̄} L_{F̄} ≤ dim_F L` (`finrank_bc_le`), and Lemma 2.1 (`ncrk_bc_eq`) carries the
+      bounds to `ncrk_F(L)`.
+
 ## Differences from the paper
 
 1. **`δ_M` bounds.** All except `deltaM_superlog` assume `M ≤ H₁₂` (Theorem 1.2 (1)), while the paper's
@@ -440,13 +480,18 @@ hypothesis `SpaceBound K D 0` fails at the zero space, so nothing is lost.
      (`spaceBound_step`).
 3. **One field.**
    - Matrix-space statements are over one field `K`, and `crk` is the largest rank over `K`, except the
-     statements of `AnyField.lean` and `SliceRank.lean`: Lemma 2.1 and `genRank_eq_crk` relate a space over
-     `F` to its base change to an extension `K`, the `_anyField` forms take a matrix space over any field `F`
-     and its commutative rank over `F̄`, and the slice-rank bounds take a tensor over any field `F` and
-     `r = max_{x ∈ F̄^a} rank M(x)`.
+     statements of `AnyField.lean`, `SliceRank.lean` and `DimBounds.lean`: Lemma 2.1, `genRank_eq_crk` and
+     `finrank_bc_le` relate a space over `F` to its base change to an extension `K`, the `_anyField` forms take
+     a matrix space over any field `F` and its commutative rank over `F̄`, and the slice-rank bounds take a
+     tensor over any field `F` and `r = max_{x ∈ F̄^a} rank M(x)`.
+   - `thm12_1_lower` takes `crk` over the field of the witnesses itself. Over an algebraically closed field
+     this is the paper's lower bound for `M(r)`.
    - Lemma 3.1, Lemma 4.1, Lemma 4.2, Proposition 3.3, Lemma 3.4, Proposition 3.5, the normal form
-     consequences (`blockStep`, `spaceBound_one`) and the matrix-space forms of Theorem 1.2 (1)–(3) (except
-     the `_anyField` forms) assume `K` infinite.
+     consequences (`blockStep`, `spaceBound_one`), the matrix-space forms of Theorem 1.2 (1)–(3) and
+     Theorem 1.4 (1)–(2) (except the `_anyField` forms) assume `K` infinite.
+   - The paper's `α_F(m)` (a supremum of ratios) is not defined here. Its values `α_F(1) = α_F(2) = 1` and the
+     bound `α_F(3) ≤ 3/2` are the content of `ncrk_eq_crk_of_finrank_le_two_anyField` and
+     `ncrk_le_of_finrank_le_three_anyField`.
    - The base cases of Theorem 1.2 (1) are results of the paper (and, for `r = 4`, of the earlier paper) for
      algebraically closed `K`. Here they are proved over every infinite field (`ncrkBound_*_final`), together
      with the consequence of the classification that they use.
@@ -506,22 +551,23 @@ hypothesis `SpaceBound K D 0` fails at the zero space, so nothing is lost.
 
 - **Finite fields, intermediate results.** Lemma 3.1, Lemma 4.1, Lemma 4.2, Proposition 3.3, Lemma 3.4,
   Proposition 3.5, the bound `M(4) ≤ 6` and the block step are proved over infinite fields only. Over a
-  finite field `F` they are not needed for the bounds of Theorem 1.2 (1)–(4): those are obtained over `F̄`
-  and carried to `F` by Lemma 2.1 (the `_anyField` forms, and for slice rank `SliceRank.lean`).
+  finite field `F` they are not needed for the bounds of Theorem 1.2 (1)–(4) and Theorem 1.4 (1)–(2): those
+  are obtained over `F̄` and carried to `F` by Lemma 2.1 (the `_anyField` forms, and for slice rank
+  `SliceRank.lean`).
 - **Field extensions:** the equality `ncrk_K(L_K) = ncrk_F(L)` for non-algebraic `K/F` (only `≤` is proved,
   `ncrk_bc_le`).
-- **Lower bounds behind the exact values:** the exact table `M(0..8)`, and the exactness of the threshold
-  `r = 7` (`Δ(6) = 2` via `X(2, 5)`).
 - **Theorem 1.2 (2) and Lemma 2.1:** the identity `PR_F(L) = ncrk_F(L)` (cited by the paper; partition
   rank is not defined here). The identity `ncrk_F(L) = ncrk(L)` is formalized (`ncrk_bc_eq`).
 - **Elsewhere in the paper:** Theorem 1.3 (1), the partition-rank bound of Theorem 1.3 (2)
-  (`PR_F(M) ≤ 4r − δ_M(r)`, resp. `2^d r − d δ_M(r)`), and Section 5.
+  (`PR_F(M) ≤ 4r − δ_M(r)`, resp. `2^d r − d δ_M(r)`), the exactness statement of Theorem 1.4 (2) (that
+  `⌊3r/2⌋` is attained, hence `α_F(3) = 3/2`), and Theorem 1.4 (3)–(4) (the column-span inequality,
+  `α_F(4) ≤ 5/3`, the bounds on `α_F(m)` for `m ≥ 4`, and `ncrk ≤ 9` for `dim L ≤ 4`, `crk L = 6`).
 
-Theorem 1.1 and Lemma 2.1 (including `PR_F(L) = ncrk_F(L)`) are formalized in a separate package. This
-package proves the compression part of Lemma 2.1 itself, with its own definitions, so that it stays
-standalone.
+Theorem 1.1, Lemma 2.1 (including `PR_F(L) = ncrk_F(L)`), Theorem 1.3 (1) and the exactness in
+Theorem 1.4 (2) are formalized in a separate package. This package proves the compression part of Lemma 2.1
+itself, with its own definitions, so that it stays standalone.
 
 ## Build
 
-Clean from-scratch build of 34 modules: 33 under `PaperIII/` and `AxiomsCheck/PaperIIIAxioms.lean`.
+Clean from-scratch build of 39 modules: 38 under `PaperIII/` and `AxiomsCheck/PaperIIIAxioms.lean`.
 All compile without error and with no compiler messages, apart from the `#print axioms` output (`logs/`).

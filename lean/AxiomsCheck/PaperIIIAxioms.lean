@@ -147,3 +147,17 @@ import PaperIII.Main
 #print axioms PaperIII.sliceRank_superlog
 #print axioms PaperIII.sliceRank_superlog_tower
 #print axioms PaperIII.sliceRank_logstar
+#print axioms PaperIII.thm12_1_lower
+#print axioms PaperIII.H12_eq_Mtable
+#print axioms PaperIII.exact_table
+#print axioms PaperIII.krylov_invariant
+#print axioms PaperIII.krylov_ker
+#print axioms PaperIII.exists_pencil
+#print axioms PaperIII.ncrk_le_of_pencil
+#print axioms PaperIII.exists_normal_form_dim
+#print axioms PaperIII.finrank_map_add_one_le
+#print axioms PaperIII.ncrk_eq_crk_of_finrank_le_two
+#print axioms PaperIII.ncrk_le_of_finrank_le_three
+#print axioms PaperIII.finrank_bc_le
+#print axioms PaperIII.ncrk_eq_crk_of_finrank_le_two_anyField
+#print axioms PaperIII.ncrk_le_of_finrank_le_three_anyField

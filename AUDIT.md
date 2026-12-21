@@ -1,6 +1,6 @@
 # Independent audits: Lean formalization of Paper III, Sections 3–4 (part)
 
-The record was built in eleven stages, each audited independently by reading the Lean sources and the
+The record was built in twelve stages, each audited independently by reading the Lean sources and the
 documentation against the paper. The reports are reproduced below, in order:
 
 - **Part 1 (stage 1):** Lemma 3.1 (1), Lemma 3.2, the arithmetic of Theorem 1.2, Lemma 4.1 (1)–(2), and the
@@ -21,13 +21,15 @@ documentation against the paper. The reports are reproduced below, in order:
   stages 8–9).
 - **Part 10 (stage 10):** Lemma 2.1 without `PR_F` (field invariance of the minimal compression size), and the
   bounds of Theorem 1.2 (1)–(3) for matrix spaces over every field, finite or infinite.
-- **Part 11 (stage 11, this release):** Theorem 1.2 (4), the bounds for order-3 slice rank over every field
-  (version 5 of this record, which contains stages 10–11).
+- **Part 11 (stage 11):** Theorem 1.2 (4), the bounds for order-3 slice rank over every field (version 5 of
+  this record, which contains stages 10–11).
+- **Part 12 (stage 12, this release):** the lower bounds behind the exact table `M(0..8)` and the exact table
+  itself, and Theorem 1.4 (1) with the upper bound of Theorem 1.4 (2), over every field (version 6).
 
-Each stage contains the previous one, and stage 11 is the released package. File and line references in
-Parts 1–10 refer to the sources and documentation as they stood at that stage; in particular `FORMALIZATION.md`
+Each stage contains the previous one, and stage 12 is the released package. File and line references in
+Parts 1–11 refer to the sources and documentation as they stood at that stage; in particular `FORMALIZATION.md`
 and `NOVELTY.md` there mean the versions audited at that stage. "The first", "second" and "final clean build"
-refer to the builds of the stage being audited; only the logs of the clean build of stage 11 are shipped, as
+refer to the builds of the stage being audited; only the logs of the final clean build of stage 12 are shipped, as
 `logs/full/`.
 
 # Part 1 (stage 1)
@@ -3866,7 +3868,7 @@ remaining items are one optional wording nit (D2 scope) and cosmetic line wrappi
 ### Audit of stage 11: Theorem 1.2 (4), order-3 slice rank over every field (`PaperIII/SliceRank.lean`)
 
 Scope: the new module `src/PaperIII/SliceRank.lean`, the edits to `src/PaperIII/Main.lean`,
-`src/AxiomsCheck/PaperIIIAxioms.lean` and `src/DEPS.txt`, the logs of the clean build (`logs/full/`), and the documents
+`src/AxiomsCheck/PaperIIIAxioms.lean` and `src/DEPS.txt`, the logs of the clean build of that stage (not shipped), and the documents
 `FORMALIZATION.md` and `NOVELTY.md`. I compared against the paper source (line 80, the slice-rank
 paragraph at line 128, Theorem 1.2 at lines 132–172 with part (4) at lines 161–166, and the proof of part (4)
 at line 612) and checked the Mathlib lemmas used as text at commit `56a00585`. I did not build anything.
@@ -3942,7 +3944,7 @@ Nothing else in the sources changed. The import matches the `DEPS.txt` line.
   `#print axioms`), `native_decide`, `set_option`, `implemented_by`, `extern`, `unsafe`, `opaque`, `run_cmd`,
   `#exit`, `elab`, `macro` or `syntax`. `SliceRank.lean` imports only `PaperIII.AnyField`.
 - **Axioms.** All 10 new declarations depend on `[propext, Classical.choice, Quot.sound]` (the last 10 lines
-  of `logs/full/AxiomsCheck_PaperIIIAxioms.out`).
+  of the axiom output of that build).
 - **The argument is correct.** I checked each step.
   - `sliceRank_le_ncrk` (`:89-142`):
     - Take a minimal compression `(U, Y)` via `Nat.sInf_mem`. The set is nonempty by `(⊤, ⊤)`, and `ncrk`
@@ -3977,7 +3979,7 @@ Nothing else in the sources changed. The import matches the `DEPS.txt` line.
 
 ### (c) Build: PASS
 
-- `logs/full/RESULTS.txt` lists all 34 modules with `rc=0`, between `START` and `ALLDONE`. Every `.time`
+- The results file of that build lists all 34 modules with `rc=0`, between `START` and `ALLDONE`. Every `.time`
   file records `Exit status: 0`. All 34 compile commands write into this build's own fresh output directory.
   `SliceRank` starts after `AnyField` ends, and `Main` after `SliceRank`.
 - Every `.out` file is empty except `AxiomsCheck_PaperIIIAxioms.out`, so there are no compiler messages.
@@ -3988,7 +3990,7 @@ Nothing else in the sources changed. The import matches the `DEPS.txt` line.
     duplicates.
 - The sources match the source hashes recorded with the clean build: OK for all 35 entries: 34 `.lean` files and
   `DEPS.txt`. These are all the files in `src/`. The hashes of the source copy that was built, recorded at
-  build time, are identical to those hashes. `logs/full/DEPS.txt` is identical to `src/DEPS.txt`.
+  build time, are identical to those hashes. The dependency list of that build is identical to `src/DEPS.txt`.
 - **The description of the 147 printed names holds** (`FORMALIZATION.md:7-9`). I compared them by
   script with the identifiers in `src/PaperIII/Main.lean`.
   - Every printed name except `ilog_tower`, `ilog_strictMono`, `blowup_aux` and `act` occurs in the `Main.lean`
@@ -4124,3 +4126,441 @@ changes. The audited clean build therefore stands.
 
 **PASS.** All six points are applied correctly, with no new inaccuracy. The sources are unchanged and the
 resolution file is accurate. One optional cosmetic rewrap remains (`NOVELTY.md:56-58`).
+
+# Part 12 (stage 12)
+
+### Audit of stage 12: lower bounds of the table of Theorem 1.2 (1), and Theorem 1.4 (1)–(2)
+
+Scope: the new modules `src/PaperIII/TableLowerA.lean`, `TableLowerB.lean`, `TableLowerC.lean` and
+`DimBounds.lean`; the edits to `src/PaperIII/Main.lean`, `src/AxiomsCheck/PaperIIIAxioms.lean` and
+`src/DEPS.txt`; the logs of the first clean build; and the documents `FORMALIZATION.md` and
+`NOVELTY.md`.
+
+I compared the work with the paper source:
+- line 80: `crk`/`ncrk` over `F̄`;
+- lines 141–150: Theorem 1.2 (1), with `M(r)` defined over all fields;
+- lines 193–215: Theorem 1.4;
+- lines 261–278: the proof of Theorem 1.1 (3);
+- line 285: Lemma 3.1;
+- line 401: the witness list;
+- lines 674–683: the proof of Theorem 1.4 (1)–(2).
+
+I read the Mathlib lemmas as text at commit `56a00585`. I built nothing.
+
+**Diff against the previous version.** `diff -r` of the two source trees shows only:
+- three new table modules and the new `DimBounds.lean`;
+- `Main.lean`: two `public import` lines and two docstring bullets (`:124-132`);
+- `PaperIIIAxioms.lean`: 12 new `#print axioms` lines (`:150-161`);
+- `DEPS.txt`: four new lines, and `TableLowerC`, `DimBounds` added to `Main`'s line.
+
+I checked every line of `DEPS.txt` against the actual `import` lines of all 38 files: they agree, and every
+`.lean` file appears.
+
+**The table modules are unchanged copies.** The sha256 sums of the three files equal the entries in the
+checksum list supplied with the modules, and the supplied copies hash to the same values. Their prefixes are
+`b553f223…`, `0b44e6be…` and `bac13b98…`. The note accompanying them says the files were built against a copy of
+`PaperIII/Defs.lean` with prefix `0d9144651a2783e7`. This is the hash of `src/PaperIII/Defs.lean`, which is
+unchanged since the previous version. I read the supplied files as text only. Its fourth file
+(`TableLowerCheck.lean`, an `example` and a `#print axioms`) is correctly not copied.
+
+---
+
+### (a) Statements: PASS with nits
+
+**`thm12_1_lower`** (`src/PaperIII/TableLowerC.lean:430-431`):
+`∀ K [Field K] (r : Fin 9), ∃ p q (L : Submodule K (Matrix (Fin p) (Fin q) K)), crk L = r ∧ ncrk L = Mtable r`,
+where `Mtable = ![0, 1, 3, 4, 6, 7, 10, 11, 13]` (`:426`).
+- `crk` and `ncrk` are the package's definitions from `Defs.lean`:
+  - `crk` is the `sSup` of the ranks over the `K`-points of `L`;
+  - `ncrk` is the `sInf` of `dim Y + codim U` over `K`-subspaces.
+- Nothing is hidden. There are no hypotheses on `K`, and the format `p × q` is existential, as in the
+  paper's "over all fields and matrix formats".
+- **Fit with the paper's `M(r)`.** The paper defines `M(r)` as a maximum over all fields, with `crk` and `ncrk`
+  over `F̄`. A lower bound therefore needs one field. At `K` algebraically closed, the `K`-point `crk` is the
+  paper's `crk`, and `ncrk_K = ncrk_{K̄}` trivially. So `thm12_1_lower (AlgebraicClosure F)` is exactly
+  `M(r) ≥ Mtable r`. Taking `F = ZMod p` and `F = ℚ` gives it in every characteristic.
+- With the upper bound `ncrk_le_H12_anyField` already in the package, and `H₁₂(r) = Mtable r` for `r ≤ 8`, this
+  gives the full table. The values are `H₁₂(6) = 6 + H₁₂(3) = 10` and so on. The two halves are not combined
+  into one Lean theorem (see the optional suggestion in (d)).
+- **Finite `K`.** For a finite `K` the instance is a statement about `crk` over `K`-points. It does not by
+  itself state that `crk(L_{K̄}) = r`. That is true for these witnesses, because `rank_altM_le` and
+  `rank_Xk_le` hold at every point of every field, including `K̄`. But it is not derived in Lean. The documents
+  say only the safe thing (`FORMALIZATION.md:484-485`): over an algebraically closed field this is
+  the paper's lower bound. This is acceptable.
+
+**`ncrk_eq_crk_of_finrank_le_two`** (`src/PaperIII/DimBounds.lean:209-210`) and
+**`ncrk_le_of_finrank_le_three`** (`:241-242`):
+- Hypotheses: `[Infinite K]`, `X : Submodule K (Matrix p q K)` with `p q : Type`, `Fintype`, `DecidableEq`,
+  and `finrank K X ≤ 2`, respectively `≤ 3`.
+- Conclusions: `ncrk X = crk X`, respectively `ncrk X ≤ crk X + crk X / 2`.
+- For natural numbers, `r + r / 2 = ⌊3r/2⌋`.
+- Over an infinite field these are Theorem 1.4 (1) and the upper bound of 1.4 (2), with `crk` and `ncrk` over
+  `K`.
+
+**The `_anyField` forms** (`:295-297`, `:304-305`):
+- Hypotheses: any field `F` and `finrank F L ≤ 2` (respectively `≤ 3`).
+- Conclusions:
+  - `ncrk L = crk (bc F̄ L) ∧ ncrk (bc F̄ L) = crk (bc F̄ L)`;
+  - `ncrk L ≤ crk (bc F̄ L) + crk (bc F̄ L) / 2`.
+- This is the paper's Theorem 1.4 (1) and the upper bound of (2) exactly: `dim_F L`, `crk` over `F̄`, and
+  both `ncrk_F` and `ncrk`. In the second form only `ncrk_F` is stated, but it equals `ncrk` by `ncrk_bc_eq`.
+
+**No vacuity.** The `Infinite` and `DecidableEq` hypotheses are harmless. `p q : Type` (universe 0) is a
+cosmetic restriction, since every finite index type has a copy in `Type`.
+
+**Nits.**
+- **A1.** `src/PaperIII/DimBounds.lean:6` is headed "Theorem 1.4 (1)–(2)", but only the upper bound of (2) is
+  proved. The body of the docstring (`:15-16`) is precise.
+  - The same applies to note 24's heading (`FORMALIZATION.md:449`).
+  - **Fix:** in the note, say "Theorem 1.4 (1) and the upper bound of (2)". The source heading can wait for
+    the next rebuild.
+- **A2.** "`r = 6` … is `Δ(6) = 2`" appears in three places:
+  - `src/PaperIII/Main.lean:126-127`;
+  - `FORMALIZATION.md:83`;
+  - `NOVELTY.md:39`.
+
+  `thm12_1_lower` alone gives `M(6) ≥ 10`, that is `Δ(6) ≤ 2`. That is all the exactness of the threshold
+  `r = 7` needs. `Δ(6) = 2` also uses the upper bound `H₁₂(6) = 10`.
+  - **Fix (documents):** write "`M(6) ≥ 10`, i.e. `Δ(6) ≤ 2` (so `Δ(6) = 2` with `H₁₂(6) = 10`), and the
+    threshold `r = 7` is exact".
+
+### (b) Proofs: PASS
+
+**Forbidden tokens.** I grepped all 38 files for `sorry`, `admit`, `axiom`, `native_decide`, `set_option`,
+`opaque`, `unsafe`, `implemented_by`, `extern`, `#eval` and `run_cmd`. There are no hits outside the
+`#print axioms` lines.
+
+The table modules use plain `decide` four times (`TableLowerC.lean:277,388,391,408`):
+- `BZ * BinvZ = 1`, a 6 × 6 integer matrix identity;
+- three binomial and arithmetic facts.
+
+These are allowed. The older `decide` uses (`NormalForm`, `LogGap`, `Thm12Two`) are unchanged.
+
+**Table modules.**
+- **The blow-up bound** (`TableLowerA.lean:162-206`) is correct.
+  - For a compression `(U, Y)` of `L`, `∑ A_i ⊗ T_i` maps `{z : z(·, j) ∈ U ∀ j}` into the analogous space
+    for `Y` (`blowup_mem`). The coordinate identity is at `TableLowerA.lean:168-178`.
+  - The dimensions are `s·dim U` and `s·dim Y` (`finrank_colSub`).
+  - `rank_le_of_maps` (`:113-122`) then gives `rank ≤ s·(dim Y + n − dim U) = s·ncrk L`.
+- **`full_dsum`** (`TableLowerA.lean:384-417`) restricts a compression of `diag(L₁, L₂)` to `(π₁U, Y ∩ (K^{m₁} ⊕ 0))` and
+  `(π₂U, Y ∩ (0 ⊕ K^{m₂}))`. It then uses `dim U ≤ dim π₁U + dim π₂U` and `dim Y₁ + dim Y₂ ≤ dim Y`. This is
+  correct. `crk_dsum` uses that the maximum is attained (`exists_rank_eq_crk`).
+- **`Alt₃`.**
+  - `crk = 2`: every member kills `(t, −s, u)`, and `rank Alt₃(1, 0, 0) ≥ 2`.
+  - `ncrk = 3`: the blow-up by `(I₂, S₋₁, S₁)` has an explicit integer inverse.
+- **`X(2, 5)`.**
+  - `rank (w ∧ ·) = C(2p, p)` for `w ≠ 0` (`rank_Xk`, `TableLowerC.lean:232-243`). A diagonal submatrix gives
+    `C(2p, p) ≤ rank X_p` and `C(2p, p−1) ≤ rank X_{p−1}`. Then `X_p X_{p−1} = 0` (`Xk_comp`, by the
+    antisymmetry `cc_antisymm`) and Sylvester's inequality give equality, with `C(2p+1, p) = C(2p, p) + C(2p, p−1)`.
+  - `ncrk = 10` from `blowup_xM` (the blow-up is `B₂`) and `rank_toeplitzB`.
+- **`rank_toeplitzB`** (`TableLowerB.lean:423-497`) holds for every `p`.
+  - It orders the rows by the injective key `ι + κ·N`.
+  - It uses the paper's bijection `Ψ(T, j) = (T ∖ {t_j}, j + p − t_j)`, which is the paper's line 263 in
+    0-indexed form.
+  - It proves `κ` strictly increasing along off-diagonal nonzeros (`kap_lt`).
+  - So the permuted matrix is upper triangular with diagonal `±1`, has unit determinant over `ℤ`, and has full
+    rank over every field.
+- The witnesses and their assembly (`TableLowerC.lean:432-441`) match the paper's list at line 401. `E ⊕ Alt₃` gives `(3, 4)`,
+  `Alt₃²` gives `(4, 6)`, `E ⊕ Alt₃²` gives `(5, 7)`, `E ⊕ X` gives `(7, 11)` and `Alt₃ ⊕ X` gives `(8, 13)`.
+
+**The Krylov argument** (`DimBounds.lean:109-177`) is correct. Let `B₀ = [[P, Q], [R, S]]`, and let `W` be the
+span of the images of `Pᵏ Q`.
+- `W` is `P`-invariant (`krylov_invariant`), contains `im Q` (`mulVec_mem_krylov`), and is killed by `R`
+  because `R Pᵏ Q = 0` (`krylov_ker`).
+- For `B = s·diag(I, 0) + t·B₀` and `x` with `x₁ ∈ W`, the first block of `Bx` is
+  `s x₁ + t(P x₁ + Q x₂) ∈ W`. The second block is `t(R x₁ + S x₂) = 0`, since `S = 0`.
+- So `(W ⊕ K^n, W ⊕ 0)` is a compression. Its size is at most `dim W + (r + n − dim W − n) = r`.
+- `S = 0` and `R Pᵏ Q = 0` come from `higher_id` (Lemma 3.1 (1)). The block formula `hB₀mul` uses `hS`.
+
+**Note 24** (`FORMALIZATION.md:449-463`) describes this accurately:
+- the pencil;
+- `W` invariant, containing `im Q`, killed by `R`;
+- the compression `W ⊕ K^{b−r} → W ⊕ 0` of size `r`;
+- the case `r = 0` through `ncrk_add_s2_le`;
+- part (2) as the paper's argument;
+- the transfer through `finrank_bc_le` and `ncrk_bc_eq`.
+
+Part (2) (`:241-261`) is the paper's argument, line 677:
+- `blkQ` and `blkR` vanish at `diag(I_r, 0) ≠ 0`, so their images have dimension at most 2;
+- part (1) gives `ncrk = crk` on both;
+- `crk Q + crk R ≤ r` and `ncrk L ≤ r + ncrk Q`, `ncrk L ≤ r + ncrk R` give `2·ncrk ≤ 3r`.
+
+**The three named helpers.**
+- **`exists_pencil`** (`:64-100`) is correct. If `L ⊆ span{A}`, take `B₀ = 0`. Otherwise `A, B₀` are
+  independent, their span has dimension 2, lies in `L`, and so equals `L` (`eq_of_le_of_finrank_le`).
+- **`finrank_map_add_one_le`** (`:222-237`) is correct. It is rank–nullity for `φ|_L`, whose kernel contains
+  `A ≠ 0`.
+- **`finrank_bc_le`** (`:271-291`) is correct. `bc K L` lies in the `K`-span of the images of an `F`-basis of
+  `L`, which has dimension at most `finrank F L` (`finrank_range_le_card`).
+- **`exists_normal_form_dim`** (`:186-197`) is also correct. It transports the dimension through three linear
+  equivalences.
+
+**Note 23** (`FORMALIZATION.md:435-448`) is accurate on:
+- authorship and unchanged inclusion;
+- dependencies on `Defs.lean` and Mathlib only;
+- the `PaperIII.TableLower` namespace;
+- the witnesses;
+- the blow-up bound;
+- the additivity of `crk` and preservation of full `ncrk`.
+
+There is one imprecision, B1.
+- **B1.** `:446-447`: "`B₂`, shown unitriangular up to permutation as in the paper's proof of Theorem 1.1 (3)".
+  The bijection `Ψ` is the paper's. The acyclicity certificate is not.
+  - The paper takes the largest index on a cycle and shows that one gap coordinate `d_M` strictly increases.
+    It then uses a topological sort (main.tex:274-276).
+  - The Lean proof uses the potential `κ(T, j) = ∑_{x ∈ T, x ≥ t_j} 2^x`, which strictly increases along every
+    edge.
+  - **Fix:** "… shown unitriangular up to permutation with the paper's bijection `Ψ`, acyclicity being
+    certified by a potential in place of the paper's gap-vector argument". The note accompanying the table modules and
+    `TableLowerB.lean:10-27` describe the potential correctly.
+  - Optional under-claim: `rank_toeplitzB` covers every `p` (the "invertible over every field" of Theorem 1.1 (3)),
+    not only `B₂`.
+
+### (c) Build: PASS
+
+**Results.** The results file of the first clean build has 38 `rc=0` lines (37 `PaperIII` modules and the axioms file), plus
+`START` and `ALLDONE`, with no `SKIP`.
+- The start and end times respect the order in `DEPS.txt`. For example, `TableLowerC` starts at 16:08:32,
+  after `A` ended at :30 and `B` at :32. `DimBounds` starts after `AnyField` ends (16:11:17). `Main` starts at
+  16:11:22, after `DimBounds` and `SliceRank`.
+- The driver compiles every module in the dependency graph. Each module's stdout goes to `.out` and its
+  stderr to `.time`. Every `.out` file is empty except `AxiomsCheck_PaperIIIAxioms.out`. No `.time` file
+  contains "warning" or "error".
+- The package modules are all compiled from source in this run, against the prebuilt Mathlib `56a00585`. That
+  is what "clean from-scratch build" means here.
+
+**Axioms.** `AxiomsCheck_PaperIIIAxioms.out` has exactly 159 lines, all of the form "depends on axioms".
+- 154 are `[propext, Classical.choice, Quot.sound]`.
+- 5 are `[propext, Quot.sound]`: `H12_strictMono`, `le_H12`, `H12_add_three_le`, `r0seq_le` and
+  `defect_ge_of_threshold`, all unchanged from the previous version.
+- The file has 159 `#print axioms` lines, with no duplicates. Their order matches the output line by line
+  (147 previously, plus the 12 new ones).
+
+**Hashes.** Checking the sources against the source hashes of the first clean build gives OK on all 39 entries, which are all
+the files in `src/`. The dependency list of the first clean build is byte-identical to `src/DEPS.txt`.
+
+**The documents' description of the 159 names** (`FORMALIZATION.md:7-10`) holds exactly.
+- The printed names that do not appear in `Main.lean` are exactly the ten helpers listed:
+  - `ilog_tower`, `ilog_strictMono`, `blowup_aux`;
+  - `krylov_invariant`, `krylov_ker`, `exists_pencil`, `exists_normal_form_dim`, `finrank_map_add_one_le`,
+    `finrank_bc_le`;
+  - the definition `act`.
+- `alt3Classification` appears in `Main.lean` as "`alt3Classification : Alt3Classification K`".
+- Every theorem named in `Main.lean` is printed. The names in `Main.lean` that are not printed are
+  non-theorems: `crk`, `ncrk`, `BlockStep`, `Bootstrap`, `tower`, `logstar` and `Mtable`.
+
+### (d) Documents: PASS with nits
+
+The changes against the previous documents are correct:
+- the count 159 and the helper list;
+- `38 modules: 37 under PaperIII/` (`:566`);
+- the two definitions (`:44-45`);
+- four table rows (`:83-86`);
+- notes 23–24, which keep notes 1–24 numbered consecutively, with the cross-references to notes 14 and 20–22
+  still right;
+- the Differences 3 addition (`:479-485`);
+- "Lower bounds behind the exact values" removed from "Not formalized";
+- "Section 5" replaced by the precise list (`:553-557`).
+
+I checked the attribution to the separate package (`:559-561`) against the text of that package's
+documentation:
+- its first record lists Theorem 1.1 (all parts), Lemma 2.1, Theorem 1.3 (1) and the exactness in
+  Theorem 1.4 (2);
+- its proposed next version adds the partition-rank bound of Theorem 1.3 (2).
+
+So the sentence is correct for that package's current development version.
+
+**Wording rules.** Both documents and the new source docstrings pass:
+- no claims beyond what is proved;
+- no lane, agent, session or build-round names;
+- no absolute paths;
+- no infrastructure jargon;
+- no generic references to the labs.
+
+The only hit for "scratch" is "from-scratch build".
+
+**Nits** (A1 and A2 above also apply to the documents).
+- **D1. Stale title.** `FORMALIZATION.md:1` and `NOVELTY.md:1` still say "Paper III, Sections
+  3–4 (part)". The package now also covers Section 5 (Theorem 1.4 (1)–(2), proved in the paper's Section 5)
+  and Section 2 (Lemma 2.1, and through `rank_toeplitzB` the invertibility of `B_p`).
+  - **Fix:** "Paper III (part)" or "Paper III, Sections 2–5 (part)".
+  - The `Main.lean:24` heading has the same staleness. It can wait for the next source change.
+- **D2. Two senses of "companion formalization".** `:436` says the table modules come from "the developers of
+  the companion formalization of Theorem 1.1". Elsewhere in the same document (`:17`, `:166`, `:537-542`),
+  "the companion formalization" means the `TensorRanksII` package for `ncrk ≤ 2r − s₂(r)`. The novelty
+  document correctly says "separate formalization" (`NOVELTY.md:40`).
+  - **Fix:** "… by the developers of the separate package that formalizes Theorem 1.1 …".
+- **D3. Infinite-field lists not updated.**
+  - `:486-488` (Differences 3, "… assume `K` infinite") should add `ncrk_le_of_pencil`,
+    `ncrk_eq_crk_of_finrank_le_two` and `ncrk_le_of_finrank_le_three`.
+  - `:546-549` ("Finite fields, intermediate results … not needed for the bounds of Theorem 1.2 (1)–(4)")
+    should add "and of Theorem 1.4 (1)–(2)", which reach finite fields through the `_anyField` forms in the
+    same way.
+- **D4.** `NOVELTY.md:42-43`: "with a proof from Lemma 3.1 in place of the Kronecker canonical form". Only
+  part (1) is proved differently; part (2) is the paper's argument.
+  - **Fix:** "with a proof of part (1) from Lemma 3.1 …".
+- **D5. Before release.** The partition-rank bound of Theorem 1.3 (2) is credited to the separate package
+  (`:559-561`). That bound is only in the separate package's proposed next version. If that version is not
+  public when this document is released, drop or qualify those words.
+- **D6 (optional).** The "exact table" is two theorems: `thm12_1_lower` and `ncrk_le_H12_anyField`/`_final`.
+  Making it explicit would close the gap mentioned in (a). Either add a one-line lemma `∀ r : Fin 9, H12 r = Mtable r`,
+  or add a sentence after the table row at `:83` saying the two combine because `H₁₂(r) = M(r)` for `r ≤ 8`.
+- **D7 (optional).** `α_F(1) = α_F(2) = 1` (Theorem 1.4 (1)) and `α_F(3) = 3/2` (1.4 (2)) are not stated,
+  because `α_F` is not defined. "Not formalized" (`:553-557`) mentions only the bounds on `α_F(m)` for
+  `m ≥ 4`. One clause would make the accounting complete.
+- **Novelty searches.** The new novelty sentence (`NOVELTY.md:64-65`) is consistent with what I could
+  check:
+  - Mathlib `56a00585` contains no "Kronecker canonical", "pencil" or "Krylov" in the linear-algebra sense; the
+    only hit is the Krylov–Bogolyubov theorem in dynamics;
+  - a keyword search found no Lean formalization of the Kronecker canonical form.
+
+### (e) Soundness of the every-field claims: PASS
+
+**Theorem 1.4.** The `_anyField` forms apply the infinite-field theorems at the infinite field `F̄` to
+`bc F̄ L`.
+- The dimension hypothesis transfers through `finrank_bc_le` (`dim_{F̄} L_{F̄} ≤ dim_F L`). The inequality is
+  enough because the hypotheses are upper bounds.
+- `ncrk_bc_eq` (Lemma 2.1, already audited) identifies `ncrk(bc F̄ L)` with `ncrk_F(L)`.
+- The proof needs no finite-field version of Lemma 3.1.
+- `crk(bc F̄ L)` is the paper's `crk(L)` (line 80).
+
+So both forms hold over every field, finite or not, exactly as the paper states them.
+
+**Lower bounds.** `thm12_1_lower` holds over every field with no hypothesis.
+- Every rank bound used is proved at every point of every field: `rank_altM_le` and `rank_Xk_le`.
+- Every lower bound is either exhibited at a point (`two_le_rank_altM`, `rank_Xk` at `Pi.single 0 1`) or comes
+  from an integer matrix with unit determinant (`BZ_mul`, `rank_toeplitzB`). These survive every
+  characteristic.
+- At algebraically closed `K` it is the paper's lower bound for `M(r)` in every characteristic.
+- At other fields it is the analogous statement with `crk` over `K`-points, which is how the documents
+  present it.
+
+### Overall verdict
+
+**PASS with nits.**
+- The table modules are byte-identical to the files supplied by the separate package's developers. They prove the lower bounds
+  `M(r) ≥ (0, 1, 3, 4, 6, 7, 10, 11, 13)` for `r ≤ 8` over every field, with no hidden hypotheses. Instantiated
+  at an algebraically closed field, this is the paper's statement.
+- `DimBounds.lean` proves Theorem 1.4 (1) and the upper bound of Theorem 1.4 (2) faithfully.
+  - Over infinite fields it uses a correct Krylov-space replacement for the Kronecker canonical form, and the
+    paper's own argument for (2).
+  - Over every field it states them with `crk` over `F̄`.
+- The build is clean: 38/38 modules, no messages. The 159 declarations use standard axioms only, and the
+  sources match `SOURCES.sha256`.
+- No Lean change is needed. Recommended document fixes:
+  - A2 (`Δ(6) ≤ 2` from the lower bound, `= 2` with the upper bound);
+  - B1 (the acyclicity certificate differs from the paper's);
+  - D1–D4;
+  - D5 before release.
+- A1, D6, D7 and the `Main.lean` heading are optional or can wait for the next rebuild.
+
+---
+
+### Re-verification
+
+Scope:
+- Part 12 of `AUDIT_RESOLUTION.md`;
+- the final clean build (`logs/full/`);
+- the source changes since the first clean build;
+- the updated `FORMALIZATION.md` and `NOVELTY.md`.
+
+I built nothing.
+
+**(1) `PaperIII/ExactTable.lean` is correct and means what the documents say.**
+
+`H12_eq_Mtable (r : Fin 9) : H12 r = Mtable r` (`:20-21`).
+- The proof is `fin_cases r <;> decide`, which uses plain `decide`.
+- `H12` is the audited fuel-recursive definition (`H12.lean:28-35`), so the kernel evaluates it.
+- The values agree with the paper's recursion. For example, `H₁₂(6) = 6 + H₁₂(3) = 6 + 3 + H₁₂(1) = 10` and
+  `H₁₂(7) = 7 + H₁₂(3) = 11`.
+
+`exact_table (r : Fin 9)` (`:25-34`) is a conjunction of two statements.
+- **Upper half.** For every field `F` and every `L : Submodule F (Matrix p q F)` with
+  `crk (bc (AlgebraicClosure F) L) = r`, we have `ncrk L ≤ Mtable r`.
+  - The proof rewrites `ncrk_le_H12_anyField F L` with the hypothesis and `H12_eq_Mtable`.
+  - This is `ncrk_F(L) ≤ M(r)` with `crk` over `F̄`.
+  - `ncrk_F(L) = ncrk(L)` by `ncrk_bc_eq`. So this is the paper's upper bound for all fields and formats.
+- **Lower half.** This is `thm12_1_lower` verbatim.
+- At `K` algebraically closed, the two halves together give the paper's `M(r) = Mtable r` for `r ≤ 8`, hence
+  `Δ(6) = 12 − 10 = 2`.
+- At a finite `K`, the lower half is still the statement with `crk` over `K`-points. Differences 3
+  (`FORMALIZATION.md:486-487`) still says this.
+- There are no hidden hypotheses, nothing is vacuous, and the source has no forbidden tokens.
+- The module docstring (`:6-13`) describes both theorems accurately.
+
+**(2) Source diffs: as stated.**
+- `diff` of the two `SOURCES.sha256` files shows changes only in:
+  - `AxiomsCheck/PaperIIIAxioms.lean`: two new lines, `H12_eq_Mtable` and `exact_table`;
+  - `DEPS.txt`: a new line `PaperIII/ExactTable.lean PaperIII/AnyField.lean PaperIII/TableLowerC.lean`, and
+    `ExactTable` added to `Main`'s line;
+  - `PaperIII/DimBounds.lean`;
+  - `PaperIII/Main.lean`;
+  - the new `PaperIII/ExactTable.lean`.
+- A file-by-file `diff -r` against the copy of the first build's sources (which checks out against
+  the source hashes of the first clean build) confirms this.
+- `DimBounds.lean` differs in one docstring line (`:6`, the A1 heading).
+- `Main.lean` differs in its docstring: the heading (`:25`) and the table bullet (`:127-129`). It also gains the
+  necessary `public import PaperIII.ExactTable` (`:22`). That import is not a docstring change, but it is
+  expected and harmless.
+- All 39 `DEPS.txt` lines again match the actual imports, and every file is listed.
+
+**(3) The final clean build is clean.**
+- `RESULTS.txt` has 39 `rc=0` lines and no `SKIP`. The order follows `DEPS.txt`: `ExactTable` starts at
+  16:29:50, when `AnyField` ends, after `TableLowerC` (16:27:10). `Main` starts after `ExactTable`,
+  `SliceRank` and `DimBounds`.
+- Only `AxiomsCheck_PaperIIIAxioms.out` is non-empty. No `.time` file contains "warning" or "error".
+- The axioms output has exactly 161 lines, all of the form "depends on axioms".
+  - 156 are `[propext, Classical.choice, Quot.sound]`; the two new ones are among them.
+  - 5 are `[propext, Quot.sound]`, the same five as before.
+- The 161 printed names have no duplicates.
+- The printed names that are absent from `Main.lean` are exactly the ten helpers the delta lists, so the
+  description at `:7-10` still holds. Every theorem named in `Main.lean` is printed.
+- Checking the sources against the source hashes of the final clean build gives OK on all 40 entries, which are all the files
+  in `src/`. The build's source copy is identical to `src/`, and `logs/full/DEPS.txt` equals `src/DEPS.txt`.
+- The sources have 10,927 lines, as the resolution file says.
+
+**(4) The document fixes are correct.** None of them adds an inaccuracy.
+- **A2.** The table row at `:83` now says the lower bounds give `M(r) ≥ Mtable r` and `Δ(6) ≤ 2`. The new row
+  `:84` credits `Δ(6) = 2` to `exact_table` and `H12_eq_Mtable`. `NOVELTY.md:39-41` says
+  "with the upper bounds the exact table itself, including `Δ(6) = 2`". `Main.lean:127-129` is also fixed.
+- **B1.** Note 23 (`:447-449`) now says: the paper's bijection `Ψ`, with triangularity certified by a potential
+  in place of the paper's argument. This is correct.
+- **D1.** Both titles, and the `Main.lean` heading, now mention parts of Sections 2 and 5. This is accurate.
+- **D2.** Note 23 (`:437-438`) now says "the separate package that formalizes Theorem 1.1".
+- **D3.** The changes at `:488-490` (Differences 3) and `:551-555` ("Not formalized") are correct.
+- **D4.** `NOVELTY.md:42-43` now says "a proof of part (1) from Lemma 3.1".
+- **D5.** The credit to the separate package (`:565-566`) no longer mentions Theorem 1.3 (2). The partition-rank
+  bound stays in this package's own "Not formalized" list (`:560-561`). This is consistent.
+- **A1.** The note 24 heading (`:451`) is fixed.
+- **D7.** Differences 3 (`:491-493`) says that `α_F` is not defined. It says `α_F(1) = α_F(2) = 1` and
+  `α_F(3) ≤ 3/2` are the content of the two `_anyField` theorems.
+  - This is right: they give `ncrk/crk = 1`, respectively `≤ 3/2`, for every admissible `L`, with `ncrk` over
+    `F̄` through `ncrk_bc_eq`.
+  - The value `1` also uses that some admissible `L` exists, which is trivial.
+  - "Not formalized" (`:561-563`) now lists `α_F(3) = 3/2` (through the exactness) and the bounds for `m ≥ 4`.
+- **Counts.** "161 declarations" (`:7`) and "39 modules: 38 under `PaperIII/`" (`:572`) are correct.
+- **Wording rules.** These are still met in both documents and in the changed sources.
+
+**(5) The resolution file is accurate.** Items 1–9 match the edits above, and so do the build figures (39
+modules, 161 declarations, 10,927 lines) and the list of changed files. There are two small imprecisions.
+- Item 1 says the novelty note's `Δ(6) = 2` claim now "cite[s] `exact_table`". The novelty note describes the
+  exact table but does not name `exact_table`, which is consistent with its style.
+- The closing paragraph calls the `Main.lean` change a docstring change. It also adds the import of
+  `ExactTable`.
+
+**Remaining nits (cosmetic, optional).**
+- `FORMALIZATION.md:44-45` puts "(`H12_eq_Mtable`: …)" inside the sentence about
+  `TableLowerC.lean`. It reads as if that lemma were defined there. **Fix:** add "(`ExactTable.lean`)".
+- The edits left new overlong lines: `:45` (153 characters) and `:451` (145 characters). They also left a short
+  line, `:566` ("… in a separate package. This"). **Fix:** rewrap.
+
+#### Re-verification verdict
+
+**PASS.**
+- `ExactTable.lean` is sound and states the exact table `M(0..8)` as the documents describe: the upper half over
+  every field with `crk` over `F̄`, and the lower half as before.
+- The source changes are exactly the expected ones.
+- The final clean build is clean: 39/39 modules and 161 standard-axiom declarations, with hashes matching
+  `src/`.
+- Every recommended fix is applied correctly, with no new inaccuracy.
+- Only the cosmetic points above remain.
