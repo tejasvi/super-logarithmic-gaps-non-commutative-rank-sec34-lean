@@ -1,0 +1,196 @@
+# Resolution of the audit findings
+
+The three parts below answer the three audits in `AUDIT.md`, in the same order.
+
+# Part 1 (stage 1)
+
+### Resolution of the audit findings: Lean formalization of Paper III, Sections 3–4 (part)
+
+The audit's verdict was "PASS after fixes": the problems were in the documentation, and the Lean sources
+needed no change. All findings are addressed below.
+
+Some sources were changed:
+- docstrings were corrected;
+- the redundant hypothesis of N2 was removed;
+- a variant of Lemma 4.1 (1) was added for S2.
+
+At the same time, the two remaining `δ_M` lower bounds of Theorem 1.3 (2) were added (`DeltaMTwo.lean`, and
+`deltaM_superlog_of` in `Main.lean`). The package was rebuilt from scratch:
+- 15 modules, all without error;
+- no compiler messages apart from the axiom output;
+- 29 theorems printed, each with standard axioms only.
+
+### Must-Fix
+
+- **M1** (the input of Theorem 1.2 (2) is its own first assertion).
+  - Fixed. The table row now reads "Theorem 1.2 (2), second part: the threshold sequence `r̃₀` and the
+    logarithmic bound, for an abstract `Δ`". Its inputs are listed as the first assertion of Theorem 1.2 (2),
+    `Δ(t) ≥ 3` for `t ≥ 7`, and, for `defect_ge_log_all`, `Δ(t) ≥ 1`.
+  - Differences item 2 now says that the first assertion is an input and that its proof from Lemma 4.1 (1)–(3)
+    is not formalized.
+  - The docstrings of `Thm12Two.lean` and `Main.lean` were aligned with this.
+- **M2** (the "Not formalized" list was incomplete). Fixed: bullets added for each of (a)–(d).
+  - (a) Lemma 3.1 (2).
+    - The bound `ncrk(L) ≤ r + min(ncrk Q, ncrk R)` and the normal form remain inputs.
+    - `r_Q + r_R ≤ r` is now proved in normal form; see S2.
+  - (b) Theorem 1.2 (2): the proof of its first assertion, Lemma 4.1 (3), and the matrix-space form of its
+    bound.
+  - (c) Theorem 1.2 (3) beyond its main display: `T_{K+4}`, `Δ(r)/log r → ∞`, and `K = log₂* r − 5`. The
+    table now says "main display".
+  - (d) The abstract `Δ` and `M`, in the new Differences item 4. It lists the facts about the true `M` used
+    as inputs: monotonicity, and `t ≤ M(t)`, i.e. `Δ(t) ≤ t`.
+
+### Should-Fix
+
+- **S1** (one field). Fixed: new Differences item 3, using the suggested wording.
+- **S2** (Lemma 4.1 (1) is only a numerical core). Both remedies were applied.
+  - The rows are now labelled "Lemma 4.1 (1), numerical core". The input `ncrk X = 0` when `crk X = 0` is
+    listed.
+  - A new variant `lemma41_part1_normal` (`Lemma41Two.lean`) takes `diag(I_r, 0) ∈ L`, `crk L = r` and an
+    infinite field. It proves `crk Q + crk R ≤ r` (`crk_blkQ_add_crk_blkR_le`, from `R(B) Q(B) = 0` at a
+    generic `B` via `higher_id` and `exists_common`), and `ncrk X = 0` for `crk X = 0`
+    (`ncrk_eq_zero_of_crk_eq_zero`).
+- **S3** (missing inputs). Fixed. The table lists `hbase` and `hone` for Theorem 1.2 (2), and `Δ(t) ≤ t`
+  together with the inputs of `defect_superlog_of` for Theorem 1.2 (3).
+- **S4** (Integration section). Fixed, with both suggested wordings:
+  - transport along `L ↦ P L Q` with re-indexing;
+  - only `hsum`, `hnQ`, `hnR`.
+- **S5** (novelty overstated). Fixed. The novelty note now says:
+  - "Lemma 4.1 (1) (the numerical core, and its normal form over an infinite field with `crk Q + crk R ≤ r`
+    proved)";
+  - "the five lower bounds on `δ_M` in Theorem 1.3 (2), for an abstract `M`". All five are now formalized.
+
+### Nits
+
+- **N1.** "five points", in the delta and in the docstring of `Alt3.lean`.
+- **N2.** The hypothesis `M 0 = 0` was removed from `deltaM_ge_s2`. It is now derived from `M ≤ H₁₂`.
+- **N3.** The `δ_M` row states each bound with its range and drops the labels (a)–(e).
+- **N4.** Added to Differences item 2: `Bootstrap` follows from Lemma 4.2 together with `Δ(t) ≤ t`, through
+  `D ≤ Δ(r₀) ≤ r₀` and `8 r₀ + 4D + 9η ≤ 16 r₀`.
+- **N5.** The axiom statement now refers to the theorems listed in `PaperIII/Main.lean`.
+- **N6.** No change. The degenerate case `r₀ = 0` is harmless, as the audit notes.
+- **N7.** The "Not formalized" list names the exact table `M(0..8)` and the exactness of the threshold `r = 7`.
+- **N8.** No change. The file names follow the convention of the earlier delivered packages.
+- **N9.** The docstring of `Thm12One.lean` now says that the companion formalization is meant to supply
+  these inputs and that the link is not checked here.
+
+### Additions after the audit (to be re-audited)
+
+- `DeltaMTwo.lean`:
+  - `deltaM_pow`: `δ_M(2^k) ≥ 6` for `k ≥ 4`;
+  - `deltaM_superlog`: `δ_M(r) ≥ c_K ∏ log₂^{(j)} r` for `r ≥ 4 R_K`;
+  - supporting lemmas `H12_double_le`, `s2_two_pow_sub_one`, `H12_pow_pair`, `prod_ilog_le`,
+    `ilog_ge_sixtyfour`, `ilog_chain`, `sum_two_div_ilog_le`, `half_prod_le_prod_sub_two`, `ilog_quarter`.
+- `Main.lean`: `deltaM_superlog_of`, which derives the super-logarithmic bound from the inputs of
+  `defect_superlog_of` for `Δ(t) = 2t − M(t)`.
+- `Lemma41Two.lean`: `crk_blkQ_add_crk_blkR_le`, `lemma41_part1_normal`.
+
+### Re-verification nits
+
+The re-verification verdict was PASS. Its four optional nits were also addressed:
+- **n1.** The docstring of `defect_ge_of_threshold` now names the first assertion of Theorem 1.2 (2).
+- **n2.** The note on `ncrk_le_H12_of` now says it takes the conclusions of the base cases as inputs, and
+  that their proofs are not formalized.
+- **n3.** The input lists of `defect_superlog_of` and `deltaM_superlog_of` now name exactly their arguments.
+  The second also says which facts it derives.
+- **n4.** Differences item 1 and the header of `DeltaMTwo.lean` now say that `deltaM_superlog` assumes only
+  `M(t) ≤ 2t`.
+
+n1 and n4 change docstrings only. The package was rebuilt from scratch afterwards: 15 modules without error,
+no compiler messages apart from the axiom output, 29 theorems with standard axioms only.
+
+The final confirmation was PASS. Its one cosmetic remark was also taken: in Differences item 1, the
+sentence on `M(t) ≤ 2t` now comes last, so that "this hypothesis is stronger" refers to `M ≤ H₁₂`. This is a
+documentation change only.
+
+# Part 2 (stage 2)
+
+### Resolution of the audit findings: Lean formalization of Paper III, Sections 3–4 (part)
+
+The audit's verdict was "PASS after fixes". No Lean statement was found wrong, and the build record was
+clean. All findings are addressed below.
+
+The package was rebuilt from scratch after the changes:
+- 20 modules, all without error;
+- no compiler messages apart from the axiom output;
+- 45 theorems printed, each with standard axioms only.
+
+### Must-Fix
+
+- **M1** (Lemma 4.1 (3): the uniqueness of the minimal compression was claimed but not stated). Fixed by
+  option (b), in Lean.
+  - New theorem `lemma41_part3_min_comp` (`Lemma41Three.lean`): every `(U, Y)` with
+    `LIsComp (L.map Rlin) U Y` and size `lncrk (L.map Rlin)` has `U = ⊤` and `dim Y = r − D`. This is the
+    paper's "every minimal `(p, q)`-compression of `R(L)` equals `(r − D, 0)`".
+  - The proof combines `lemma41_part3_core` (the case `p, q ≥ 1`) with the case `Y = 0`, where
+    `U ≤ kerR L = ⊥`.
+  - `lemma41_part3` is now derived from it.
+  - The module docstring, `Main.lean`, the axiom check and the table row name the new theorem.
+
+### Should-Fix
+
+- **S1** (stale docstrings). Fixed in all three files.
+  - `Main.lean`: the first assertion of Theorem 1.2 (2) is an input only of the abstract-`Δ` results, and is
+    proved for matrix spaces by `spaceBound_step`.
+  - `Thm12Two.lean`: points to `spaceBound_step`.
+  - `Thm12One.lean`: points to `blockStep`.
+- **S2** (field caveat). Fixed in Differences item 3, including the optional, stronger point.
+  - For infinite `K` that are not algebraically closed, the base cases follow through Lemma 2.1.
+  - `SpaceBound K D r₀` for every algebraically closed `K` is the paper's hypothesis, so `spaceBound_step`
+    at each algebraically closed field is the paper's first assertion.
+  - The extension `L ↦ L ⊗ F̄` and `PR_F = ncrk_F = ncrk` are not formalized here.
+
+### Nits
+
+- **N1.** `Main.lean` now names all 45 theorems of the axiom check, including `spaceBound_three`,
+  `SpaceBound.lin` and `lncrk_map_arrowCongr`.
+- **N2.** The Lemma 4.1 (3) row now says that `SpaceBound K 1 1` is proved by `spaceBound_one`.
+- **N3.** Added a sentence: the paper's `r₀ ≥ 1` is not assumed, and for `r₀ = 0` the hypothesis fails at
+  the zero space.
+- **N4.** Reworded: only `spaceBound_step` proves the first assertion; `ncrk_log_bound` uses it.
+- **N5.** No change needed: with M1 fixed in Lean, "Lemma 4.1 (1)–(3)" in the novelty note is accurate.
+- **N6.** No change. The Mathlib commit is the one used throughout the series. The logs record the Lean
+  version only.
+
+The re-verification verdict was PASS. Its one optional remark was also taken: Differences item 3 now notes
+that the passage through Lemma 2.1 uses that, over an infinite field, the largest rank equals the generic
+rank. This is a documentation change only.
+
+# Part 3 (stage 3)
+
+### Resolution of the audit findings: Lean formalization of Paper III, Sections 3–4 (part)
+
+The audit's verdict was PASS, with no Must-Fix findings. The two Should-Fix findings and the nits are
+addressed below.
+
+The package was rebuilt from scratch after the changes:
+- 23 modules, all without error;
+- no compiler messages apart from the axiom output;
+- 51 theorems printed, each with standard axioms only.
+
+### Should-Fix
+
+- **S1** (note 12 said that `compBlocks` is shared with the proof of Lemma 4.1 (3)). Reworded. `compBlocks`
+  is a general form of the block analysis in that proof, which keeps its own copy.
+- **S2** (`compBlocks` states less than its docstring). Fixed in Lean. The conclusion now also states:
+  - `IsCompl U C`;
+  - `Q̄(B) x = π_C (Qf(B) x)`, where `π_C` is the projection onto `C` along `U`.
+
+  The only caller, `lemma42_step4`, ignores the two new components.
+
+### Nits
+
+- **N1.** Note 12 now explains that `(D − 3η + 2)/2` equals `⌈(D − 3η + 1)/2⌉` because `3η < D`.
+- **N2.** The `SuperLogSpaces.lean` docstring names the actual lemmas `le_defectK`,
+  `le_defectK_of_spaceBound` and `spaceBound_of_le_defectK`.
+- **N3.** The field-caveat bullet now names `spaceBound_bootstrap` alongside `spaceBound_step`.
+- **N4.** The novelty note now says that Lemma 4.2 is formalized for matrix spaces over infinite fields.
+- **N5.** The `SuperLogSpaces.lean` docstring notes that `defectK` uses truncated subtraction, which agrees
+  with the true defect over infinite fields.
+- **N6.** No change. As the audit notes, the order of the case split is harmless.
+- **N7.** No change to the record. The shipped logs are cleaned of the build host name and paths by the
+  packaging step. The Mathlib commit is the one used throughout the series.
+
+The re-verification verdict was PASS. Its one optional remark is left as is: the docstring of
+`SuperLogSpaces.lean` cites `crk_le_ncrk` where `ncrk ≤ 2 crk` alone suffices, which is harmless and does
+not justify another rebuild.
