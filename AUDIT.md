@@ -1,6 +1,6 @@
 # Independent audits: Lean formalization of Paper III, Sections 3–4 (part)
 
-The record was built in seven stages, each audited independently by reading the Lean sources and the
+The record was built in nine stages, each audited independently by reading the Lean sources and the
 documentation against the paper. The reports are reproduced below, in order:
 
 - **Part 1 (stage 1):** Lemma 3.1 (1), Lemma 3.2, the arithmetic of Theorem 1.2, Lemma 4.1 (1)–(2), and the
@@ -12,13 +12,18 @@ documentation against the paper. The reports are reproduced below, in order:
   corresponding forms of Theorem 1.2 (version 2 of this record).
 - **Part 5 (stage 5):** Proposition 3.5, case `r = 12`, from the same named input and `M(4) ≤ 6`.
 - **Part 6 (stage 6):** Lemma 3.4 and Proposition 3.5, case `r = 8`.
-- **Part 7 (stage 7, this release):** `M(4) ≤ 6` from the named input, and the forms of Theorem 1.2 whose only
-  input is the classification (version 3 of this record, which contains stages 5–7).
+- **Part 7 (stage 7):** `M(4) ≤ 6` from the named input, and the forms of Theorem 1.2 whose only input is the
+  classification (version 3 of this record).
+- **Part 8 (stage 8):** Theorem 1.2 (3) beyond its main display: the tower, `Δ(r)/log r → ∞` and the bound
+  through `log₂*`.
+- **Part 9 (stage 9, this release):** the classification input itself, proved over every infinite field, and
+  the results of Sections 3–4 over every infinite field with no named input (version 4 of this record, which
+  contains stages 8–9).
 
-Each stage contains the previous one, and stage 7 is the released package. File and line references in
-Parts 1–6 refer to the sources and documentation as they stood at that stage; in particular `FORMALIZATION.md`
+Each stage contains the previous one, and stage 9 is the released package. File and line references in
+Parts 1–8 refer to the sources and documentation as they stood at that stage; in particular `FORMALIZATION.md`
 and `NOVELTY.md` there mean the versions audited at that stage. "The first", "second" and "final clean build"
-refer to the builds of the stage being audited; the logs of the final build of stage 7 are shipped as
+refer to the builds of the stage being audited; the logs of the final build of stage 9 are shipped as
 `logs/full/`.
 
 # Part 1 (stage 1)
@@ -2843,3 +2848,720 @@ Versions re-verified: `FORMALIZATION.md` sha256 `938667ed…ca329a5`; `NOVELTY.m
 
 **Verdict after re-verification: PASS.** There is still no Must-Fix and no Should-Fix. N1–N3 are resolved in the
 docs, the sources are byte-identical to the audited clean build, and the wording is clean.
+
+# Part 8 (stage 8)
+
+### Independent audit: Lean formalization of Paper III, Theorem 1.2 (3) beyond its main display (stage-8 additions)
+
+Scope:
+- the package sources `src/`: 29 modules under `PaperIII/`, `AxiomsCheck/PaperIIIAxioms.lean` and `DEPS.txt`;
+- the logs of the clean from-scratch build in `logs/`;
+- the two docs, `FORMALIZATION.md` and `NOVELTY.md`, checked against the code and against `main.tex`
+  of the paper.
+
+Method: reading only. No Lean, lake or build was run. No file in the package other than this report was written.
+
+References are `file:line`. Lean files are under `src/PaperIII/` unless stated otherwise. `main.tex:line` refers to
+the paper.
+
+Versions audited:
+- `PaperIII/TowerBounds.lean`: 247 lines, sha256 `a16d735e…dd2ddffa5207`.
+- `FORMALIZATION.md`: sha256 `99b72225…a2d09e90b79a`. `NOVELTY.md`: sha256 `f42d07cb…bc0a15efbd69`.
+- All 31 files of `src/` match the hashes recorded with the clean build (`logs/…/SOURCES.sha256`), and `src/` holds
+  exactly these 31 files.
+
+### Summary
+
+The new definitions and statements are faithful to `main.tex:128` and `main.tex:152–160`, and every new proof is
+sound. The change against the previously audited stage 7 sources is exactly the one announced:
+- a new module, `TowerBounds.lean`;
+- one import line and six docstring lines in `Main.lean` (`:16`, `:89–94`);
+- nine `#print axioms` lines in `AxiomsCheck/PaperIIIAxioms.lean` (`:99–107`);
+- the `TowerBounds` entries in `DEPS.txt` (`:19`, `:29`).
+
+The other 27 modules are byte-identical to stage 7.
+
+What the new statements say:
+- `tower` (`TowerBounds.lean:33–35`) is the paper's `T_0 = 1`, `T_{k+1} = 2^{T_k}`. `logstar` (`:108`) is the
+  paper's `log₂*(r) = min {m ≥ 0 : log₂^{(m)}(r) ≤ 1}`, for natural `r`.
+- For an abstract `Δ` with the inputs already audited for `defect_superlog`:
+  - `defect_superlog_tower` (`:125`) is "in particular every `r ≥ T_{K+4}`";
+  - `defect_div_log_tendsto` (`:130`) is `Δ(r)/log r → ∞`;
+  - `defect_logstar` (`:158`) is the bound for `r > T_5`. It has the exponent `48^{−(m−6)}`, the product over
+    `j = 1 … m−5`, and the factor claim for `1 ≤ j ≤ m−5`, with `m = log₂* r`. It also proves `m ≥ 6`.
+- `ncrk_superlog_tower` (`:213`), `defectK_div_log_tendsto` (`:222`) and `ncrk_logstar` (`:231`) are the same three
+  results for matrix spaces over an infinite field. Their only hypothesis is `Alt3Classification K`.
+
+No hypothesis is vacuous or makes a step trivial. All nine new theorems use only the standard axioms. The docs
+describe the additions accurately. There are no Must-Fix and no Should-Fix findings. The nits below are optional.
+
+### Must-Fix
+
+None.
+
+### Should-Fix
+
+None.
+
+### Nits
+
+1. **Theorem count in the delta doc** (`FORMALIZATION.md:7`). The doc says the axioms check prints
+   "the 105 theorems listed in `PaperIII/Main.lean`". The count of 105 is right
+   (`AxiomsCheck/PaperIIIAxioms.lean` has 105 `#print axioms` lines, and the output has 105 lines). However,
+   `ilog_tower` and `ilog_strictMono` (`AxiomsCheck/PaperIIIAxioms.lean:100–101`) are not named in `Main.lean`;
+   the new summary bullet (`Main.lean:89–94`) leaves them out.
+   - Suggested fix: reword the doc, for example "the 105 theorems listed in `PaperIII/Main.lean` or among its
+     supporting results". This keeps the sources byte-identical to the audited build.
+   - Adding the two names to the `Main.lean` docstring would also work, but it changes a source hash.
+2. **Note 19, bound through `log₂*`** (`FORMALIZATION.md:312–316`). The note calls the Lean proof "the
+   paper's argument". That is right for the structure, but two details differ slightly:
+   - The paper bounds each factor through `log₂^{(j)} r ≥ log₂^{(K)} r > T_4` (`main.tex:610`). Lean compares each
+     factor directly: `log₂^{(j)} r > T_{K+4−j} ≥ T_4` (`TowerBounds.lean:189–197`). The note already describes the
+     Lean version correctly.
+   - The paper asserts `m ≥ 6` and `r > T_{m−1}` without proof. Lean proves both (`TowerBounds.lean:167–180`).
+
+   One clause would make both points explicit.
+3. **Novelty note, inputs of the matrix-space forms** (`NOVELTY.md:23–24`). The bullet says "from the same base
+   cases". In substance this is correct, since the base cases are derived. But the new theorems take only
+   `Alt3Classification K` as an argument. "From the same base cases, hence from the classification" would match the
+   delta doc's table row (`FORMALIZATION.md:54`).
+4. **Name `ilog_strictMono`** (`TowerBounds.lean:88`). The name suggests Mathlib's `StrictMono`, but the theorem is
+   conditional: it holds where the intermediate iterates at `y` are `≥ 1`. The docstring states this correctly.
+   This is cosmetic only; no change is recommended, since renaming would change the sources.
+5. **Where `tower` and `logstar` are documented** (`FORMALIZATION.md:92–95`). Both appear in theorem
+   statements, but the doc describes them under "Supporting results", not "Definitions". This is consistent with
+   how `ilog`, `Rseq`, `cK` and `defectK` are already documented. Optional.
+
+### Checks performed
+
+#### 1. Faithfulness
+
+**Definitions.**
+- `tower` (`TowerBounds.lean:33–35`): `T_0 = 1`, `T_{k+1} = 2^{T_k}`, as at `main.tex:128`. `tower_four`
+  (`TowerBounds.lean:39`) gives `T_4 = 65536`, as in the paper's list.
+- `logstar r = sInf {m | ilog m r ≤ 1}` (`TowerBounds.lean:108`).
+  - The set is nonempty (`exists_ilog_le_one`, `:97`). So `Nat.sInf_mem` (`:110`) and `Nat.notMem_of_lt_sInf`
+    (`:112`) make it the least `m` with `log₂^{(m)} r ≤ 1`, as at `main.tex:128`.
+  - Every iterate before the minimum is `> 1` (`one_lt_ilog_of_lt_logstar`). So the junk values of `Real.logb` at
+    non-positive arguments never enter, and `ilog` agrees with the paper's partial iterated logarithm up to the
+    minimizing index.
+- `ilog` (`ILog.lean:24–26`), `Rseq` (`ILog.lean:54–57`) and `cK` (`ILog.lean:60`) are byte-identical to the
+  audited stage 7 versions. They match `main.tex:128` and `main.tex:152`.
+
+**Abstract `Δ`.** The section variables (`TowerBounds.lean:120–122`) are exactly the inputs of `defect_superlog`
+(`Thm12Three.lean:117–119`):
+- `Δ t ≤ t` for `t ≥ 1`;
+- `⌊log₂ t⌋/3 + 2 ≤ Δ t` for `t ≥ 8`;
+- `Bootstrap Δ`.
+- `defect_superlog_tower` (`:125–128`) has the conclusion of `defect_superlog`, with `Rseq K ≤ r` replaced by
+  `tower (K + 4) ≤ r` and `K ≥ 1`. This is "in particular every `r ≥ T_{K+4}`" (`main.tex:152`).
+- `defect_div_log_tendsto` (`:130–131`) states `Tendsto (fun r : ℕ => (Δ r : ℝ) / Real.log r) atTop atTop`. This is a
+  faithful rendering of "`Δ(r)/log r → ∞` as `r → ∞`" (`main.tex:156`):
+  - the base of the logarithm does not affect divergence;
+  - `atTop` on `ℕ` is `r → ∞` over integers;
+  - the value at `r ∈ {0, 1}` (division by `log r = 0`) is irrelevant to an eventual statement.
+- `defect_logstar` (`:158–162`) corresponds to `main.tex:156–160`:
+  - The hypothesis `tower 5 < r` is `r > T_5`.
+  - The first conjunct is `6 ≤ logstar r`, so `logstar r − 6` and `logstar r − 5` are not truncated.
+  - The coefficient `1 / 3 / 48 ^ (logstar r − 6)` is `(1/3)·48^{−(log₂* r − 6)}`.
+  - `∏ j ∈ Finset.range (logstar r − 5), ilog (j + 1) r` is `∏_{j=1}^{log₂* r − 5} log₂^{(j)} r`.
+  - The factor claim `∀ j, 1 ≤ j → j ≤ logstar r − 5 → 1365 < ilog j r / 48` is "every factor
+    `log₂^{(j)}(r)/48` (`1 ≤ j ≤ log₂* r − 5`) strictly exceeds `1365`".
+
+**Matrix spaces** (`TowerBounds.lean:202–244`). The standing hypotheses are `[Field K] [Infinite K]`, and the only
+argument is `hcl : Alt3Classification K`. The base cases come from `ncrkBound_four`, `ncrkBound_five`,
+`ncrkBound_eight` and `ncrkBound_twelve`. The three abstract results are applied to `Δ := defectK K`
+(`SuperLogSpaces.lean:33`), with the inputs `defectK_le_self`, `defectK_log_classif` (`TowerBounds.lean:206`) and
+`bootstrap_defectK`.
+- `ncrk_superlog_tower` and `ncrk_logstar` bound `((2 * crk X − ncrk X : ℕ) : ℝ)`, as the audited `ncrk_superlog`
+  does. A lower bound on the truncated difference is no weaker than one on the integer difference.
+- `defectK_div_log_tendsto` is stated for one infinite field `K`. The paper's `Δ` ranges over all fields. This
+  scope is disclosed in the delta doc's Differences, items 3–4 (`FORMALIZATION.md:335–363`), and in its
+  "Not formalized" section (finite fields).
+
+**Vacuity.**
+- `Δ = id` satisfies all three abstract inputs. For `Bootstrap`: from `D ≤ Δ(r₀) = r₀` and `3η < D` we get
+  `D + η + 1 ≤ 2D ≤ 2r₀ ≤ 16 r₀ ≤ r`. So the abstract results are not vacuous.
+- `defectK K` satisfies the inputs, as proved in Lean, from `Alt3Classification K`. That named input was audited
+  previously.
+- No hypothesis makes a step trivial.
+
+#### 2. Soundness and structure (`TowerBounds.lean`)
+
+- **`Rseq_add_le_tower`** (`:57–70`): induction from `K = 1`.
+  - Base: `32·2^64 + 6 ≤ 2^70 ≤ 2^{T_4}`.
+  - Step: with `X = 2^{32 R_K} ≥ 1`, `32X + 6 ≤ 64X = 2^{32 R_K + 6} ≤ 2^{T_{K+4}}`, by the induction hypothesis and
+    monotonicity of `2^·`.
+  - This is the paper's first threshold bound (`main.tex:589`), in the equivalent form `32 R_K + 6 ≤ T_{K+4}`.
+- **`ilog_tower`** (`:73–80`): induction on `j`, using `logb 2 (2^{T_i}) = T_i` (`logb_two_pow`).
+- **`ilog_strictMono`** (`:88–95`): induction on `j`. `logb_lt_logb` needs the smaller argument to be positive,
+  which `1 ≤ ilog j y` provides.
+- **`exists_ilog_le_one`** (`:97–105`). Either some `i < r` has `ilog i r < 1`, or `ilog_mono` with `r ≤ T_r`
+  (`lt_tower`) gives `ilog r r ≤ ilog r T_r = T_0 = 1`. The case `r = 0` is covered.
+- **`defect_superlog_tower`** (`:125–128`): `Rseq K ≤ tower (K + 4) ≤ r`, then `defect_superlog`.
+- **`defect_div_log_tendsto`** (`:130–156`) uses the bound at `K = 2` for `r ≥ R_2`.
+  - `ilog 1 r = log r / log 2` holds by definition. Since `log r > 0` (`r ≥ 2^64`), `le_div_iff₀` gives
+    `(c_2/log 2)·log₂ log₂ r ≤ Δ(r)/log r`.
+  - The lower function tends to `∞`: it composes `tendsto_logb_atTop` twice with `tendsto_natCast_atTop_atTop`.
+  - `tendsto_atTop_mono'` concludes.
+- **`defect_logstar`** (`:158–197`). After `generalize` (`:164`), the proof uses only two facts: the iterates before
+  `m` are `> 1`, and the `m`-th is `≤ 1`.
+  - `m ≥ 6` (`:167–172`): if `m ≤ 5`, then `1 ≤ T_{5−m} = log₂^{(m)} T_5 < log₂^{(m)} r ≤ 1`.
+  - `r > T_{m−1}` (`:174–180`): otherwise `1 < log₂^{(m−1)} r ≤ log₂^{(m−1)} T_{m−1} = 1`.
+  - The bound (`:184–188`) applies `defect_superlog_tower` at `K = m − 5 ≥ 1`, with `cK (m − 5) = 1/3/48^{m−6}`.
+  - The factors (`:189–197`): `ilog j r > T_{m−1−j} ≥ T_4 = 65536 > 48·1365 = 65520`.
+- **Specializations** (`:206–244`) are direct applications of the abstract results. `ncrk_logstar` adds
+  `defectK_le X rfl`.
+
+#### 3. Docs
+
+`FORMALIZATION.md` was checked against the code and the paper:
+- The new table row (`:54`) gives the right names, the right file and the right inputs (abstract `Δ`: the inputs of
+  `defect_superlog`; matrix spaces: `Alt3Classification K`).
+- The supporting-results bullet (`:92–95`) is accurate.
+- Note 19 (`:306–319`) is accurate (see Nit 2). "The paper states this as a consequence without proof" is right:
+  the proof of part (3), `main.tex:587–610`, does not derive the limit.
+- The "beyond its main display" item is gone from "Not formalized" (`:392–408`). Nothing of Theorem 1.2 (3) remains
+  unformalized apart from finite fields, which are still listed.
+- The counts were updated: 105 theorems (`:7`; see Nit 1) and 30 modules, 29 under `PaperIII/` (`:412`).
+
+`NOVELTY.md`: the only change is at `:23–24`, and it is accurate (see Nit 3).
+
+#### 4. Build evidence (`logs/`)
+
+- `sha256sum -c` against `SOURCES.sha256`: all 31 entries match. `src/` contains exactly these 31 files. The
+  `DEPS.txt` in the logs is identical to `src/DEPS.txt`.
+- `RESULTS.txt`: 30 module lines (29 `PaperIII_*` and `AxiomsCheck_PaperIIIAxioms`), all `rc=0`, followed by
+  `ALLDONE`. Every `.time` file records `Exit status: 0`.
+  - `TowerBounds` was built after its dependencies `MFour` and `SuperLogSpaces`.
+  - `Main` was built after `TowerBounds`.
+- The 29 module `.out` files are empty.
+- `AxiomsCheck_PaperIIIAxioms.out` has exactly 105 lines, all of the form `'PaperIII.…' depends on axioms: [...]`.
+  They come in the same order as the 105 `#print axioms` lines.
+  - 100 lines show `[propext, Classical.choice, Quot.sound]`.
+  - 5 lines show `[propext, Quot.sound]`: `H12_strictMono`, `le_H12`, `H12_add_three_le`, `r0seq_le` and
+    `defect_ge_of_threshold`.
+  - All nine new theorems show `[propext, Classical.choice, Quot.sound]`.
+- A search of `src/` for `sorry`, `admit`, `axiom` (outside `#print axioms`), `native_decide`, `set_option`, `unsafe`,
+  `implemented_by`, `extern`, `opaque`, `macro`, `elab`, `run_cmd`, `#eval`, `maxHeartbeats` and `ofReduceBool`
+  found nothing. `TowerBounds.lean` uses `decide` once, on `0 < 1`, and kernel `rfl` for `T_4 = 65536`.
+
+#### 5. Public wording of the docs
+
+Both docs were searched for:
+- absolute paths;
+- internal project, workflow or build-run names;
+- the generic phrase named in the brief;
+- the infrastructure terms named in the brief.
+
+None were found. The raw build metadata in `logs/` records machine-specific paths. Those are logs, not docs, and
+outside this item.
+
+### Verdict
+
+**PASS.** There are no Must-Fix and no Should-Fix findings. Nits 1–5 are optional documentation or cosmetic
+improvements. Nit 1, the theorem count, is the only factual imprecision found, and it can be fixed in the docs
+without touching the sources.
+
+### Re-verification
+
+This is a short re-check after the documentation fixes. I read files only. No Lean, lake or build was run, and no
+file other than this section of the report was written.
+
+Versions re-checked:
+- `FORMALIZATION.md`: sha256 `04dae384…5ca57b10c115d6006`;
+- `NOVELTY.md`: sha256 `eb88af71…c7464ca334d209d0`;
+- Part 8 of `AUDIT_RESOLUTION.md`.
+
+(a) **The edits are accurate.**
+- **Header** (`FORMALIZATION.md:7–8`). It now reads "105 theorems: those listed in
+  `PaperIII/Main.lean`, together with the helper results `ilog_tower` and `ilog_strictMono`". This is correct:
+  - every theorem named in `Main.lean` has a `#print axioms` line;
+  - the only printed theorems not named there are `ilog_tower` and `ilog_strictMono`;
+  - `103 + 2 = 105` matches the 105 lines of the axioms output.
+
+  Nit 1 is resolved.
+- **Note 19** (`FORMALIZATION.md:307–322`). The added sentence says that each factor is compared
+  directly with `T_{K+4−j}`, where the paper goes through the `K`-th iterate. It also says that `m ≥ 6` and
+  `r > T_{m−1}` are proved, where the paper asserts them. Both match `TowerBounds.lean:167–197` and
+  `main.tex:610`. Nit 2 is resolved.
+- **Novelty entry** (`NOVELTY.md:23–25`). It now lists the main display for matrix spaces from the base cases.
+  It then lists the remaining statements of Theorem 1.2 (3), "for an abstract `Δ` and, for matrix spaces over
+  infinite fields, from the classification". This matches `TowerBounds.lean:118–244`, whose matrix-space theorems
+  take only `Alt3Classification K`. Nit 3 is resolved.
+- **Nothing else changed.** Compared with the stage 7 docs, the delta doc differs only in the places listed in the
+  original report, plus the two edits above. The novelty note differs only in this entry.
+- **Nits 4 and 5.** The reasons given in Part 8 of `AUDIT_RESOLUTION.md` for leaving them unchanged are reasonable.
+  Both were optional.
+
+(b) **The sources are unchanged.**
+- `sha256sum -c` of `src/` against `logs/…/SOURCES.sha256`: all 31 entries match.
+- `src/` still holds exactly 31 files.
+- The audited clean build, its axioms output and every source finding above still apply.
+
+(c) **The wording is clean.** The delta doc, the novelty note and Part 8 of `AUDIT_RESOLUTION.md` were searched for:
+- absolute paths;
+- internal project, workflow or build-run names;
+- the generic phrase named in the brief;
+- the infrastructure terms named in the brief.
+
+None were found. One optional wording nit:
+- `AUDIT_RESOLUTION_D34.md:17–18` says "the other definitions of the record". An outside reader may not know what
+  "the record" refers to. "The other definitions in this formalization" would be clearer.
+
+**Verdict after re-verification: PASS.** Nits 1–3 are resolved accurately, and the sources are byte-identical to
+the audited clean build. The docs' wording is clean.
+
+# Part 9 (stage 9)
+
+### Independent audit: Lean formalization of Paper III, the classification of matrix spaces with `crk = 2`, `ncrk = 3` (stage-9 additions)
+
+Scope:
+- the package sources `src/`: 31 modules under `PaperIII/`, `AxiomsCheck/PaperIIIAxioms.lean` and `DEPS.txt`;
+- the logs of the clean from-scratch build in `logs/`;
+- the two docs, `FORMALIZATION.md` and `NOVELTY.md`, checked against the code, against `main.tex` of
+  Paper III, and against the proof of the classification of matrix spaces of rank at most 2 in the earlier
+  paper (lemma `lem:rank2-class`, earlier paper `main.tex:409–450`).
+
+Method: reading only. No Lean, lake or build was run. No file in the package other than this report was written.
+
+References are `file:line`. Lean files are under `src/PaperIII/` unless stated otherwise. "Paper III `main.tex:n`"
+and "earlier paper `main.tex:n`" refer to the two papers.
+
+Versions audited (sha256):
+- `PaperIII/Alt3Class.lean` (689 lines): `e295d53ebdd0685b7d0bd7641c770e276f568903200e776c2cb617736a35e93c`.
+- `PaperIII/FinalForms.lean` (95 lines): `02e2fbb586454cbbd9a4770f4e82b58a0fd212d9c68b8f8593cc0bb0b2ef0fd3`.
+- `PaperIII/Main.lean` (184 lines): `05e1c559e70ae271b06b1c457aa91b429b302775e13acb132f5a2c09531f038d`.
+- `FORMALIZATION.md`: `24bda1fa2c2a5a3b01552a3c360f27f5c9c42eae7e03da6f17211ecbb8c32d8f`.
+- `NOVELTY.md`: `c286617d04799bf83484b6fdaf6673f0dc52fe826c571b7ab3b02e96028d7366`.
+- All 33 files of `src/` match the hashes recorded with the clean build (`logs/…/SOURCES.sha256`), and `src/` holds
+  exactly these 33 files.
+
+### Summary
+
+The Lean side is correct. `alt3Classification : Alt3Classification K` (`Alt3Class.lean:681`) is a proof, over
+every infinite field `K`, of the statement that the earlier stage 8 package took as a named input. The theorem has no
+hypothesis besides `[Field K] [Infinite K]`. `Alt3Classification` (`Prop33.lean:154`) and `Alt3Type`
+(`Prop33.lean:146`) are a faithful rendering of the "only if" direction of the statement at Paper III
+`main.tex:321`. Over an algebraically closed field the Lean statement is exactly that direction, and over any
+infinite field it is at least as strong.
+
+The twelve `_final` theorems (`FinalForms.lean:31–91`) are the earlier `_classif`/`_cls` theorems with
+`alt3Classification` supplied, by term-mode application. They state `M(4) ≤ 6`, Proposition 3.3, Lemma 3.4,
+Proposition 3.5 and Theorem 1.2 (1)–(3) for matrix spaces over every infinite field, with no named input.
+
+I checked every step of the new proof by hand against the earlier paper's proof (details under "Checks
+performed"). It is sound, and it uses only that `K` is infinite.
+
+The change against the audited stage 8 sources is exactly the one announced:
+- two new modules, `Alt3Class.lean` and `FinalForms.lean`;
+- one import line (`Main.lean:17`) and eleven docstring lines (`Main.lean:96–106`) in `Main.lean`;
+- twenty `#print axioms` lines in `AxiomsCheck/PaperIIIAxioms.lean` (`:108–127`);
+- the two new `DEPS.txt` entries (`:20–21`) and `FinalForms` in the `Main` entry (`:31`).
+
+The other 29 modules are byte-identical to stage 8.
+
+All 125 printed theorems use only the standard axioms. The build logs are clean.
+
+The docs describe the additions accurately in substance. Three sentences are factually inaccurate and should be
+corrected: two in note 20 of the delta, and the lead sentence of the novelty note. They are listed below with
+some nits. All of them are doc-only. None needs a change to a Lean file or a rebuild, except the optional
+Nit 1.
+
+### Must-Fix
+
+None.
+
+### Should-Fix
+
+1. **`FORMALIZATION.md:350–351`: "(this is where an infinite field is used)".**
+   - Choosing `τ ∉ {0, 1}` (`Alt3Class.lean:387–388`) is the only place where the coefficient extraction uses
+     the size of the field, and there three elements would suffice.
+   - The proof also uses infinitude, through generic points, in these places:
+     - `higher_id` (Lemma 3.1 (1), giving `S ≡ 0`, `R Q ≡ 0`, `R P Q ≡ 0`): called at `:134`, `:138`, `:213`,
+       `:308`, `:311`, `:508`;
+     - `crk_blkQ_add_crk_blkR_le` (`:555`) and `spaceBound_one` (`:558–559`);
+     - `exists_generic_lin2` and `exists_generic_lin3` (`:175`, `:186`) in `ncrk_le_two_of_kill_line`.
+   - As written, a reader would take the τ step to be the only use of infinitude.
+   - Suggested wording: "(here the field needs a third element; elsewhere infinitude enters through generic
+     points: Lemma 3.1, `crk Q + crk R ≤ r`, `Δ ≥ 1`, and the common generic points in
+     `ncrk_le_two_of_kill_line`)".
+2. **`FORMALIZATION.md:353–354`: "they take the values of a dual basis at `diag(I₂, 0)`, `B₁`, `B₂`".**
+   - This is not what holds. `q₀` and `q₁` take the values `(0, 1, 0)` and `(0, 0, 1)` at these three
+     members.
+   - `u = p₀₀ − α q₀` takes the values `(1, u(B₁), u(B₂))`, with `u(B₁) = p₁₁(B₁)` and `u(B₂) = p₀₀(B₂)`. These
+     need not vanish. The Lean code does not normalize `B₁`, `B₂` as the earlier paper does: the paper
+     subtracts multiples of `A` at earlier paper `main.tex:443`.
+   - The proof (`Alt3Class.lean:481–504`) uses that the evaluation matrix is unitriangular. It gets `g 0 = 0`
+     from `diag(I₂, 0)` first, then `g 1` and `g 2`.
+   - Suggested wording: "the matrix of their values at `diag(I₂, 0)`, `B₁`, `B₂` is unitriangular".
+3. **`NOVELTY.md:6–7`, lead sentence.**
+   - The sentence says that the formalized results appear in Paper III, "which proves them by hand, except the
+     bound `M(4) ≤ 6`". The new item at `:21–23` adds the classification statement.
+   - Paper III does not prove the classification. It cites it at Paper III `main.tex:321` ("[AL80, EH88,
+     dSP15] as formulated in [Tom26b, Lemma 4.1 and Theorem 1.4]"), and the proof followed here is the earlier
+     paper's.
+   - The exception clause should name the classification statement as well, e.g. "except the bound
+     `M(4) ≤ 6` and the classification statement, which the paper cites; the proof followed for the latter is
+     the earlier paper's".
+
+### Nits
+
+1. **Stale source docstrings in `Prop33.lean`.** The module is unchanged since stage 8.
+   - `Prop33.lean:170–171` says "The truth of `Alt3Classification K` for algebraically closed `K` rests on the
+     cited classification". The delta removed the same sentence from Differences item 5, and the statement is
+     now proved for every infinite `K` (`alt3Classification`).
+   - `Prop33.lean:152` ("The cited classification …") and the module header `:13–15` ("taken as a named
+     input") are still literally true for that module, but read as if nothing proves it.
+   - Optional. Updating these comments changes the hash of `Prop33.lean` and needs a rebuild. Leaving them is
+     acceptable, because `Main.lean:96–106`, `Alt3Class.lean:1–21` and the delta state the new status.
+2. **`FORMALIZATION.md:7–8`.**
+   - The doc says the axiom check covers "those listed in `PaperIII/Main.lean`, together with the helper results
+     `ilog_tower` and `ilog_strictMono`".
+   - `alt3_normal` is also printed (`AxiomsCheck/PaperIIIAxioms.lean:114`), but it is not named in the
+     `Main.lean` docstring. The other 124 names are covered as stated.
+   - Fix: add `alt3_normal` to the helper list, or name it in `Main.lean:99–101`. The latter needs a rebuild.
+3. **`FORMALIZATION.md:408`.** "`ncrkBound_five` and `ncrkBound_four` use it for both blocks `Q(L)`
+   and `R(L)` (case `(2, 2)`)" is accurate for `ncrkBound_four`. `ncrkBound_five` also uses the classification
+   for the rank-2 block in the cases `(2, 3)` (`Prop33.lean:687`) and `(3, 2)` (`:697`). The stage 8 wording
+   ("as `ncrkBound_five` does in its case `(2, 2)`") was precise.
+4. **`FORMALIZATION.md:375`.** The wording predates stage 9. "The base cases of Theorem 1.2 (1) are
+   results of the paper": the case `r = 4` is taken from the earlier paper, as the table and note 18 say.
+5. **`FORMALIZATION.md:343–344`.**
+   - "this argument also replaces its use of the structure of spaces of rank-1 matrices" is right overall. In
+     the code, though, the replacement is mostly done by the size-1 minimal compressions of `Q(L)` and `R(L)`.
+     These come from `Δ ≥ 1` (`spaceBound_one`) and are obtained at `Alt3Class.lean:575–580`.
+   - The two line lemmas then exclude the "common column line" alternative.
+   - Suggested wording: "the size-1 minimal compressions (from `Δ ≥ 1`), together with these two lemmas,
+     replace its use of …".
+6. **`NOVELTY.md:23`.** "with it, all the results above hold over every infinite field with no named
+   input" is broader than meant.
+   - Several items above have no named input to begin with. The syzygies hold over every field. The bootstrap
+     arithmetic is stated for an abstract `Δ` and keeps its hypotheses on `Δ`.
+   - The items below it (Theorem 1.2 (2)–(3) for matrix spaces, `:24–28`) also become free of input but are
+     not covered by "above".
+   - Suggested wording: "with it, every result in this list that used the named input (including
+     Theorem 1.2 (1)–(3) for matrix spaces) holds over every infinite field with no named input".
+7. **Optional.** `koszul2` (`Alt3Class.lean:89`) is proved over every field: its section has no
+   `[Infinite K]`. The supporting-results entry (`FORMALIZATION.md:101–102`) could say so, as the
+   entry for Lemma 3.2 does.
+
+### Checks performed
+
+#### 1. Faithfulness
+
+- **`Alt3Type`** (`Prop33.lean:146–150`): there are `ι : p × 3` and `π : 3 × q` of rank 3 (injective and
+  surjective) and linear forms `u, s, t` on `Matrix p q K`, linearly independent on `X`, with
+  `A = ι · alt3(u A, s A, t A) · π` for all `A ∈ X`. `alt3` (`Alt3.lean:32`) is the paper's
+  `[[0, u, t], [−u, 0, −s], [−t, s, 0]]`.
+  - Independence on `X` makes `A ↦ (u, s, t)(A)` onto `K³`, so `X = ι Alt₃ π`.
+  - Extending `ι` and `π` to invertible matrices shows that this is exactly "`GL × GL`-equivalent to the full
+    3-dimensional `Alt₃` in a `3 × 3` block". The converse also holds.
+  - So the equivalence claimed at `FORMALIZATION.md:401–402` is correct. The definition is not
+    vacuous (`alt3Type_full`, `Prop33.lean:172`), and it is not trivially satisfiable: it forces
+    `dim X ≥ 3`.
+- **`Alt3Classification K`** (`Prop33.lean:154–156`): for all finite index types `p`, `q`, `crk X = 2 →
+  ncrk X = 3 → Alt3Type X`. Paper III `main.tex:321` states, over `F̄`, that `(crk, ncrk) = (2, 3)` holds if
+  and only if `L` is equivalent to the full `Alt₃` in a `3 × 3` block. The Lean statement is the "only if"
+  direction:
+  - for `K = F̄` it is that direction verbatim (`crk` is the largest rank, `ncrk` the minimal compression size,
+    `Defs.lean`);
+  - for other infinite `K`, `crk` is the generic rank and `ncrk` is taken over `K`, so the statement is
+    stronger.
+  - The "if" direction is not used by the paper's proofs that are formalized here.
+- **`alt3Classification`** (`Alt3Class.lean:681–686`):
+  - It is outside every `section`, so only `{K} [Field K]` and the explicit `[Infinite K]` are in scope.
+  - Its proof applies `exists_normal_form_mat`, then `alt3_normal`, then `Alt3Type.of_map`.
+  - No lemma in `Alt3Class.lean` takes an `Alt3Classification` argument. `grep hcl` finds nothing, and the
+    only mentions are the docstring `:9` and the theorem `:681`.
+  - The theorem's own axioms are standard (`PaperIIIAxioms.out`).
+- **`_final` theorems** (`FinalForms.lean`). Each is a one-line term:
+  - `ncrkBound_four alt3Classification`, `ncrkBound_five alt3Classification`;
+  - `ncrkBound_eight` and `ncrkBound_twelve`, each with `alt3Classification` and `ncrkBound_four_final`;
+  - `lemma34`, `ncrk_le_H12_classif`, `ncrk_le_two_mul_sub_three_classif`, `ncrk_log_bound_classif`,
+    `ncrk_superlog_tower`, `defectK_div_log_tendsto` and `ncrk_logstar`, each applied to
+    `alt3Classification`;
+  - `ncrk_superlog` applied to the four `_final` base cases.
+
+  I compared the signatures of these underlying theorems (`MFour.lean:136`, `:165–179`; `Prop33.lean:659`;
+  `Prop35Eight.lean:341`; `Prop35.lean:530`; `Lemma34.lean:335`; `SuperLogSpaces.lean:130`;
+  `TowerBounds.lean:213`, `:222`, `:231`). The only hypotheses left in the `_final` statements are those of the
+  paper's results (`crk` thresholds, `κ ≥ 1`, `card q = 6` etc., as audited in stage 8). The file's only `variable`
+  is `{K} [Field K] [Infinite K]`.
+- **No vacuous hypothesis.**
+  - `alt3_normal_core`'s hypotheses (`:269–276`) are all derived in `alt3_normal`. The full `Alt₃` in normal
+    form satisfies them.
+  - The hypotheses `hr : r = 2`, `hQ1`, `hR1` of the line lemmas are derived in `alt3_normal` (`:555–576`).
+
+#### 2. Soundness of `Alt3Class.lean`, against the earlier paper's proof
+
+- **`Alt3Type.of_map`** (`:35–53`): pulls `u, s, t` back along `Φ` (`Alt3Type.pull`). Independence is
+  preserved because `X → Φ(X)` is onto. `rank (E_W ι) = rank ι` holds because `E_W` is injective, and
+  `rank (π E_V) = rank π` because `E_V` is surjective. The identity follows from `A = E_W Φ(A) E_V`. Correct.
+- **`exists_normal_form_mat`** (`:57–83`): `Φ` is conjugation by the equivalences `eV`, `eW` of the audited
+  `exists_normal_form_lin`. `E_W` and `E_V` are the matrices of `eW.symm` and `eV.symm`, and `A = E_W Φ(A) E_V`
+  holds for every `A`. `crk` and `ncrk` are preserved by the audited `lcrk_map_arrowCongr` and
+  `lncrk_map_arrowCongr`. Correct.
+- **`koszul2`** (`:89–117`): I checked the algebra.
+  - For `C ∈ L` with `g(C) = 0`, the difference `h(D + C) − h(D)` gives `f₀(C) g₀(D) + f₁(C) g₁(D) = 0`, and
+    `D = B₁, B₂` give `f(C) = 0`.
+  - Decomposing `B = g₀(B) B₁ + g₁(B) B₂ + C`, with `h(B₁)`, `h(B₂)`, `h(B₁ + B₂)` giving `f₀(B₁) = 0`,
+    `f₁(B₂) = 0` and `f₁(B₁) = −f₀(B₂)`, yields `(f₀, f₁) = c (g₁, −g₀)` with `c = f₀(B₂)`.
+  - This replaces the earlier paper's "`vᵀ J v ≡ 0` forces `J` alternating" step (earlier paper
+    `main.tex:437`). It holds over every field.
+- **`ncrk_le_two_of_kill_line`** (`:128–227`). Here `r = 2` and `R(B) ℓ = 0`.
+  - `R(B) = R̄(B) ∘ proj_C` on a complement `C` of `ℓ`, and `lcrk R̄ = crk R = 1 = dim C` (`:154–167`).
+  - `R̄ Q̄ = 0` (from `R Q ≡ 0`). Together with a common generic point and `rank Q̄ + rank R̄ ≤ dim C = 1`,
+    this gives `lcrk Q̄ = 0`, so `Q(L) ⊆ ℓ` (`:167–181`).
+  - At a common generic point, `im Q(B) = ℓ` and `R̄(B)` is injective. Then `R P Q ≡ 0` gives `P̄(B) = 0`
+    there, hence `lcrk P̄ = 0` and `P(B) ℓ ⊆ ℓ` (`:182–208`).
+  - The compression `U = {v : v_top ∈ ℓ}`, `Y = ℓ ⊕ 0` has size `1 + (2 + n − (1 + n)) = 2` (`:210–227`), using
+    `S ≡ 0`.
+  - This covers the earlier paper's case `dim W_R = 1` (earlier paper `main.tex:433`, "Symmetrically"),
+    concluding `ncrk ≤ 2` instead of "Type (1, 1)". Correct.
+- **`ncrk_le_two_of_Q_line`** (`:234–258`): applies the previous lemma to `Lᵀ` with `ℓ^⊥`, which has dimension 1.
+  It uses `(Bᵀ)₂₁ = (B₁₂)ᵀ`, the audited transposition lemmas for `crk`, `ncrk` and the blocks, and
+  `diag(I, 0)ᵀ = diag(I, 0)`. This is the earlier paper's case `dim W_Q = 1`. Correct.
+- **`alt3_normal`** (`:550–674`):
+  - `crk Q + crk R ≤ 2`, `3 ≤ 2 + ncrk Q`, `3 ≤ 2 + ncrk R`, `Δ ≥ 1` and `crk = 0 ⇒ ncrk = 0` give
+    `crk Q = crk R = 1` and `ncrk Q = ncrk R = 1`.
+  - Minimal compressions `(U, Y)` of size 1 are then split.
+  - For `R`: `Y_R = 0` means `R` kills the line `U_R`, which gives `ncrk ≤ 2`, a contradiction. Hence
+    `dim Y_R = 1` and `U_R = ⊤` (`:583–592`).
+  - For `Q`: `dim Y_Q = 1` with `U_Q = ⊤` would mean `Q` maps into a line, a contradiction. Hence `Y_Q = 0` and
+    `U_Q` is a hyperplane `ker φ` (`:598–622`).
+  - `B ↦ Q(B) w` is onto `K²`. Otherwise its range lies in a line `ker f`, so `Q` maps into a line
+    (`:649–673`).
+  - This is the earlier paper's `dim W_Q = dim W_R = 2` and rank-1 structure (earlier paper
+    `main.tex:435`). The Lean code gets it from compressions instead of [Gan26, Lemma 11.1]. Correct.
+- **`alt3_normal_core`** (`:269–538`). I checked by hand:
+  - **Block shapes.** `Q(B) x = φ(x) q(B)` and `R(B) z = (ρ(B) · z) v₀`.
+  - **Syzygy.** `R Q ≡ 0` gives `ρ · q ≡ 0`, so `ρ = c (q₁, −q₀)` (`koszul2`, `:327`). `c ≠ 0`, since
+    otherwise `R ≡ 0`, contradicting `crk R = 1` (`:328–342`).
+  - **Cubic identity** (`:344–359`). `R P Q ≡ 0` gives `c (q₁ (Pq)₀ − q₀ (Pq)₁) = 0`. Expanding this is exactly
+    `p₀₁ q₁² + (p₀₀ − p₁₁) q₀ q₁ − p₁₀ q₀² = 0`. This is the identity at earlier paper `main.tex:439–442`, with
+    the same index convention.
+  - **Coefficient extraction.**
+    - For `q(C) = 0`, the members `B₂`, `B₁`, `B₁ + B₂` give `p₀₁(C) = 0`, `p₁₀(C) = 0` and
+      `(p₀₀ − p₁₁)(C) = 0` (`:361–377`).
+    - `p₁₀(B₁) = 0` and `p₀₁(B₂) = 0` (`:379–386`).
+    - At `B₁ + t B₂`: `t² X + t Y = 0`. Taking `t = 1` and `t = τ ∉ {0, 1}` gives `τ(τ − 1) X = 0`, so
+      `X = Y = 0` (`:387–409`).
+    - Hence `p₀₁ = β q₀`, `p₁₀ = α q₁` and `p₀₀ − p₁₁ = α q₀ − β q₁` on `L` (`:410–421`). This matches earlier
+      paper `main.tex:443`.
+  - **Explicit matrices.**
+    - `ι` has rows `(0, −1, 0)`, `(1, 0, 0)`, `−c v₀(y) (0, 0, 1)`. `π` has columns `(1, 0, α)`, `(0, 1, β)`,
+      `φ'(x) (0, 0, 1)`.
+    - I multiplied out `ι · alt3(u, q₀, q₁) · π` entry by entry. It gives `P = [[u + α q₀, β q₀], [α q₁,
+      u + β q₁]]`, `Q = q φ'`, `R = c v₀ (q₁, −q₀) = v₀ ρ` and `S = 0`. These agree with the derived entries.
+    - `ι` is injective because `c ≠ 0` and `v₀(y₀) ≠ 0`. `π` is onto (explicit preimage, `:463–476`).
+    - `u, q₀, q₁` are independent on `L` (unitriangular values at `diag(I₂, 0)`, `B₁`, `B₂`; see
+      Should-Fix 2).
+- **Only "infinite" is used.**
+  - The typeclass assumptions are `[Field K]` throughout, and `[Infinite K]` in the sections `Lines`, `Core`,
+    `Main` (`:123`, `:263`, `:545`) and on `alt3Classification`.
+  - Infinitude is used through `τ` and through the audited generic-point lemmas listed in Should-Fix 1.
+
+#### 3. Docs accuracy
+
+- **`FORMALIZATION.md`, new table rows (`:52–53`).**
+  - Every named theorem exists with the stated content. "None (infinite field)" is correct for both rows.
+- **Supporting results (`:99–102`).**
+  - The entries for `exists_normal_form_mat`, `Alt3Type.of_map` and `koszul2` match the code.
+- **Paragraph after the supporting results (`:104–117`).**
+  - It is correct. The last sentence matches `FinalForms.lean`.
+- **Note 20 (`:330–354`).**
+  - It is accurate except for the two sentences in Should-Fix 1–2 and the attribution in Nit 5.
+  - "The earlier paper works over an algebraically closed field" matches earlier paper `main.tex:410`.
+- **Differences item 3, base-cases bullet (`:375–376`).**
+  - Correct apart from Nit 4.
+  - The removed stage 8 sentence about obtaining other infinite fields through Lemma 2.1 is correctly dropped.
+  - The finite-field passage and Lemma 2.1 are still listed as not formalized (`:383–384`, `:422–430`).
+- **Differences item 5 (`:395–411`).**
+  - Correct apart from Nit 3.
+  - The claimed equivalence with `GL × GL`-equivalence holds (see 1).
+  - The dropped remark about the types `(2, 0)`, `(1, 1)`, `(0, 2)` in Lemma 3.4 is still covered by note 16
+    (`:272–274`).
+- **"Not formalized" (`:420–432`).**
+  - The classification bullet is removed, which is correct. The remaining bullets are accurate.
+  - The statement counts are correct: 125 theorems (`:7`; 125 `#print axioms` lines) and 32 modules (`:436`).
+- **`NOVELTY.md`.**
+  - The new list item (`:21–23`) is accurate apart from Nit 6. The lead sentence needs Should-Fix 3.
+  - The paragraph on the classification (`:30–34`) is honest. It reports a search summary that could not be
+    confirmed, and does not rely on it.
+  - One keyword search of my own (Lean, bounded-rank matrix spaces, Atkinson–Lloyd, singular `3 × 3`
+    subspaces) also found no Lean formalization of this classification. This does not prove that none exists.
+
+#### 4. Build evidence
+
+- `sha256sum -c` of `logs/…/SOURCES.sha256` against `src/` passes for all 33 entries. `src/` contains exactly 33
+  files, and `logs/…/DEPS.txt` is identical to `src/DEPS.txt`.
+- `RESULTS.txt` has 32 module lines (31 `PaperIII` modules and `AxiomsCheck_PaperIIIAxioms`), all `rc=0`,
+  between `START` and `ALLDONE`. The order respects `DEPS.txt`: `Alt3Class` starts when `MFour` ends, and
+  `FinalForms` starts after `Alt3Class` and `TowerBounds`.
+- All 32 `.time` files show `Exit status: 0` and the same compile command. The only options are
+  `-DElab.async=false -DautoImplicit=false -DrelaxedAutoImplicit=false --threads=1`, and every command writes
+  into one fresh output directory.
+- Every `.out` file is empty except `AxiomsCheck_PaperIIIAxioms.out`, which consists of exactly 125 "depends on
+  axioms" lines, one per `#print axioms` line:
+  - 120 are `[propext, Classical.choice, Quot.sound]`;
+  - 5 are `[propext, Quot.sound]` (`H12_strictMono`, `le_H12`, `H12_add_three_le`, `r0seq_le`,
+    `defect_ge_of_threshold`).
+  - All 20 new theorems are `[propext, Classical.choice, Quot.sound]`.
+- `src/` contains none of the following:
+  - `sorry`, `admit`, `axiom`, `native_decide`, `set_option`;
+  - `implemented_by`, `extern`, `unsafe`, `opaque`, `macro`, `elab`, `syntax`, `run_cmd`, `#eval`,
+    `ofReduceBool`, `debug.`.
+
+#### 5. Public wording of the docs
+
+- `FORMALIZATION.md` and `NOVELTY.md` contain no absolute paths and no internal build or work
+  names.
+- They do not use the generic phrase about labs, or infrastructure jargon.
+- They make no claim beyond what is proved.
+- "With no named input" is always qualified by "over every infinite field". The finite-field passage and
+  Lemma 2.1 are listed as not formalized.
+- The Lean sources contain no such wording either. A search for the forbidden terms matched only "hyperplane".
+
+### Verdict
+
+**PASS after fixes.** The Lean statements are faithful, the new proof is sound, and the build evidence is
+complete. There is no Must-Fix finding. The three Should-Fix items are factual corrections in the two docs
+(`FORMALIZATION.md:350–354`, `NOVELTY.md:6–7`). They need no change to a Lean file and no rebuild.
+The nits are optional.
+
+### Re-verification
+
+Scope: the resolution note Part 9 of `AUDIT_RESOLUTION.md`, the current `FORMALIZATION.md` and
+`NOVELTY.md`, the two changed sources, and the new clean build in the logs of the final clean build (`logs/full/`). Method: reading only, as
+before. Nothing in this report above this section was changed.
+
+Versions re-verified (sha256):
+- `FORMALIZATION.md`: `b9ed56f856bc0dc0c96f652adb70d81062ed6014f53ce0d5f14383ba3901d3fa`.
+- `NOVELTY.md`: `d5b9ba7be4632e30b8a5cdec060544db164f82a32eef659c1e7218774a7e61c6`.
+- Part 9 of `AUDIT_RESOLUTION.md`: `a57b2c01a7942e5e47bf94cd125132f836eeadd55a80d57be5ca69519b45d3aa`.
+- `PaperIII/Prop33.lean`: `d8a195d7f41cce7068d3c3a8611a2b7f3f546cdb10c054468e39ea3103ee23bd`.
+- `PaperIII/Main.lean`: `ad01cd911632586c234a2c3293080ecd5ba9431df12cb0cde70789dfd3674455`.
+
+#### (a) The edits resolve the findings
+
+- **Should-Fix 1** is resolved. `FORMALIZATION.md:352–354` now calls the choice of `τ ∉ {0, 1}`
+  "one place where an infinite field is used". It adds that infinitude is also used through Lemma 3.1,
+  `crk Q + crk R ≤ r`, `Δ ≥ 1` and generic points. This matches the code (`Alt3Class.lean:134`, `:138`, `:175`,
+  `:186`, `:213`, `:308`, `:311`, `:508`, `:555`, `:558–559`).
+- **Should-Fix 2** is resolved. `FORMALIZATION.md:355–356` now says that the values of `u, q₀, q₁` at
+  `diag(I₂, 0)`, `B₁`, `B₂` form a unitriangular matrix. They do: the rows are `(1, u(B₁), u(B₂))`,
+  `(0, 1, 0)` and `(0, 0, 1)`, which is what `Alt3Class.lean:481–504` uses.
+- **Should-Fix 3** is resolved as asked. `NOVELTY.md:6–9` now names both results that the paper cites
+  rather than proves. The new parenthetical overstates what is formalized; see the new finding below.
+- **Nit 1** is resolved. The `alt3Type_full` docstring (`Prop33.lean:170–171`) now says that
+  `Alt3Classification K` is proved over every infinite field in `Alt3Class.lean`. This is correct. The module
+  header `:13–15` and the docstring `:152` are unchanged; as noted before, they are still literally true.
+- **Nit 2** is resolved. `alt3_normal` is now named in the `Main.lean` summary (`:100`). Re-running the comparison
+  shows that every printed theorem except `ilog_tower` and `ilog_strictMono` is named there, so
+  `FORMALIZATION.md:7–8` is now exact.
+- **Nit 3** is resolved. `FORMALIZATION.md:411–413` now says that `ncrkBound_five` uses the
+  classification in all three of its cases: both blocks in `(2, 2)`, and the block of commutative rank 2 in
+  `(2, 3)` and `(3, 2)`. This matches `Prop33.lean:687`, `:689` and `:697`.
+- **Nit 4** is resolved. `FORMALIZATION.md:377` now credits the earlier paper for `r = 4`.
+- **Nit 5** is resolved. `FORMALIZATION.md:343–345` now says that the earlier paper cites a lemma on
+  spaces of rank-1 matrices from another source, which matches earlier paper `main.tex:424` and `:435`, and
+  that this argument replaces it. Read together with the preceding bullet (`:337–338`, the size-1 minimal
+  compressions from `Δ ≥ 1`), this is accurate.
+- **Nit 6** is resolved. `NOVELTY.md:25–26` now names the results that hold with no named input: the base
+  cases of Theorem 1.2 (1), Lemma 3.4, and Theorem 1.2 (1)–(3) for matrix spaces. This matches
+  `FinalForms.lean`.
+- **Nit 7** is resolved. The `koszul2` entry (`FORMALIZATION.md:101`) is now marked "over every
+  field", which is correct: its section has no `[Infinite K]`.
+- **The resolution note.** Its descriptions of all the changes are accurate, and so is its account of the
+  rebuild (see (c)).
+
+#### (b) The source changes are docstring-only
+
+- `Prop33.lean`. The audited version is byte-identical to the stage 8 copy: both have sha256 `c43c8b8c…`, as
+  recorded in the logs of the first clean build (not shipped). Against it, the only change is lines 170–171. These lie inside the `/-- … -/`
+  docstring of `alt3Type_full`.
+- `Main.lean`. I rebuilt the audited text by reverting the new three-line passage to the earlier two lines. The
+  result has exactly the audited sha256 `05e1c559…f038d`. Against it, the only change is lines 100–102. These
+  lie inside the module docstring (`/-! … -/`, lines 19–110).
+- The other 31 files of `src/` have the same hashes as in the audited build. The two `SOURCES.sha256` files
+  differ only in the lines for `Main.lean` and `Prop33.lean`.
+
+#### (c) Build evidence in the logs of the final clean build (`logs/full/`)
+
+- `sha256sum -c` of its `SOURCES.sha256` against `src/` passes for all 33 entries. `src/` holds exactly 33 files,
+  and its `DEPS.txt` is identical to `src/DEPS.txt`.
+- `RESULTS.txt` has 32 module lines, all `rc=0`, between `START` and `ALLDONE`, in an order consistent with
+  `DEPS.txt`.
+- The `.time` files:
+  - all 32 show `Exit status: 0`;
+  - all use the same compile command as before (`-DElab.async=false -DautoImplicit=false
+    -DrelaxedAutoImplicit=false --threads=1`);
+  - all write into one fresh output directory.
+- Every `.out` file is empty except the axiom output. That output has 125 lines, all standard: 120 are
+  `[propext, Classical.choice, Quot.sound]` and 5 are `[propext, Quot.sound]`. It is byte-identical (`cmp`)
+  to the axiom output of the audited build.
+- `src/` still contains no `sorry`, `admit`, `axiom`, `native_decide`, `set_option`, `implemented_by`, `extern`,
+  `unsafe`, `opaque`, `macro`, `elab`, `syntax`, `run_cmd`, `#eval` or `ofReduceBool`.
+
+#### (d) Wording
+
+- The three docs (`FORMALIZATION.md`, `NOVELTY.md`, Part 9 of `AUDIT_RESOLUTION.md`) contain none of the
+  following:
+  - absolute paths;
+  - internal build or work names;
+  - the generic phrase about labs;
+  - infrastructure jargon;
+  - claims beyond what is proved.
+
+#### New finding
+
+- **Should-Fix (new; doc only, no rebuild).** `NOVELTY.md:8–9` says "the classification of matrix spaces of
+  rank at most 2 (proved here following the self-contained proof in the earlier paper)".
+  - What is proved here is only the consequence that the paper uses: a space with `crk = 2` and `ncrk = 3` is the
+    full `Alt₃` in a `3 × 3` block, the "only if" direction (`alt3Classification`).
+  - The full four-type classification of spaces of rank at most 2 is not formalized, and neither is the "if"
+    direction.
+  - The same doc is precise elsewhere (`:23–24`, and `:33–35`, which separates "the classification … or the
+    consequence used here"), as is the delta (table row `:52`, note 20 `:330–332`).
+  - Suggested wording: "… and the classification of matrix spaces of rank at most 2 (its consequence used by the
+    paper, for `crk = 2` and `ncrk = 3`, is proved here following the self-contained proof in the earlier
+    paper)".
+- **Nit (cosmetic, optional).** Two lines in `FORMALIZATION.md` break the doc's usual line wrapping;
+  both render correctly in Markdown.
+  - `:101`, the `koszul2` entry, is 130 characters long.
+  - `:377–379` breaks after "Here they are".
+
+#### Verdict after re-verification
+
+**PASS after one doc-only fix.**
+- The Lean side and the build evidence pass. The two source changes are docstring-only, and the new clean build
+  is complete, with axiom output identical to the audited build.
+- All earlier findings are resolved.
+- One new Should-Fix remains: one parenthetical in `NOVELTY.md:8–9`. Fixing it needs no change to a Lean
+  file and no rebuild.
+
+### Final check
+
+Reading only. Nothing in this report above this section was changed.
+
+Versions checked (sha256):
+- `FORMALIZATION.md`: `202046d19a0aca4fa66713a718ba34b40ee34ec8276c326d93aa6fb7311cfcac`.
+- `NOVELTY.md`: `23f7e77d2ca9c4a4a1ae806973a74c99063b864c917d54c995094541f8d4b6c5`.
+- Part 9 of `AUDIT_RESOLUTION.md`: `c884d9e0cb8573724eaa2e88baf9599e79ef7015d88f253fd1cf5fbbd0556aad`.
+
+Findings:
+- **The new Should-Fix is resolved.** `NOVELTY.md:8–9` now says that the consequence of the classification
+  used by the paper, for `crk = 2` and `ncrk = 3`, is proved here, not the classification itself. This matches
+  `alt3Classification` and agrees with `:23–24` and `:33–35`.
+- **Cosmetic nit resolved.** The `koszul2` entry (`FORMALIZATION.md:101–102`) and Differences item 3
+  (`:377–379`) are rewrapped. Item 3 now says "the consequence of the classification that they use", which is
+  accurate. The only lines over the usual width are table rows and lines that predate these edits.
+- **The resolution note** records these edits accurately (Part 9 of `AUDIT_RESOLUTION.md`, "After re-verification").
+- **Sources are unchanged** since the final clean build. `sha256sum -c` of that build's `SOURCES.sha256` against
+  `src/` passes for all 33 entries, and `src/` holds exactly 33 files. So the build evidence of the
+  re-verification still applies.
+- **Wording.** The three docs still contain no absolute paths, no internal build or work names, no generic
+  phrase about labs, no infrastructure jargon, and no claims beyond what is proved.
+
+**Verdict: PASS.** No open findings remain.

@@ -13,6 +13,8 @@ public import PaperIII.Prop33
 public import PaperIII.Prop35
 public import PaperIII.Prop35Eight
 public import PaperIII.MFour
+public import PaperIII.TowerBounds
+public import PaperIII.FinalForms
 
 /-!
 # Paper III, Sections 3–4: summary
@@ -85,6 +87,24 @@ Formalized (no hypotheses beyond the stated ones):
   case `(2, 2)`, for every `r ≤ 5`) excludes. Corollaries from `Alt3Classification K` only, with all four base
   cases derived: `ncrk_le_H12_classif`, `ncrk_le_two_mul_sub_three_classif`, `ncrk_log_bound_classif`,
   `ncrk_superlog_classif`.
+* Theorem 1.2 (3) beyond its main display — the tower `tower` (`T_0 = 1`, `T_{k+1} = 2^{T_k}`) and `logstar`
+  (`log₂*`); `Rseq_add_le_tower` (`32 R_K + 6 ≤ T_{K+4}`). For an abstract `Δ` with the inputs of
+  `defect_superlog`: `defect_superlog_tower` (the bound for every `r ≥ T_{K+4}`), `defect_div_log_tendsto`
+  (`Δ(r)/log r → ∞`) and `defect_logstar` (for `r > T_5`, the bound with `K = log₂* r − 5` and every factor
+  `log₂^{(j)}(r)/48 > 1365`). For matrix spaces over an infinite field, from `Alt3Classification K` only:
+  `ncrk_superlog_tower`, `defectK_div_log_tendsto`, `ncrk_logstar`.
+* The classification of matrix spaces of commutative rank 2 and non-commutative rank 3, over every infinite
+  field — `alt3Classification : Alt3Classification K` (`Alt3Class.lean`), following the self-contained proof
+  of the earlier paper: a normal form with explicit changes of basis (`exists_normal_form_mat`,
+  `Alt3Type.of_map`); the cases where `R(L)` kills a line or `Q(L)` maps into a line give `ncrk ≤ 2`
+  (`ncrk_le_two_of_kill_line`, `ncrk_le_two_of_Q_line`); `alt3_normal` is the case analysis in normal form,
+  and in the remaining case `alt3_normal_core` finds the `Alt₃` structure, using the two-term syzygy
+  `koszul2`.
+* Hence, over every infinite field with no named input (`FinalForms.lean`): the base cases
+  `ncrkBound_four_final`, `ncrkBound_five_final`, `ncrkBound_eight_final`, `ncrkBound_twelve_final`, Lemma 3.4
+  (`lemma34_final`), and Theorem 1.2 (1)–(3) for matrix spaces: `ncrk_le_H12_final`,
+  `ncrk_le_two_mul_sub_three_final`, `ncrk_log_bound_final`, `ncrk_superlog_final`,
+  `ncrk_superlog_tower_final`, `defectK_div_log_tendsto_final`, `ncrk_logstar_final`.
 * Spaces of linear maps — `lncrk_map_arrowCongr` (invariance of `ncrk` under changes of basis) and
   `SpaceBound.lin` (transfer of bounds from matrix spaces to spaces of linear maps).
 -/

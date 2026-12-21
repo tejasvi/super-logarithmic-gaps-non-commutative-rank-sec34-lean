@@ -4,7 +4,8 @@ Paper: "Super-Logarithmic Gaps for Non-Commutative Rank, Dimension-Dependent Bou
 the Multilinear Partition-Rank Constant 2^d" (Zenodo 10.5281/zenodo.25458155). Toolchain: Lean 4.35.0,
 Mathlib `56a00585`. A standalone package (namespace `PaperIII`) that depends only on Mathlib.
 
-`AxiomsCheck/PaperIIIAxioms.lean` prints the axioms of the 96 theorems listed in `PaperIII/Main.lean`.
+`AxiomsCheck/PaperIIIAxioms.lean` prints the axioms of 125 theorems: those listed in `PaperIII/Main.lean`,
+together with the helper results `ilog_tower` and `ilog_strictMono`.
 Each uses only the standard axioms: `[propext, Classical.choice, Quot.sound]`, or for some only
 `[propext, Quot.sound]`. The sources contain no `sorry`, no `axiom`, no `native_decide` and no
 `set_option`.
@@ -48,9 +49,12 @@ Every input that a theorem takes as an argument is listed in the third column.
 | Theorem 1.2 (1)–(3) for matrix spaces over an infinite field, with the base cases `r = 5, 8, 12` replaced by the classification | `ncrk_le_H12_cls`, `ncrk_le_two_mul_sub_three_cls`, `ncrk_log_bound_cls` (`Prop35Eight.lean`), `ncrk_superlog_cls` (`Main.lean`) | `Alt3Classification K` and the base case `r = 4` |
 | The base case `r = 4` (`M(4) ≤ 6`, from the earlier paper) over an infinite field: every matrix space with `crk = 4` has `ncrk ≤ 6` | `ncrkBound_four`, `alt3_blocks_false` (`MFour.lean`) | `Alt3Classification K` |
 | Theorem 1.2 (1)–(3) for matrix spaces over an infinite field, with all four base cases `r = 4, 5, 8, 12` derived from the classification | `ncrk_le_H12_classif`, `ncrk_le_two_mul_sub_three_classif`, `ncrk_log_bound_classif` (`MFour.lean`), `ncrk_superlog_classif` (`Main.lean`) | `Alt3Classification K` |
+| The classification used by the paper, over every infinite field: every matrix space with `crk = 2` and `ncrk = 3` is the full space `Alt₃` in a `3 × 3` block (the "only if" direction) | `alt3Classification : Alt3Classification K`; `alt3_normal`, `alt3_normal_core`, `ncrk_le_two_of_kill_line`, `ncrk_le_two_of_Q_line` (`Alt3Class.lean`) | none (infinite field) |
+| `M(4) ≤ 6`, Proposition 3.3, Lemma 3.4, Proposition 3.5 and Theorem 1.2 (1)–(3) for matrix spaces over every infinite field, with no named input | `ncrkBound_four_final`, `ncrkBound_five_final`, `ncrkBound_eight_final`, `ncrkBound_twelve_final`, `lemma34_final`, `ncrk_le_H12_final`, `ncrk_le_two_mul_sub_three_final`, `ncrk_log_bound_final`, `ncrk_superlog_final`, `ncrk_superlog_tower_final`, `defectK_div_log_tendsto_final`, `ncrk_logstar_final` (`FinalForms.lean`) | none (infinite field) |
 | Lemma 4.2 for matrix spaces over an infinite field: `Δ(r) ≥ D + η + 1` for `r ≥ 8 r₀ + 4D + 9η` | `spaceBound_bootstrap`, `lemma42_core` (`Lemma42.lean`), `compBlocks` (`CompBlocks.lean`); the form `r ≥ 16 r₀`: `bootstrap_defectK` (`SuperLogSpaces.lean`) | none besides the hypotheses of the lemma: `D ≥ 1`, `r₀ ≥ 1`, `3η < D`, `SpaceBound K D r₀`, and `SpaceBound K (4η + 1) ⌈(D − 3η + 1)/2⌉` |
 | Theorem 1.2 (3), main display, for matrix spaces over an infinite field: `2 crk X − ncrk X ≥ c_κ ∏_{j=1}^{κ} log₂^{(j)}(crk X)` for `crk X ≥ R_κ` | `ncrk_superlog` (`SuperLogSpaces.lean`) | the base cases `r = 4, 5, 8, 12` of Theorem 1.2 (1) |
 | Theorem 1.2 (3), main display, for an abstract `Δ` | `defect_superlog` (`Thm12Three.lean`), `defect_superlog_of` (`Main.lean`) | Lemma 4.2's conclusion in the form `r ≥ 16 r₀` (`Bootstrap`); `Δ(t) ≤ t`; for `defect_superlog`, the bound of Theorem 1.2 (2); for `defect_superlog_of`, the first assertion of Theorem 1.2 (2) and `Δ(t) ≥ 3` for `t ≥ 7` |
+| Theorem 1.2 (3) beyond its main display: "in particular every `r ≥ T_{K+4}`"; `Δ(r)/log r → ∞`; for `r > T_5`, with `m = log₂* r ≥ 6`, `Δ(r) ≥ (1/3)·48^{−(m−6)} ∏_{j=1}^{m−5} log₂^{(j)} r`, every factor `log₂^{(j)}(r)/48` exceeding `1365` | for an abstract `Δ`: `defect_superlog_tower`, `defect_div_log_tendsto`, `defect_logstar`; for matrix spaces over an infinite field: `ncrk_superlog_tower`, `defectK_div_log_tendsto` (for the least defect `defectK K`), `ncrk_logstar` (`TowerBounds.lean`) | for an abstract `Δ`: the inputs of `defect_superlog` (`Δ(t) ≤ t`, the bound of Theorem 1.2 (2), `Bootstrap`); for matrix spaces: `Alt3Classification K` |
 | Lemma 4.1 (1), numerical core | `lemma41_part1`, `lemma41_part1_space` (`Lemma41.lean`) | Lemma 3.1 (2) (`crk Q + crk R ≤ r`; `ncrk L ≤ r + ncrk Q`, `ncrk L ≤ r + ncrk R`); `Δ ≥ 1` on `Q`, `R`; `ncrk X = 0` when `crk X = 0`; `Δ(t) ≥ D` for `t ≥ r₀` on `Q`, `R` |
 | Lemma 4.1 (1) in normal form (`diag(I_r, 0) ∈ L`, `crk L = r`, infinite field) | `crk_blkQ_add_crk_blkR_le`, `lemma41_part1_normal` (`Lemma41Two.lean`) | `ncrk L ≤ r + ncrk Q`, `ncrk L ≤ r + ncrk R` (Lemma 3.1 (2); proved by `ncrk_le_add_ncrk_blkQ`, `ncrk_le_add_ncrk_blkR`); `Δ ≥ 1` on `Q`, `R` (proved by `spaceBound_one`); `Δ(t) ≥ D` for `t ≥ r₀` on `Q`, `R` |
 | Lemma 4.1 (2): `d_R = d_Q = r` | `lemma41_dR`, `lemma41_dQ` (`Lemma41Two.lean`) | Lemma 4.1 (1)'s conclusion; `ncrk X ≤ 2 crk X − D` for spaces `X` over `K` with `crk X ≥ r₀` |
@@ -88,6 +92,14 @@ Supporting results:
   columns of `X`.
 - `lcrk_map_eq_of_range` (`Prop35Eight.lean`): two spaces whose members have the same images, member by
   member, have the same commutative rank.
+- `tower` and `logstar` (`TowerBounds.lean`): the power tower `T_0 = 1`, `T_{k+1} = 2^{T_k}`, and
+  `log₂*(r) = min {m : log₂^{(m)} r ≤ 1}` for natural `r`; `Rseq_add_le_tower` (`32 R_K + 6 ≤ T_{K+4}`),
+  `ilog_tower` (`log₂^{(j)}(T_k) = T_{k−j}`) and `ilog_strictMono` (strict monotonicity of `log₂^{(j)}` where the
+  intermediate values are at least `1`).
+- `exists_normal_form_mat`, `Alt3Type.of_map` (`Alt3Class.lean`): the normal form with explicit changes of
+  basis `A = E_W Φ(A) E_V`, and the transfer of `Alt3Type` along it.
+- `koszul2` (`Alt3Class.lean`, over every field): if `f₀ g₀ + f₁ g₁ ≡ 0` on a space where `(g₀, g₁)` takes
+  the values `(1, 0)` and `(0, 1)`, then `(f₀, f₁) = c (g₁, −g₀)`.
 
 The theorem `ncrk_le_H12_of` takes the block step and the conclusions of the base cases as inputs; over
 an infinite field the block step is proved (`blockStep`), and `ncrk_le_H12_inf` takes only the base cases.
@@ -100,8 +112,9 @@ cited classification of spaces of commutative rank at most 2 (`ncrkBound_five`, 
 all three, so their only inputs are the classification and the case `r = 4`. The case `r = 4`, which the
 paper takes from the earlier paper, is also derived from the classification (`ncrkBound_four`), and
 `ncrk_le_H12_classif`, `ncrk_le_two_mul_sub_three_classif`, `ncrk_log_bound_classif`,
-`ncrk_superlog_classif` use all four base cases: their only input is the classification, which itself is not
-formalized.
+`ncrk_superlog_classif` use all four base cases: their only input is the classification. The classification
+itself is proved over every infinite field (`alt3Classification`, note 20), so the `_final` forms
+(`FinalForms.lean`) take no named input.
 
 The abstract-`Δ` results of Theorem 1.2 (2) (`defect_ge_log`, ...) remain. Alongside them,
 `spaceBound_step` proves the first assertion of Theorem 1.2 (2) for matrix spaces instead of assuming it,
@@ -298,6 +311,49 @@ hypothesis `SpaceBound K D 0` fails at the zero space, so nothing is lost.
     - `alt3_blocks_false` excludes this. It is the argument of `prop33_case1` (note 14, case `(2, 2)`), stated
       for every `r ≤ 5`: the fixed matrix `T = π' ι` is nonzero because `im ι` (dimension 3) is not inside
       `ker π'` (dimension `r − 3 ≤ 2`). `prop33_case1` itself is unchanged.
+19. **Theorem 1.2 (3) beyond its main display** (`TowerBounds.lean`) follows the paper.
+    - "In particular every `r ≥ T_{K+4}`": `32 R_K + 6 ≤ T_{K+4}` by induction (the paper proves
+      `32 R_K ≤ T_{K+4} − 6`), so the bound of the main display applies (`defect_superlog_tower`).
+    - `Δ(r)/log r → ∞` (`defect_div_log_tendsto`) uses the case `K = 2`: for `r ≥ R_2`,
+      `Δ(r)/log r ≥ (c_2/log 2) · log₂ log₂ r`, which tends to infinity. The paper states this as a consequence
+      without proof.
+    - The bound through `log₂*` (`defect_logstar`) is the paper's argument: for `r > T_5` and `m = log₂* r`, `m ≥ 6`
+      and `r > T_{m−1} = T_{(m−5)+4}`, so the main display applies at `K = m − 5`, with `c_{m−5} = (1/3)·48^{−(m−6)}`;
+      and `log₂^{(j)} r > log₂^{(j)}(T_{K+4}) = T_{K+4−j} ≥ T_4 = 65536` for `1 ≤ j ≤ K`, so every factor
+      `log₂^{(j)}(r)/48` exceeds `1365`. The comparisons use `ilog_tower` and the (strict) monotonicity of the
+      iterated logarithm where its intermediate values are at least `1`. Two small departures: each factor is
+      compared directly with `T_{K+4−j}`, where the paper goes through the `K`-th iterate; and `m ≥ 6` and
+      `r > T_{m−1}` are proved (from the definition of `log₂*`), where the paper asserts them.
+    - For matrix spaces over an infinite field the three results are applied to the least defect `defectK K`,
+      whose inputs come from the classification only (`ncrk_superlog_tower`, `defectK_div_log_tendsto`,
+      `ncrk_logstar`).
+20. **The classification** (`alt3Classification`, `Alt3Class.lean`) follows the earlier paper's self-contained
+    proof of the classification of matrix spaces of rank at most 2, in the case used here (`crk = 2`,
+    `ncrk = 3`), with the compression arguments of this development in place of part of its coordinate
+    analysis. The earlier paper works over an algebraically closed field; the proof here uses only that the
+    field is infinite.
+    - A normal form with explicit changes of basis (`exists_normal_form_mat`) reduces to a space
+      `L ∋ diag(I₂, 0)`, and `Alt3Type` transfers back (`Alt3Type.of_map`).
+    - Lemma 3.1 (2) and `Δ ≥ 1` give `crk Q = crk R = 1` and `ncrk Q = ncrk R = 1`, so each of `Q(L)`, `R(L)`
+      has a minimal compression of size 1.
+    - If every `R(B)` kills a fixed line `ℓ` (`ncrk_le_two_of_kill_line`): `R(B)` induces a map on a complement
+      of `ℓ` of full commutative rank, so `Q(L)` maps into `ℓ`; at a generic point `im Q(B) = ℓ` and `R(B)` is
+      injective on the complement, so `R P Q ≡ 0` gives `P(B) ℓ ⊆ ℓ`; and `L` has a compression of size `2`.
+      If every `Q(B)` maps into a fixed line, the same applies to the transposed space
+      (`ncrk_le_two_of_Q_line`). These are the earlier paper's cases `dim W_Q = 1` and `dim W_R = 1`; this
+      argument also replaces its use of a lemma on spaces of rank-1 matrices, which it cites from another
+      source.
+    - Otherwise every `Q(B)` vanishes on a fixed hyperplane `ker φ` and every `R(B)` maps into a fixed line
+      `K v₀`, so `L` lives in a `3 × 3` block (`alt3_normal_core`). Put `q(B) = Q(B) w` (with `φ w = 1`; onto
+      `K²` on `L`) and `ρ_j(B) = ψ(R(B) e_j)` (with `ψ v₀ = 1`).
+    - `R Q ≡ 0` gives `ρ · q ≡ 0`, hence `ρ = c (q₁, −q₀)` with `c ≠ 0` (`koszul2`; `c ≠ 0` since `R ≢ 0`).
+      `R P Q ≡ 0` then gives the identity `p₀₁ q₁² + (p₀₀ − p₁₁) q₀ q₁ − p₁₀ q₀² ≡ 0`.
+    - The earlier paper's coefficient extraction is done by evaluating this identity at sums of members
+      and at `B₁ + τ B₂` for one `τ ∉ {0, 1}` (one place where an infinite field is used; it is also used
+      through Lemma 3.1, `crk Q + crk R ≤ r`, `Δ ≥ 1` and generic points). It determines all
+      entries of every member in terms of three linear forms `u, q₀, q₁`.
+    - Explicit `ι`, `π` of rank 3 then give `B = ι · Alt₃(u(B), q₀(B), q₁(B)) · π`, and `u, q₀, q₁` are
+      linearly independent on `L`: their values at `diag(I₂, 0)`, `B₁`, `B₂` form a unitriangular matrix.
 
 ## Differences from the paper
 
@@ -318,9 +374,9 @@ hypothesis `SpaceBound K D 0` fails at the zero space, so nothing is lost.
    - Lemma 3.1, Lemma 4.1, Lemma 4.2, Proposition 3.3, Lemma 3.4, Proposition 3.5, the normal form
      consequences (`blockStep`, `spaceBound_one`) and the matrix-space forms of Theorem 1.2 (1)–(3) assume
      `K` infinite.
-   - The base cases of Theorem 1.2 (1) are results of the paper for algebraically closed `K`. For other
-     infinite `K` they follow from these through Lemma 2.1, which is formalized separately (using also that
-     over an infinite field the largest rank equals the generic rank).
+   - The base cases of Theorem 1.2 (1) are results of the paper (and, for `r = 4`, of the earlier paper) for
+     algebraically closed `K`. Here they are proved over every infinite field (`ncrkBound_*_final`), together
+     with the consequence of the classification that they use.
    - The paper's `ncrk` and `M(r)` are taken over the algebraic closure. So `SpaceBound K D r₀` for every
      algebraically closed `K` is the paper's hypothesis "`Δ(t) ≥ D` for `t ≥ r₀`", and `spaceBound_step`
      and `spaceBound_bootstrap`, applied at each algebraically closed field, are the paper's first assertion
@@ -339,29 +395,24 @@ hypothesis `SpaceBound K D 0` fails at the zero space, so nothing is lost.
      - `t ≤ M(t)`, i.e. `Δ(t) ≤ t`, from the scalar spaces;
      - the bounds of Theorem 1.2 listed in the table.
 
-5. **The classification of spaces of commutative rank at most 2** enters only through
-   `Alt3Classification K`: every matrix space `X` over `K` with `crk X = 2` and `ncrk X = 3` is of type
-   `Alt3Type`. That is, there are:
+5. **The classification of spaces of commutative rank at most 2.** The intermediate theorems take it as the
+   named input `Alt3Classification K`: every matrix space `X` over `K` with `crk X = 2` and `ncrk X = 3` is of
+   type `Alt3Type`. That is, there are:
    - `ι` and `π` of rank 3;
    - linear forms `u, s, t`, linearly independent on `X`,
 
    with `A = ι · Alt₃(u(A), s(A), t(A)) · π` for every `A ∈ X`. This is equivalent to "`X` is
    `GL × GL`-equivalent to the full space `Alt₃` in a `3 × 3` block".
    - `Alt3Classification K` is the "only if" direction of the statement the paper derives from the cited
-     classification. For algebraically closed `K` it follows from the cited result as in the paper.
-   - `ncrkBound_five` is meant for `K = F̄`. For other infinite `K`, `NcrkBound K 5 7` follows from the
-     algebraically closed case through Lemma 2.1.
-   - Sanity check of the encoding: the full space `Alt₃` satisfies `Alt3Type` (`alt3Type_full`). The truth
-     of `Alt3Classification K` for algebraically closed `K` rests on the cited classification.
-   - `ncrkBound_twelve` uses `Alt3Classification K` in the same way, at the two places where the paper
-     concludes that a space is `Alt₃` (for `P Q'` and for `R̄`, in `level2_kerR` and `level2_comp`). Like
-     `ncrkBound_five`, it is meant for `K = F̄`.
-   - `lemma34` uses `Alt3Classification K` once, for `R(L)` when `ncrk R = 3` (the paper's type `Alt₃`). The
-     paper's proof of Lemma 3.4 also uses the types `(2, 0)`, `(1, 1)`, `(0, 2)` of the cited classification;
-     here these are the three shapes of a compression of size 2 and need no input. `ncrkBound_eight` uses the
-     classification only through Lemma 3.4, and is also meant for `K = F̄`.
-   - `ncrkBound_four` uses `Alt3Classification K` for both blocks `Q(L)` and `R(L)`, as `ncrkBound_five` does in
-     its case `(2, 2)`. Like the other base cases, it is meant for `K = F̄`.
+     classification.
+   - It is proved over every infinite field (`alt3Classification`, note 20); the paper uses it over the
+     algebraic closure.
+   - The full space `Alt₃` satisfies `Alt3Type` (`alt3Type_full`).
+   - `ncrkBound_five` uses it in all three of its cases (for both blocks in case `(2, 2)`, and for the block of
+     commutative rank 2 in cases `(2, 3)` and `(3, 2)`); `ncrkBound_four` uses it for both blocks;
+     `ncrkBound_twelve` uses it at the two places where the paper concludes that a space is `Alt₃`
+     (in `level2_kerR` and `level2_comp`); `lemma34` uses it once, for `R(L)` when `ncrk R = 3`;
+     `ncrkBound_eight` uses it only through Lemma 3.4.
 
 ## Relation to the companion formalization
 
@@ -375,20 +426,10 @@ hypothesis `SpaceBound K D 0` fails at the zero space, so nothing is lost.
 - **Finite fields.** Lemma 3.1, Lemma 4.1, Lemma 4.2, Proposition 3.3, Lemma 3.4, Proposition 3.5, the bound
   `M(4) ≤ 6`, the block step and the matrix-space forms of Theorem 1.2 (1)–(3) are proved over infinite fields
   only.
-- **The classification of matrix spaces of commutative rank at most 2** that the paper cites. Proposition 3.3
-  (`M(5) ≤ 7`), Lemma 3.4, Proposition 3.5 (`M(8) ≤ 13`, `M(12) ≤ 21`) and the bound `M(4) ≤ 6` from the
-  earlier paper are proved from it (`ncrkBound_five`, `lemma34`, `ncrkBound_eight`, `ncrkBound_twelve`,
-  `ncrkBound_four`).
 - **Lower bounds behind the exact values:** the exact table `M(0..8)`, and the exactness of the threshold
   `r = 7` (`Δ(6) = 2` via `X(2, 5)`).
 - **Theorem 1.2 (2):** the identity `PR_F(L) = ncrk_F(L) = ncrk(L)` in its displayed bound, and its
   passage to finite fields.
-- **Theorem 1.2 (3) beyond its main display:**
-  - "in particular every `r ≥ T_{K+4}`";
-  - `Δ(r)/log r → ∞`;
-  - the bound for `r > T_5` with `K = log₂* r − 5`.
-
-  The tower `T_k` and `log₂*` are not defined here.
 - **Elsewhere in the paper:** Theorem 1.2 (4) (slice rank), Theorem 1.3 (1), the partition-rank bound of
   Theorem 1.3 (2) (`PR_F(M) ≤ 4r − δ_M(r)`, resp. `2^d r − d δ_M(r)`), and Section 5.
 
@@ -396,5 +437,5 @@ Theorem 1.1 and Lemma 2.1 are formalized separately.
 
 ## Build
 
-Clean from-scratch build of 29 modules: 28 under `PaperIII/` and `AxiomsCheck/PaperIIIAxioms.lean`.
+Clean from-scratch build of 32 modules: 31 under `PaperIII/` and `AxiomsCheck/PaperIIIAxioms.lean`.
 All compile without error and with no compiler messages, apart from the `#print axioms` output (`logs/`).

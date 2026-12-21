@@ -1,6 +1,6 @@
 # Resolution of the audit findings
 
-The seven parts below answer the seven audits in `AUDIT.md`, in the same order.
+The nine parts below answer the nine audits in `AUDIT.md`, in the same order.
 
 # Part 1 (stage 1)
 
@@ -332,3 +332,73 @@ below. All changes are to the documentation; the Lean sources are byte-identical
    `Prop33.lean` byte-identical to the audited earlier stages.
 5. **Raw logs.** Only sanitized logs are shipped (`logs/full/`). The checksum list of transferred files is not
    shipped.
+
+# Part 8 (stage 8)
+
+### Resolution of the audit findings: Lean formalization of Paper III, Sections 3–4 (part)
+
+The audit's verdict was PASS, with no Must-Fix and no Should-Fix findings. The optional nits are addressed
+below. All changes are to the documentation; the Lean sources are byte-identical to the audited clean build.
+
+### Nits
+
+1. **"the 105 theorems listed in `Main.lean`".** The header now says that the axiom check prints the theorems
+   listed in `Main.lean` together with the helper results `ilog_tower` and `ilog_strictMono`.
+2. **Note 19, departures from the paper.** Note 19 now says that each factor is compared directly with
+   `T_{K+4−j}` (the paper goes through the `K`-th iterate), and that `m ≥ 6` and `r > T_{m−1}` are proved from
+   the definition of `log₂*` (the paper asserts them).
+3. **Novelty note, "from the same base cases".** The entry now says that the new statements are proved for an
+   abstract `Δ` and, for matrix spaces over infinite fields, from the classification.
+4. **The name `ilog_strictMono`.** No change. Its docstring states the condition (intermediate values at least
+   `1`), and renaming would change the sources.
+5. **`tower` and `logstar` under "Supporting results".** No change. This matches how the other definitions in
+   this formalization are documented.
+
+# Part 9 (stage 9)
+
+### Resolution of the audit findings: Lean formalization of Paper III, Sections 3–4 (part)
+
+The audit's verdict was "PASS after fixes", with no Must-Fix findings. The three Should-Fix findings were in the
+documentation. They are fixed below, and the optional nits were taken. Two of the nits are source docstrings
+(`Prop33.lean` and `Main.lean`). The package was rebuilt from scratch after these docstring-only changes:
+- 32 modules, all without error;
+- no compiler messages apart from the axiom output;
+- 125 theorems printed, each with standard axioms only.
+
+The axiom output is byte-identical to that of the audited build.
+
+### Should-Fix
+
+1. **Note 20, "this is where an infinite field is used".** The note now says that the choice of `τ ∉ {0, 1}` is
+   one place where an infinite field is used. It also says the field is used through Lemma 3.1,
+   `crk Q + crk R ≤ r`, `Δ ≥ 1` and generic points.
+2. **Note 20, "values of a dual basis".** The note now says that the values of `u, q₀, q₁` at
+   `diag(I₂, 0)`, `B₁`, `B₂` form a unitriangular matrix.
+3. **Novelty note, lead sentence.** It now names both results that the paper cites rather than proves: the
+   bound `M(4) ≤ 6`, and the classification of matrix spaces of rank at most 2. For the classification it says
+   that the proof here follows the self-contained proof of the earlier paper.
+
+### Nits
+
+- **The `alt3Type_full` docstring (`Prop33.lean`)** now says that `Alt3Classification K` is proved over every
+  infinite field in `Alt3Class.lean`. This is a source change and was rebuilt.
+- **`alt3_normal`** is now named in the `Main.lean` summary (source change, rebuilt). The delta doc's header
+  is therefore accurate as it stands.
+- **Differences item 5.** It now says that `ncrkBound_five` uses the classification in all three of its
+  cases.
+- **Differences item 3.** The base-case bullet now credits the earlier paper for `r = 4`.
+- **Note 20, the rank-1 lemma.** It now says that the earlier paper cites a lemma on spaces of rank-1 matrices
+  from another source, and that this argument replaces it.
+- **Novelty note.** The final claim now names the results that hold with no named input: the base cases of
+  Theorem 1.2 (1), Lemma 3.4 and Theorem 1.2 (1)–(3) for matrix spaces.
+- **`koszul2`.** It is now marked "over every field" in "Supporting results".
+
+### After re-verification
+
+- **New Should-Fix (novelty note, lead sentence).** The parenthetical now says that the consequence of the
+  classification used by the paper (for `crk = 2` and `ncrk = 3`) is proved here, not the classification
+  itself.
+- **Cosmetic.** Two over-long lines of the delta doc are rewrapped; Differences item 3 now also says "the
+  consequence of the classification".
+
+These are documentation edits only, with no rebuild.
