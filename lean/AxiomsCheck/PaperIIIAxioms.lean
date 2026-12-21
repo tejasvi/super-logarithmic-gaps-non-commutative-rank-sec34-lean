@@ -51,3 +51,14 @@ import PaperIII.Main
 #print axioms PaperIII.crk_le_ncrk
 #print axioms PaperIII.bootstrap_defectK
 #print axioms PaperIII.ncrk_superlog
+#print axioms PaperIII.ncrk_map_tr
+#print axioms PaperIII.crk_map_tr
+#print axioms PaperIII.alt3_left_outer
+#print axioms PaperIII.bilin_vanish_of_generic
+#print axioms PaperIII.prop33_case1
+#print axioms PaperIII.prop33_case2
+#print axioms PaperIII.ncrkBound_five
+#print axioms PaperIII.ncrk_le_H12_alt3
+#print axioms PaperIII.ncrk_log_bound_alt3
+#print axioms PaperIII.ncrk_superlog_alt3
+#print axioms PaperIII.alt3Type_full

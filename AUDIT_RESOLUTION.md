@@ -1,6 +1,6 @@
 # Resolution of the audit findings
 
-The three parts below answer the three audits in `AUDIT.md`, in the same order.
+The four parts below answer the four audits in `AUDIT.md`, in the same order.
 
 # Part 1 (stage 1)
 
@@ -194,3 +194,53 @@ The package was rebuilt from scratch after the changes:
 The re-verification verdict was PASS. Its one optional remark is left as is: the docstring of
 `SuperLogSpaces.lean` cites `crk_le_ncrk` where `ncrk ≤ 2 crk` alone suffices, which is harmless and does
 not justify another rebuild.
+
+# Part 4 (stage 4)
+
+### Resolution of the audit findings: Lean formalization of Paper III, Sections 3–4 (part)
+
+The audit's verdict was "PASS after fixes", with no Must-Fix findings. The Should-Fix findings and the nits are
+addressed below.
+
+The package was rebuilt from scratch after the changes:
+- 25 modules, all without error;
+- no compiler messages apart from the axiom output;
+- 62 theorems printed, each with standard axioms only.
+
+### Should-Fix
+
+- **S1** (the paragraph after "Supporting results" said that Proposition 3.3 is not formalized). Reworded. It
+  now says that Proposition 3.3 is formalized from the classification (`ncrkBound_five`), names the corollaries
+  that use it, and lists what remains unformalized:
+  - the classification itself;
+  - the case `r = 4`;
+  - Lemma 3.4;
+  - Proposition 3.5.
+- **S2** (the "Finite fields" bullet). Proposition 3.3 is now listed.
+- **S3** (Differences item 5). Reworded:
+  - `Alt3Classification K` is the "only if" direction of the statement the paper derives from the cited
+    classification, and for algebraically closed `K` it follows from the cited result as in the paper;
+  - `ncrkBound_five` is meant for `K = F̄`, and other infinite `K` go through Lemma 2.1.
+
+### Nits
+
+- **N1.** The `Transpose.lean` docstring now names `ncrk_map_tr` and `crk_map_tr`. This is a source change; the
+  package was rebuilt.
+- **N2.** "Supporting results" lists `alt3_left_outer`, `bilin_vanish_of_generic`, `quad_vanish` and
+  `alt3Type_full`.
+- **N3.** Done in Lean. The new theorem `alt3Type_full` (`Prop33.lean`) shows that the full space
+  `Alt₃ ⊆ Mat₃(K)` is of type `Alt₃`, with `ι = π = 1`. It is listed in `Main.lean` and in the axiom check,
+  which now prints 62 theorems.
+- **N4.** Note 14 says that `prop33_case2` needs only `Q(L)` of type `Alt₃` and `ncrk R(L) ≥ 3`.
+- **N5.** The novelty note now says that the classification is taken as a named input (`Alt3Classification`).
+- **N6.** The input column of `ncrk_le_H12_of` and `ncrk_le_H12_inf` adds "(proved from the classification by
+  `ncrkBound_five`)" to the base case `r = 5`.
+
+### After re-verification (final verdict PASS)
+
+- Optional wording nit ("the named input is consistent"): fixed in `FORMALIZATION.md`. "Supporting
+  results" now calls `Alt3Type` the conclusion of the named input `Alt3Classification`. Differences item 5 now
+  reads "Sanity check of the encoding: …; the truth of `Alt3Classification K` for algebraically closed `K` rests
+  on the cited classification." This is a docs-only edit with no rebuild.
+- The same phrase in the `alt3Type_full` docstring (`Prop33.lean`) is a source change. As the auditor suggested,
+  it is left for the next source revision, so the shipped sources stay byte-identical to the audited clean build.

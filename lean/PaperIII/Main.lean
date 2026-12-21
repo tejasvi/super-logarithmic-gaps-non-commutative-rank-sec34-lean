@@ -9,6 +9,7 @@ public import PaperIII.Lemma41Two
 public import PaperIII.DeltaMTwo
 public import PaperIII.LogGap
 public import PaperIII.SuperLogSpaces
+public import PaperIII.Prop33
 
 /-!
 # Paper III, Sections 3–4: summary
@@ -50,6 +51,13 @@ Formalized (no hypotheses beyond the stated ones):
   least defect `defectK K`.
 * Theorem 1.2 (3) for matrix spaces over an infinite field — `ncrk_superlog`, from the base cases
   `r = 4, 5, 8, 12` of Theorem 1.2 (1) only. Also `crk_le_ncrk`.
+* Proposition 3.3 (`M(5) ≤ 7`) over an infinite field — `ncrkBound_five`, from the classification of matrix
+  spaces of commutative rank at most 2 in the form `Alt3Classification K` (a space with `crk = 2`,
+  `ncrk = 3` is the full `Alt₃` in a `3 × 3` block; `alt3Type_full` checks that the full `Alt₃` has this
+  form). Cases `prop33_case1`, `prop33_case2`; the third case is
+  the transpose (`ncrk_map_tr`, `crk_map_tr`). Tools: `alt3_left_outer` (from Lemma 3.2),
+  `bilin_vanish_of_generic`. Corollaries with the base case `r = 5` replaced by `Alt3Classification K`:
+  `ncrk_le_H12_alt3`, `ncrk_log_bound_alt3`, `ncrk_superlog_alt3`.
 * Spaces of linear maps — `lncrk_map_arrowCongr` (invariance of `ncrk` under changes of basis) and
   `SpaceBound.lin` (transfer of bounds from matrix spaces to spaces of linear maps).
 -/
@@ -89,6 +97,15 @@ theorem ncrk_le_H12_inf {K : Type*} [Field K] [Infinite K] (h4 : NcrkBound K 4 6
     (h5 : NcrkBound K 5 7) (h8 : NcrkBound K 8 13) (h12 : NcrkBound K 12 21) :
     ∀ r, NcrkBound K r (H12 r) :=
   ncrk_le_H12_of blockStep h4 h5 h8 h12
+
+/-- **Theorem 1.2 (3) for matrix spaces over an infinite field**, with the base case `r = 5` derived from
+the classification of spaces of commutative rank at most 2. -/
+theorem ncrk_superlog_alt3 {K : Type*} [Field K] [Infinite K] (hcl : Alt3Classification K)
+    (h4 : NcrkBound K 4 6) (h8 : NcrkBound K 8 13) (h12 : NcrkBound K 12 21) (κ : ℕ) (hκ : 1 ≤ κ)
+    {p q : Type} [Fintype p] [Fintype q] [DecidableEq p] [DecidableEq q] (X : Submodule K (Matrix p q K))
+    (hX : Rseq κ ≤ crk X) :
+    cK κ * ∏ j ∈ Finset.range κ, ilog (j + 1) (crk X : ℝ) ≤ ((2 * crk X - ncrk X : ℕ) : ℝ) :=
+  ncrk_superlog h4 (ncrkBound_five hcl) h8 h12 κ hκ X hX
 
 end PaperIII
 

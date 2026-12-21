@@ -11,6 +11,8 @@ rank, compression spaces, matrix spaces). No statement of the paper was typed in
   - the bootstrap arithmetic of Theorem 1.2 (2)–(3);
   - Lemma 3.1 (2) in normal form and the normal form itself;
   - Lemma 4.1 (1)–(3) and Lemma 4.2, for matrix spaces over infinite fields;
+  - Proposition 3.3 (`M(5) ≤ 7`), over infinite fields, from the classification of spaces of commutative
+    rank at most 2, taken as a named input (`Alt3Classification`);
   - the first assertion of Theorem 1.2 (2) and the bound `ncrk(L) ≤ 2r − ⌊(log₂ r)/3⌋ − 1 − 1_{r ≥ 7}` for
     matrix spaces over infinite fields, from the base cases of Theorem 1.2 (1);
   - Theorem 1.2 (3) (main display) for matrix spaces over infinite fields, from the same base cases;

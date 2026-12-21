@@ -10,6 +10,8 @@ PaperIII/Lemma41.lean PaperIII/Defs.lean
 PaperIII/Generic.lean
 PaperIII/LinSpace.lean PaperIII/Generic.lean PaperIII/Defs.lean
 PaperIII/Blocks.lean PaperIII/LinSpace.lean PaperIII/Lemma41Two.lean
+PaperIII/Transpose.lean PaperIII/Blocks.lean
+PaperIII/Prop33.lean PaperIII/Transpose.lean PaperIII/NormalForm.lean PaperIII/Alt3.lean PaperIII/Lemma41Three.lean PaperIII/LogGap.lean
 PaperIII/Lemma41Three.lean PaperIII/Blocks.lean
 PaperIII/CompBlocks.lean PaperIII/Lemma41Three.lean
 PaperIII/NormalForm.lean PaperIII/Blocks.lean PaperIII/DeltaM.lean PaperIII/Thm12One.lean
@@ -19,5 +21,5 @@ PaperIII/SuperLogSpaces.lean PaperIII/Lemma42.lean PaperIII/Thm12Three.lean
 PaperIII/Lemma41Two.lean PaperIII/Lemma41.lean PaperIII/HigherId.lean PaperIII/Generic.lean PaperIII/Thm12One.lean
 PaperIII/DeltaM.lean PaperIII/H12.lean
 PaperIII/DeltaMTwo.lean PaperIII/DeltaM.lean PaperIII/Thm12Three.lean
-PaperIII/Main.lean PaperIII/HigherId.lean PaperIII/Thm12One.lean PaperIII/Thm12Two.lean PaperIII/Thm12Three.lean PaperIII/Alt3.lean PaperIII/Lemma41Two.lean PaperIII/DeltaMTwo.lean PaperIII/LogGap.lean PaperIII/SuperLogSpaces.lean
+PaperIII/Main.lean PaperIII/HigherId.lean PaperIII/Thm12One.lean PaperIII/Thm12Two.lean PaperIII/Thm12Three.lean PaperIII/Alt3.lean PaperIII/Lemma41Two.lean PaperIII/DeltaMTwo.lean PaperIII/LogGap.lean PaperIII/SuperLogSpaces.lean PaperIII/Prop33.lean
 AxiomsCheck/PaperIIIAxioms.lean PaperIII/Main.lean

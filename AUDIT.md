@@ -1,18 +1,21 @@
 # Independent audits: Lean formalization of Paper III, Sections 3–4 (part)
 
-The record was built in three stages, each audited independently by reading the Lean sources and the
+The record was built in four stages, each audited independently by reading the Lean sources and the
 documentation against the paper. The reports are reproduced below, in order:
 
 - **Part 1 (stage 1):** Lemma 3.1 (1), Lemma 3.2, the arithmetic of Theorem 1.2, Lemma 4.1 (1)–(2), and the
   `δ_M` bounds of Theorem 1.3 (2).
 - **Part 2 (stage 2):** spaces of linear maps, normal form, Lemma 3.1 (2), Lemma 4.1 (3), and Theorem 1.2 (1)–(2)
   for matrix spaces.
-- **Part 3 (stage 3, this release):** Lemma 4.2 and Theorem 1.2 (3) for matrix spaces.
+- **Part 3 (stage 3):** Lemma 4.2 and Theorem 1.2 (3) for matrix spaces (version 1 of this record).
+- **Part 4 (stage 4, this release):** Proposition 3.3 from the named classification input, transposition
+  invariance, and the corresponding forms of Theorem 1.2 (version 2 of this record).
 
-Each stage contains the previous one, and stage 3 is the released package. File and line references in
-Parts 1–2 refer to the sources and documentation as they stood at that stage. "The first", "second" and
-"final clean build" refer to the builds of the stage being audited; the logs of the final build of stage 3
-are shipped as `logs/full/`.
+Each stage contains the previous one, and stage 4 is the released package. File and line references in
+Parts 1–3 refer to the sources and documentation as they stood at that stage; in particular `FORMALIZATION.md`
+and `NOVELTY.md` there mean the versions audited at that stage. "The first", "second" and "final clean build"
+refer to the builds of the stage being audited; the logs of the final build of stage 4 are shipped as
+`logs/full/`.
 
 # Part 1 (stage 1)
 
@@ -441,7 +444,7 @@ trivializes its conclusion. The build evidence is clean. The four nits in R5 are
 
 ### Final confirmation
 
-Scope: nits n1–n4 from R5, and the final clean build (`logs/full/`). Reading only; this section is the only change.
+Scope: nits n1–n4 from R5, and the final clean build of that stage. Reading only; this section is the only change.
 
 Versions checked:
 
@@ -759,7 +762,7 @@ They are public text, however, and they disagree with the delta doc.
 
 Scope: the fixes listed in `the stage-2 resolution` (sha256 `ca2bf89b…5500`), the revised
 `the stage-2 version of FORMALIZATION.md` (sha256 `fb3ff40f…a5d`), the unchanged `the stage-2 version of NOVELTY.md` (sha256 `20b1fa99…2d57`),
-and the final clean build (`logs/full/`). Method: reading only, as before; this section is the only text added.
+and the final clean build of that stage. Method: reading only, as before; this section is the only text added.
 
 #### (a) Findings
 
@@ -825,7 +828,7 @@ and the final clean build (`logs/full/`). Method: reading only, as before; this 
 
 #### (c) The new build
 
-- the results file of the final clean build (`logs/full/RESULTS.txt`) lists 20 modules, each with `rc=0`, followed by `ALLDONE`.
+- the results file of the final clean build of that stage lists 20 modules, each with `rc=0`, followed by `ALLDONE`.
 - All 20 `.time` files show `Exit status: 0`, toolchain v4.35.0 and `-DautoImplicit=false`, with outputs written
   to the fresh output directory of this build.
 - The 19 module `.out` files are 0 bytes.
@@ -1150,7 +1153,7 @@ Further points:
 
 ### Re-verification
 
-Scope: `the stage-3 resolution`, the revised sources and docs, and the final clean build (`logs/full/`). Method:
+Scope: `the stage-3 resolution`, the revised sources and docs, and the final clean build of that stage. Method:
 reading only, as before. This section is the only text added.
 
 Versions: `FORMALIZATION.md` sha256 `da78159d…df72`, `NOVELTY.md` `54fe0892…dcee`,
@@ -1211,3 +1214,454 @@ Versions: `FORMALIZATION.md` sha256 `da78159d…df72`, `NOVELTY.md` `54fe0892…
 
 **Verdict: PASS.** S1, S2 and N1–N5 are resolved as claimed, the only source changes are the three described, and
 the final clean build is clean (23/23 `rc=0`, 51 standard axiom lines).
+
+# Part 4 (stage 4)
+
+### Independent audit: Lean formalization of Paper III, Proposition 3.3 and transposition (stage-4 additions)
+
+Scope:
+- the stage 4 package: `src/`, with 24 modules under `PaperIII/`, `AxiomsCheck/PaperIIIAxioms.lean` and `DEPS.txt`;
+- the logs of the first clean build (not shipped);
+- the two docs, checked against `main.tex` of the paper.
+
+Method: reading only. No Lean, lake or build was run, and no file other than this one was written.
+
+Versions audited:
+- Sources: all 26 files of `src/` match the source hashes of the first clean build, and the tree holds exactly these
+  26 files.
+- I compared the stage 3 and stage 4 source trees file by file. 21 of the 24 stage 3 files are byte-identical. The changes are:
+  - two new files, `PaperIII/Transpose.lean` and `PaperIII/Prop33.lean`;
+  - `Main.lean`: one import (`:12`), docstring lines `:54–59`, and the new theorem `ncrk_superlog_alt3` (`:99–107`);
+  - `PaperIIIAxioms.lean`: 10 new `#print axioms` lines (`:54–63`);
+  - `DEPS.txt`: rows for the 2 new modules, and `Prop33` added to the `Main` row.
+- `FORMALIZATION.md`: sha256 `3368f4f0…a12c4`. `NOVELTY.md`: sha256 `677b7bf0…dbc4`.
+
+References are `file:line` (Lean files under `src/PaperIII/`) and `main.tex:line`.
+
+### Summary
+
+The new statements match the paper. Over an infinite field `K`, with `crk` the largest rank over `K` and `ncrk`
+the minimal compression size over `K`:
+- `ncrkBound_five` (`Prop33.lean:627`) is Proposition 3.3 (`main.tex:323–324`): `NcrkBound K 5 7`, i.e. every
+  matrix space with `crk = 5` has `ncrk ≤ 7`. Its only hypothesis is `Alt3Classification K`.
+- `Alt3Classification K` (`Prop33.lean:154–156`) says that every space with `crk = 2` and `ncrk = 3` satisfies
+  `Alt3Type` (`:146–150`). I checked that `Alt3Type X` is equivalent to "`X` is `GL × GL`-equivalent to the full
+  3-dimensional `Alt₃` in a `3 × 3` block".
+  - So `Alt3Classification K` is the "only if" half of the paper's statement at `main.tex:321`.
+  - For algebraically closed `K` it is no stronger than what the paper takes from the cited classification.
+  - It is consistent: the full `Alt₃` space satisfies `Alt3Type`, and the statement is true over every
+    algebraically closed field. It also holds over every infinite field (see 1.2).
+- Transposition (`ncrk_map_tr`, `crk_map_tr`) and the normal-form transpose lemmas are correct.
+- Case 2 follows the paper step for step.
+- Case 1 uses a different and shorter argument, which is sound and is described correctly in note 14.
+- Case 3 is Case 2 applied to `Lᵀ`, as in the paper.
+- The three corollaries are the theorems audited in stage 3 with `h5` replaced by `ncrkBound_five hcl`.
+- No hypothesis makes a step trivial.
+
+The build and axiom record is clean:
+- 25 modules, all with `rc=0` and `Exit status: 0`;
+- every `.out` file is empty except the axiom output;
+- all 61 axiom lines are standard;
+- no `sorry`, `axiom`, `native_decide` or `set_option` in the sources.
+
+Findings: there is no Must-Fix and no Lean statement is wrong. Three items in `FORMALIZATION.md` should
+be fixed, all docs only:
+- **S1.** A sentence still says Proposition 3.3 is not formalized.
+- **S2.** The "Finite fields" bullet of "Not formalized" omits Proposition 3.3.
+- **S3.** Differences item 5 is slightly imprecise about what `Alt3Classification K` is. It is "the cited
+  result" only in the derived, "only if" form, and the sentence on non-closed `K` is ambiguous.
+
+There are also a few nits, one of which is a stale declaration name in the `Transpose.lean` module docstring.
+
+### Must-Fix
+
+None.
+
+### Should-Fix
+
+**S1. Stale sentence about the base cases (`FORMALIZATION.md:65–67`).** Line 67 reads: "The proofs of
+those base cases (the `crk ≤ 2` classification and Propositions 3.3–3.5) are not formalized."
+- This contradicts the new table rows (`:40`, `:42`), note 14 and the revised "Not formalized" list (`:247–250`).
+  All of these say that Proposition 3.3 is now proved from the classification.
+- The sentence also omits `M(4) ≤ 6`, which "Not formalized" now lists (`:249–250`).
+- Suggested text: "The `crk ≤ 2` classification, the bound `M(4) ≤ 6` of the earlier paper, Lemma 3.4 and
+  Proposition 3.5 are not formalized. Proposition 3.3 is proved from the classification (`ncrkBound_five`), and
+  `ncrk_le_H12_alt3` takes the classification in place of the base case `r = 5`."
+
+**S2. "Not formalized → Finite fields" omits Proposition 3.3 (`FORMALIZATION.md:245–246`).**
+- The paper's Proposition 3.3 holds over every field `F`: it passes to `F̄` via Lemma 2.1 (`main.tex:328`).
+- `ncrkBound_five` needs `[Infinite K]` (`Prop33.lean:178`), through `higher_id`, the normal-form block lemmas and
+  `bilin_vanish_of_generic`.
+- The bullet lists the other infinite-only results, so Proposition 3.3 should be added there.
+
+**S3. Differences item 5 (`FORMALIZATION.md:225–234`).** Two sentences need tightening.
+- *"For algebraically closed `K` it is the cited result."* What `Alt3Classification K` encodes is not the cited
+  classification (`main.tex:321`, Types (2,0), (0,2), (1,1), 4). It is:
+  - the consequence the paper draws from that classification, using also the remark that every subspace of `Alt₃`
+    of dimension at most 2 has `ncrk ≤ 2`;
+  - and only its "only if" half.
+
+  I checked that this deduction is correct (see 1.2), so the input is not stronger than the paper's. The text
+  should still say "follows from the cited result as in the paper (only the 'only if' direction is used)".
+  Correspondingly, the "Not formalized" bullet (`:247–248`) could add "nor the paper's short deduction from it of
+  the form `Alt3Classification`".
+- *"For other infinite `K`, `NcrkBound K 5 7` follows from the algebraically closed case through Lemma 2.1."* This
+  is correct and matches item 3 (`:204–206`, `:213–214`), but it leaves open what `ncrkBound_five` means at, say,
+  `K = ℚ`. Suggested addition:
+  - `ncrkBound_five` is meant to be applied at `K = F̄`;
+  - for non-closed `K`, `Alt3Classification K` is not the cited statement;
+  - `NcrkBound K 5 7` is obtained from the closed case via Lemma 2.1 and the extension `L ↦ L ⊗ F̄`, which item 3
+    already notes is not formalized here.
+
+  Optionally, the docs could add that `Alt3Classification K` does hold for every infinite `K` (by descent; sketch
+  in 1.2), but that this is neither needed nor formalized.
+
+### Nits
+
+- **N1. Stale names in the `Transpose.lean` module docstring (`Transpose.lean:10`).** The docstring names
+  `ncrk_map_transpose` and `crk_map_transpose`, which do not exist. The declarations are `ncrk_map_tr` (`:107`) and
+  `crk_map_tr` (`:114`). This is a source change, so if it is fixed the build log must be regenerated. It can wait
+  for the next source revision.
+- **N2. "Supporting results" (`FORMALIZATION.md:57–63`)** does not list the new general tools:
+  - `alt3_left_outer`, the vector-valued form of Lemma 3.2;
+  - `bilin_vanish_of_generic`, the generic-vanishing principle;
+  - `quad_vanish`.
+
+  Note 14 mentions the first two; `quad_vanish` is named nowhere in the docs. A one-line entry would make the
+  list complete.
+- **N3. Optional non-vacuity lemma.** The package has no Lean witness that `Alt3Type` is satisfiable, for example
+  `Alt3Type (Alt₃ space)` with `ι = π = 1`, `u = A₀₁`, `s = −A₁₂`, `t = A₀₂`. Such a lemma would make the
+  consistency of the named input visible in Lean. The fact is easy (checked by hand in 1.2), so this is optional.
+- **N4. Case 2 is slightly more general than stated.** `prop33_case2` (`Prop33.lean:590–592`) needs only
+  `Alt3Type Q(L)` and `ncrk R(L) ≥ 3`, not `crk R(L) = 3`. The docstring says this. Note 14 could mention it in
+  half a sentence; harmless as is.
+- **N5. `NOVELTY.md:14–15`** says "from the cited classification". "From the classification ..., taken as a
+  named input (`Alt3Classification`)" would match the formalization doc.
+- **N6. Inputs of the older theorems.** Table rows `:38`, `:53` and `Main.lean:22–23` still list "`r = 5`
+  (Proposition 3.3)" as an input of `ncrk_le_H12_of` and `ncrk_le_H12_inf`. That is accurate, since those
+  theorems still take `h5`. A parenthetical "(proved from the classification by `ncrkBound_five`)" would point
+  readers to the new route.
+
+### Checks performed
+
+#### 1. Faithfulness
+
+**1.1 `ncrkBound_five` (`Prop33.lean:627–670`).**
+- `NcrkBound K 5 7` unfolds (`Thm12One.lean:32–34`) to: for all `m n : Type` with `Fintype` and `DecidableEq`
+  instances and every `L : Submodule K (Matrix m n K)`, `crk L = 5 → ncrk L ≤ 7`. This is Proposition 3.3
+  (`main.tex:324`) for `F = K` infinite, with the paper's `crk`, `ncrk` read over `K`.
+- The only hypothesis is `hcl : Alt3Classification K`, plus the section variable `[Infinite K]` (`:178`).
+- The case split (`:628–670`) matches the paper (`main.tex:328`):
+  - `exists_normal_form` gives `L ∋ diag(I₅, 0)` with `crk L = 5` and `ncrk L = ncrk X ≥ 8`.
+  - `ncrk L ≤ 5 + ncrk Q` and `ncrk L ≤ 5 + ncrk R` (Blocks) give `ncrk Q, ncrk R ≥ 3`.
+  - `spaceBound_one` (`ncrk ≤ 2 crk − 1` for `crk ≥ 1`) and `ncrk = 0` at `crk = 0` give `crk Q, crk R ≥ 2`. These
+    replace the paper's `M(0) = 0`, `M(1) = 1`.
+  - `crk Q + crk R ≤ 5` (`crk_blkQ_add_crk_blkR_le`) leaves `(2,2)`, `(2,3)` or `crk Q ≥ 3` (hence `crk R = 2`).
+  - `crk = 2` with `ncrk ≥ 3` and `spaceBound_one` gives `ncrk = 3`, which is the paper's `M(2) = 3` step. `hcl`
+    then supplies `Alt3Type`.
+
+**1.2 `Alt3Type` and `Alt3Classification` (`Prop33.lean:146–156`).**
+
+`Alt3Type X` means: there exist
+- `ι : p × 3` of rank 3 (injective) and `π : 3 × q` of rank 3 (surjective);
+- linear forms `u, s, t` on `Matrix p q K` whose restrictions to `X` are linearly independent,
+
+with `A = ι · alt3(u A, s A, t A) · π` for every `A ∈ X`. Here `alt3` (`Alt3.lean:32`) is the paper's
+`Alt₃(u, s, t)` from `main.tex:311–313`, entry for entry.
+
+*Equivalence with the paper's phrase.*
+- (⇒) The map `A ↦ (u A, s A, t A)` is injective on `X`, because `A` is determined by it. It is also surjective,
+  by independence. So `dim X = 3` and `X = ι · Alt₃(K) · π`. Extend `ι` and `π` to invertible `g` and `h`; then
+  `X = g · (Alt₃ ⊕ 0) · h`.
+- (⇐) Take `ι` to be the first three columns of `g` and `π` the first three rows of `h`. The coordinates
+  `(u, s, t)` form a linear isomorphism `X → K³`; extend them arbitrarily to `Matrix p q K`.
+
+*No stronger than the paper's input (algebraically closed `K`).* At `main.tex:321` the paper deduces from the
+classification (Types (2,0), (0,2), (1,1), 4) that `(crk, ncrk) = (2, 3)` iff the space is equivalent to the full
+`Alt₃` in a `3 × 3` block. `Alt3Classification K` is the "only if" half. The paper's deduction is correct:
+- Types (2,0), (0,2) and (1,1) give `ncrk ≤ 2`.
+- A subspace of `Alt₃` of dimension at most 2 has `ncrk ≤ 2`. Explicitly, `Alt₃(u,s,t) y = w × y` with
+  `w = (s, t, −u)`. If `w` ranges over a plane `n^⊥`, then `w × n^⊥ ⊆ K n`, which gives a compression of size
+  `1 + 1 = 2`. This works over any field.
+- So Type 4 with `dim = 3` remains, which is exactly `Alt3Type`.
+
+The Lean `crk` (largest rank) and `ncrk` (least `dim Y + codim U`; `Defs.lean:28–38`) are the paper's notions over
+`F̄`.
+
+*Consistent and not vacuous.*
+- The full `Alt₃ ⊆ Mat₃(K)` satisfies `Alt3Type` with `ι = π = 1`, `u = A₀₁`, `s = −A₁₂`, `t = A₀₂`: indeed
+  `alt3(a, −c, b)` equals `[[0,a,b],[−a,0,c],[−b,−c,0]]`.
+- That space has `crk = 2` (`det Alt₃ = ust − ust = 0`) and `ncrk = 3` in every characteristic. A compression of
+  size 2 would need a plane `U` with `w × U` inside a line for every `w`, which fails for `w ∉ U`.
+- So the hypothesis is a true statement over every algebraically closed field, and `ncrkBound_five` is not vacuous
+  there.
+- For a non-closed infinite `K` it is also true, by descent. Sketch:
+  - Over `K̄` (by Lemma 2.1 and the equality of generic rank) the space is `Alt₃`-type. The column and row spans are
+    `K`-rational, so `X = ι X' π` with `X' ⊆ Mat₃(K)`.
+  - The linear maps `k : X' → K³` with `A · k(A) ≡ 0` form a `K`-space whose extension to `K̄` is 1-dimensional
+    (by Lemma 3.2). So there is a `K`-rational `k₀`, and it is an isomorphism.
+  - Then `z ↦ zᵀ A(x) y` is alternating in `(x, y)`, so `A(x) = T [x]_×`. Here `T` is invertible because
+    `ncrk = 3`, and `[x]_× = Alt₃(−x₃, x₁, x₂)`.
+
+  This is not needed and not claimed (see S3).
+
+*`Alt3Type.pull` (`:160–174`).* It pulls the forms back along `φ`. Independence on `L` follows from injectivity of
+the dual map of the surjection `L → φ(L)` (`dualMap_injective_of_surjective`, `LinearIndependent.map'`). Correct.
+
+**1.3 Transposition (`Transpose.lean`).**
+- `perp U` (`:50`) is the dot-product orthogonal. `finrank_perp` (`:56–64`) computes it through the dual
+  annihilator and the isomorphism `dotEquiv`, so degeneracy of the dot product on subspaces does not matter.
+- `ncrk_map_tr_le` (`:85–104`) sends a minimal compression `(U, Y)` of `L` (`A U ⊆ Y`) to `(Y^⊥, U^⊥)` for `Lᵀ`.
+  - The inclusion: `(Aᵀ y)·u = y·(A u) = 0` (`:92–94`).
+  - The size is the same: `dim U^⊥ + (m − dim Y^⊥) = (n − dim U) + dim Y`.
+- `ncrk_map_tr` (`:107–110`) follows by applying this twice, via `map_tr_tr` (`:77–83`).
+- `crk_map_tr` (`:114–124`) uses `rank_transpose`.
+- `fromBlocks_one_tr` (`:133–136`): `diag(I_r, 0)ᵀ = diag(I_r, 0)`.
+- `map_blkQ_transpose` and `map_blkR_transpose` (`:139–148`) say `Q(Lᵀ) = R(L)ᵀ` and `R(Lᵀ) = Q(L)ᵀ`.
+  `(Bᵀ).toBlocks₁₂ = (B.toBlocks₂₁)ᵀ` holds definitionally, so `congr 1` closes them. All correct.
+
+**1.4 `prop33_case1`, `prop33_case2`.**
+- `prop33_case1` (`Prop33.lean:208–210`): `diag(I₅, 0) ∈ L`, `crk L = 5`, `Alt3Type Q(L)` and `Alt3Type R(L)` give
+  `False`. This is the paper's Case 1 (`main.tex:330`): there `ncrk Q = ncrk R = 3` with `crk 2`, hence both are
+  full `Alt₃`.
+- `prop33_case2` (`:590–592`): the same normal form, `Alt3Type Q(L)` and `ncrk R(L) ≥ 3`, give `ncrk L ≤ 6`. This
+  contradicts `ncrk ≥ 8`, as in the paper's Case 2 (`main.tex:337–341`). It is slightly more general, since it does
+  not need `crk R = 3` (N4).
+
+**1.5 Corollaries.**
+- `ncrk_le_H12_alt3` (`:674–676`) is `ncrk_le_H12_of blockStep h4 (ncrkBound_five hcl) h8 h12`.
+- `ncrk_log_bound_alt3` (`:680–684`) is `ncrk_log_bound_all h4 (ncrkBound_five hcl) h8 h12 X hX`.
+- `ncrk_superlog_alt3` (`Main.lean:99–107`) is `ncrk_superlog h4 (ncrkBound_five hcl) h8 h12 κ hκ X hX`. Its
+  statement is identical to `ncrk_superlog` (`SuperLogSpaces.lean:130–133`) with `h5` replaced by `hcl`.
+
+The underlying theorems were audited in stage 3, so the corollaries are faithful.
+
+**1.6 General tools.**
+- `alt3_left_outer` (`:59–80`) is the vector-valued form of Lemma 3.2.
+  - Hypothesis: `∑ᵢ Alt₃(B)ᵢⱼ Fᵢ(B) = 0` for all `B` and `j`.
+  - For each dual functional `φ`, `alt3_row_syzygy` gives `φ ∘ Fᵢ = γ_φ (s, t, −u)ᵢ`.
+  - With `γ := F₀(B₂)`, where `(u, s, t)(B₂) = (0, 1, 0)`, one gets `φ(γ) = γ_φ`. So `φ(Fᵢ B − (s,t,−u)ᵢ(B) γ) = 0`
+    for every `φ`, which gives the claim. Correct.
+- `quad_vanish` (`:83–97`): if `a + t b + t² c = 0` for infinitely many `t`, then `c = 0`. Applying each functional
+  gives a polynomial with infinitely many roots. Correct.
+- `bilin_vanish_of_generic` (`:101–114`):
+  - On the line `B₀ + tB`, the rank condition fails for only finitely many `t` (`finite_bad`).
+  - Expanding `g(B₀ + tB) h(B₀ + tB) x = 0` gives a quadratic in `t` whose `t²` coefficient is `g(B) h(B) x`.
+  - Both hypotheses are needed and natural: a point where the rank condition holds, and vanishing wherever it
+    holds. Correct; it needs `[Infinite K]`.
+
+#### 2. Proof structure
+
+**Case 2 (`prop33_case2`, `:590–607`)** follows `main.tex:337–341`. It uses subspaces in place of row and column
+operations.
+- *`case2_outer_R`* (`:340–377`). From `higher_id` at `k = 0, 1` with `Q(B) = ι Alt₃(B) π` and `π` surjective:
+  `R(B) ι Alt₃(B) = 0` and `R(B) P(B) ι Alt₃(B) = 0`. `alt3_left_outer` then gives `R(B) ι a = λ(a,B) γ` with
+  `λ(a,B) = ∑ aᵢ (s,t,−u)ᵢ(B)`. This is the paper's `R₁ = α(s, t, −u)` in the first row; `γ` plays the role of the
+  column `(α, 0, …)`.
+- *`case2_R22`* (`:381–434`).
+  - Take complements `V₂` of `im ι` (dimension 2) and `M'` of `Kγ`, and set `R₂₂(B) = proj_{M'} ∘ R(B)|_{V₂}`.
+  - If `crk R₂₂ ≤ 1`, then `ncrk R₂₂ ≤ 1` (`spaceBound_one`, or `crk = 0`).
+  - The compression `(im ι ⊕ U₂, Kγ + Y₂)` of `R(L)` then has size `≤ 1 + ncrk R₂₂ ≤ 2`, contradicting `ncrk R ≥ 3`.
+  - This is the paper's "adjoining row 1 of `R`". The size arithmetic (`:413–434`) is right.
+- *`case2_P21`* (`:438–510`).
+  - Set `P₂₁(B) = proj_{V₂} ∘ P(B) ∘ ι`.
+  - `R₂₂ P₂₁ Alt₃ ≡ 0` (`:457–478`): `R(B) v = 0` for `v = P(B) ι Alt₃(B) w`, and the `im ι`-component of `v` is sent
+    into `Kγ`, which `proj_{M'}` kills.
+  - `R₂₂(B)` has rank 2 equal to `dim V₂`, so it is injective. `bilin_vanish_of_generic` extends
+    `P₂₁ Alt₃ = 0` from that set to all of `L`. This is the paper's "generically injective".
+  - `alt3_left_outer` then gives `P₂₁(B) a = λ(a,B) c₀`.
+- *`case2_compression`* (`:515–585`).
+  - `U = {x : x|_{K⁵} ∈ im ι}` has codimension 2, and `Y = (im ι ⊕ 0) + K (c₀, γ)` has dimension at most 4.
+  - For `x ∈ U` with `x|_{K⁵} = ι a`, `S = 0` gives `B x = (P ι a + Q x₂, R ι a)`.
+  - Here `R ι a = λγ` and `P ι a = p₃ + λc₀` with `p₃ ∈ im ι`, and `Q x₂ ∈ im ι`. So `B x ∈ Y`.
+  - The size is at most `4 + 2 = 6`. This is the paper's `(4, 2)`-compression: rows `1–3`, one row of `{4,5,6}`, and
+    columns `{4,5}`.
+
+**Case 1 (`prop33_case1`, `:208–305`)** uses a different argument from the paper's subcases `d = 0, 1, 2`
+(`main.tex:330–335`). I checked it step by step.
+- `R Q ≡ 0` (`higher_id`, `k = 0`) with `ι'` injective and `π` surjective gives `Alt₃'(B) T Alt₃(B) = 0` for
+  `T = π' ι` (`:215–225`, `eq_zero_of_mul_mul_eq_zero` `:183–191`).
+- `T ≠ 0` (`:227–240`): otherwise `im ι ⊆ ker π'`, which has dimension `5 − 3 = 2`.
+- Each column `j` of `T Alt₃(B)` is a vector of linear forms on `L` killed by `Alt₃'(B)`. `alt3_col_syzygy` gives
+  `(T Alt₃(B))_{·j} = γⱼ (s', t', −u')(B)` (`:242–252`).
+- If all `γⱼ = 0`, then `T Alt₃(B) ≡ 0`. Evaluating at the dual points `(u,s,t) = e₁, e₂` kills all three columns of
+  `T` (`eq_zero_of_mul_alt3`, `:196–204`):
+  - `T Alt₃(1,0,0)` has columns `(−T_{·1}, T_{·0}, 0)`;
+  - `T Alt₃(0,1,0)` has column 1 equal to `T_{·2}`.
+
+  So `T = 0`, a contradiction.
+- If some `γⱼ ≠ 0`, then `(s', t', −u')ᵢ = γⱼ⁻¹ ∑ₖ Tᵢₖ Alt₃(B)ₖⱼ` lies in the span of the column `j` entries of
+  `Alt₃(u, s, t)`. One of those entries is identically 0, so the span has dimension at most 2 (`:267–277`). This
+  contradicts the independence of `u', s', t'` on `L` (`three_le_finrank_of_li`).
+
+The argument is sound and characteristic-free. It uses only `R Q ≡ 0` and Lemma 3.2, and needs no genericity. Note 14
+(`FORMALIZATION.md:178–185`) describes it accurately.
+
+**Case 3 (`:660–670`).**
+- `Lᵀ` is again in normal form (`fromBlocks_one_tr`), with `crk Lᵀ = 5`.
+- `Q(Lᵀ) = R(L)ᵀ` has `crk 2` and `ncrk 3` (`crk_map_tr`, `ncrk_map_tr`), so `hcl` gives `Alt3Type Q(Lᵀ)`.
+- `R(Lᵀ) = Q(L)ᵀ` has `ncrk ≥ 3`.
+- `prop33_case2` gives `ncrk Lᵀ ≤ 6`, hence `ncrk L ≤ 6`.
+
+This is the paper's Case 3 (`main.tex:343`).
+
+**Trivializing hypotheses: none.**
+- The top-level theorems take only `hcl` (and `h4`, `h8`, `h12` for the corollaries).
+- Internal helper hypotheses are discharged inside `prop33_case2`: `SpaceBound K 1 1` by `spaceBound_one`, `h2` by
+  `case2_R22`, `hRPQ` and `hγ` by `case2_outer_R`.
+- The contradiction in Case 1 comes from the substantive identity `R Q ≡ 0`, not from incompatible side conditions.
+
+#### 3. Docs accuracy (`FORMALIZATION.md`)
+
+- Line 7: 61 theorems; this matches 61 `#print axioms` lines. The 10 new names all appear in `Main.lean:54–59`.
+  Lines 8–9 are correct: 56 theorems use `[propext, Classical.choice, Quot.sound]` and 5 use `[propext, Quot.sound]`.
+- New rows:
+  - `:40` (Proposition 3.3, infinite field, input `Alt3Classification K`): accurate.
+  - `:41` (transposition, no inputs): accurate.
+  - `:42` (corollaries; inputs `Alt3Classification K` and `r = 4, 8, 12`; file locations): accurate.
+- Note 14 (`:167–185`):
+  - The setting and the three cases are correct.
+  - The Case 2 bullets match `case2_outer_R`, `case2_R22`, `case2_P21` and `case2_compression`.
+  - "The transpose of a normal form is a normal form with the blocks `Q` and `R` exchanged" is correct (up to
+    transposition of the blocks).
+  - The Case 1 description is accurate.
+- Differences item 5 (`:225–234`): the description of `Alt3Type` is accurate. Two sentences should be tightened
+  (S3).
+- "Not formalized" (`:243–264`):
+  - The classification bullet and the "Lemma 3.4, Proposition 3.5, `M(4) ≤ 6`" bullet are accurate.
+  - Proposition 3.3 is missing from the "Finite fields" bullet (S2).
+  - `:65–67` is stale (S1).
+- Build section (`:266–269`): 25 modules, 24 under `PaperIII/`. Accurate.
+- `NOVELTY.md`: the one added bullet (`:14–15`) is accurate (wording nit N5).
+
+#### 4. Build evidence (first clean build)
+
+- `SOURCES.sha256`: `sha256sum -c` passes for all 26 files of `src/`, and there are no extra files.
+- `RESULTS.txt` has 25 module lines, all `rc=0`, between `START` and `ALLDONE`. All 25 `.time` files report
+  `Exit status: 0`.
+- The build is from scratch into a fresh output directory, with `-DautoImplicit=false` and `--threads=1`. The order
+  respects `DEPS.txt`: `Transpose` after `Blocks`; `Prop33` after `Transpose`, `NormalForm`, `Lemma41Three` and
+  `LogGap`; `Main` after `Prop33`.
+- The 24 `PaperIII_*.out` files are empty (0 bytes).
+- `AxiomsCheck_PaperIIIAxioms.out` has exactly 61 lines. Each is `'PaperIII.<name>' depends on axioms: [...]`, and
+  the names appear in the same order as in `PaperIIIAxioms.lean`.
+  - 56 lines show `[propext, Classical.choice, Quot.sound]`.
+  - 5 show `[propext, Quot.sound]`: `H12_strictMono`, `le_H12`, `H12_add_three_le`, `r0seq_le`,
+    `defect_ge_of_threshold`.
+  - The 10 new theorems all show `[propext, Classical.choice, Quot.sound]`.
+- I grepped `src/` for `sorry`, `axiom`, `native_decide`, `set_option`, `admit`, `unsafe`, `implemented_by`,
+  `extern`, `opaque`, `macro` and `#eval`, excluding the `#print axioms` lines. There were no matches.
+
+#### 5. Wording of the two docs
+
+- There are no absolute paths. The only path-like text is `logs/`, `PaperIII/…` and `AxiomsCheck/…`.
+- There are no lane, agent, session or build-round names, and no infrastructure jargon. I checked by grep
+  for home and path prefixes, round, lane, agent, session, host and build tags.
+- The new Lean sources (`Prop33.lean`, `Transpose.lean`, the `Main.lean` edits) are equally clean.
+
+### Verdict
+
+**PASS after fixes.**
+- There is no Must-Fix. Every Lean statement is faithful, the proofs are sound as far as reading allows, and the
+  build and axiom record is clean.
+- S1–S3 are docs-only edits to `FORMALIZATION.md` and need no rebuild. S1 matters most, because the
+  current text says in one place that Proposition 3.3 is not formalized.
+- N1 (the stale name in the `Transpose.lean` docstring) is a source change and can wait for the next source
+  revision.
+
+### Re-verification
+
+Scope:
+- Part 4 of `AUDIT_RESOLUTION.md`;
+- the revised sources and docs;
+- the final clean build (`logs/full/`).
+
+Method: reading only, as before. This section is the only text added to this file.
+
+Versions:
+- `FORMALIZATION.md` sha256 `90b83dbb…8955`;
+- `NOVELTY.md` `e0a72122…4f2f`;
+- the stage-4 resolution (Part 4 of `AUDIT_RESOLUTION.md`, as then written): sha256 `cf00dbf5…c99b`.
+
+**(a) The findings are resolved as claimed.**
+- **S1.** The paragraph after "Supporting results" (`FORMALIZATION.md:70–75`) now says:
+  - Proposition 3.3 is formalized from the classification (`ncrkBound_five`);
+  - the three `_alt3` corollaries use it;
+  - the classification itself, `r = 4`, Lemma 3.4 and Proposition 3.5 are not formalized.
+
+  This is accurate and consistent with the table and "Not formalized".
+- **S2.** The "Finite fields" bullet (`:257–258`) now lists Proposition 3.3.
+- **S3.** Differences item 5 (`:234–246`) now says:
+  - the encoding is *equivalent* to "`GL × GL`-equivalent to the full `Alt₃` in a `3 × 3` block";
+  - `Alt3Classification K` is the "only if" direction of the statement the paper derives from the cited
+    classification, and for algebraically closed `K` it follows from the cited result as in the paper;
+  - `ncrkBound_five` is meant for `K = F̄`, and other infinite `K` go through Lemma 2.1.
+
+  All three statements are accurate.
+- **N1.** `Transpose.lean:10` now names `ncrk_map_tr` and `crk_map_tr`, which exist (`:107`, `:114`).
+- **N2.** "Supporting results" (`:64–68`) lists `alt3_left_outer`, `bilin_vanish_of_generic` with `quad_vanish`,
+  and `alt3Type_full`.
+- **N3.** `alt3Type_full` (`Prop33.lean:168–187`) states non-vacuity correctly.
+  - The space is `LinearMap.range (alt3Lin proj₀ proj₁ proj₂)`, i.e. `{Alt₃(v₀, v₁, v₂) : v ∈ K³}`. This is exactly
+    the full 3-dimensional `Alt₃ ⊆ Mat₃(K)`.
+  - The witnesses are `ι = π = 1` (rank 3 by `Matrix.rank_one`) and `u = A₀₁`, `s = −A₁₂`, `t = A₀₂`, via the new
+    linear map `entryMap` (`:160–166`).
+  - The proof checks two things:
+    - linear independence on the space, by evaluating `g₀u + g₁s + g₂t = 0` at `Alt₃(eᵢ)` (`:176–185`);
+    - `A = Alt₃(u A, s A, t A)` for every `A` in the range (`:186–187`).
+
+    This matches my hand check in 1.2.
+  - The lemma holds over every field; no `[Infinite K]` is needed.
+  - It is listed in `Main.lean:56–57` and in the axiom check (`PaperIIIAxioms.lean:64`).
+- **N4.** Note 14 (`:177`) says that `prop33_case2` needs only `Alt3Type Q(L)` and `ncrk R(L) ≥ 3`.
+- **N5.** `NOVELTY.md:14–15` now says "taken as a named input (`Alt3Classification`)".
+- **N6.** Table rows `:38` and `:53` add "(proved from the classification by `ncrkBound_five`)". `Main.lean:22–23`
+  is unchanged. It was accurate as it stood, and N6 was optional.
+
+One remaining wording nit, optional and not blocking: "The named input is consistent". The phrase appears in the
+`alt3Type_full` docstring (`Prop33.lean:169`) and in Differences item 5 (`:246`).
+- The lemma shows that the predicate `Alt3Type` is satisfied by the intended example. So the encoding is not
+  unsatisfiable, which would otherwise make `Alt3Classification K` false at the full `Alt₃` space.
+- It does not, and cannot without the cited classification, show that `Alt3Classification K` itself is true.
+- More precise text would be: "Sanity check of the encoding: the full space `Alt₃` satisfies `Alt3Type`; the truth
+  of `Alt3Classification K` for algebraically closed `K` rests on the cited classification."
+- Similarly, "Supporting results" (`:68`) calls `Alt3Type` "the named input"; the named input is
+  `Alt3Classification`, and `Alt3Type` is its conclusion.
+- The docstring is a source change, so it can wait for a later source revision.
+
+**(b) The source changes since the first clean build are only the claimed ones.**
+- Comparing the source hashes of the first and the final clean builds: 22 of 26 hashes are unchanged,
+  including `DEPS.txt`. Only `Transpose.lean`, `Prop33.lean`, `Main.lean` and `PaperIIIAxioms.lean` differ.
+- For each of the four, I removed or restored exactly the claimed edit and recomputed the sha256. Each result equals
+  the hash audited in the first clean build:
+  - `Transpose.lean`: restoring the old line 10 gives `2bf187bb…`, so only the docstring line changed.
+  - `Prop33.lean`: deleting lines 158–188 (`entryMap`, `entryMap_apply`, `alt3Type_full` and one blank line)
+    gives `62780089…`, so nothing else changed.
+  - `Main.lean`: restoring the old docstring line 56 in place of the new lines 56–57 gives `73b7ba5c…`, so this is
+    a docstring-only change.
+  - `PaperIIIAxioms.lean`: deleting the new last line `#print axioms PaperIII.alt3Type_full` gives `35bad65c…`.
+- So every Lean statement audited above is byte-identical. The only new declarations are `entryMap`,
+  `entryMap_apply` and `alt3Type_full`.
+
+**(c) The final clean build (`logs/full/`).**
+- All 26 files of `src/` match the source hashes of the final clean build, and there are no extra files.
+- `RESULTS.txt` has 25 module lines, all `rc=0`, between `START` and `ALLDONE`. All 25 `.time` files report
+  `Exit status: 0`. All 25 compile commands write into a fresh output directory.
+- The 24 `PaperIII_*.out` files are empty.
+- `AxiomsCheck_PaperIIIAxioms.out` has exactly 62 lines, with names in the same order as `PaperIIIAxioms.lean`.
+  - 57 lines show `[propext, Classical.choice, Quot.sound]`.
+  - The same 5 as before show `[propext, Quot.sound]`.
+  - `alt3Type_full` shows `[propext, Classical.choice, Quot.sound]`.
+- The grep of `src/` for `sorry`, `axiom`, `native_decide`, `set_option`, `admit`, `unsafe`, `implemented_by`,
+  `extern`, `opaque`, `macro` and `#eval` (excluding `#print axioms`) has no matches.
+- `FORMALIZATION.md:7` ("62 theorems") is correct.
+
+**(d) Public wording.** I re-ran the grep on both revised docs and on the changed Lean files. It covered path
+prefixes, round, lane, agent, session, generic references to the labs, host and build tags. There were no matches.
+
+**Final verdict: PASS.**
+- All Should-Fix items (S1–S3) and nits N1–N6 are resolved as claimed.
+- `alt3Type_full` correctly shows that `Alt3Type` is satisfiable by the full `Alt₃`.
+- The only source changes are the claimed docstring edits and one new sanity lemma.
+- The final clean rebuild is 25/25 with 62 standard axiom lines.
+- The remaining "consistent" wording nit is optional.
