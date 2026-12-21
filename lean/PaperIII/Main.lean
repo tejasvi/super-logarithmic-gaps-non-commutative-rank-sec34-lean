@@ -10,6 +10,9 @@ public import PaperIII.DeltaMTwo
 public import PaperIII.LogGap
 public import PaperIII.SuperLogSpaces
 public import PaperIII.Prop33
+public import PaperIII.Prop35
+public import PaperIII.Prop35Eight
+public import PaperIII.MFour
 
 /-!
 # Paper III, Sections 3–4: summary
@@ -58,6 +61,30 @@ Formalized (no hypotheses beyond the stated ones):
   the transpose (`ncrk_map_tr`, `crk_map_tr`). Tools: `alt3_left_outer` (from Lemma 3.2),
   `bilin_vanish_of_generic`. Corollaries with the base case `r = 5` replaced by `Alt3Classification K`:
   `ncrk_le_H12_alt3`, `ncrk_log_bound_alt3`, `ncrk_superlog_alt3`.
+* Proposition 3.5, case `r = 12` (`M(12) ≤ 21`) over an infinite field — `ncrkBound_twelve`, from
+  `Alt3Classification K` and `M(4) ≤ 6`. Lemma 4.1 (1)–(2) with `D = 2` give `crk Q = 6`, `ncrk Q = 10` and
+  `d_Q = 12`; the second level `lcol_le_ten` (via `level2_kerR`, `level2_colSpanQ`, `level2_comp`,
+  `level2_lcol`) shows that a space with `crk = 6` and `ncrk = 10` has images spanning at most `10`
+  dimensions. Tools: `spaceBound_two_three` (`Δ(t) ≥ 2` for `t ≥ 3`), `proj_kerR` (the projection step of
+  Lemma 4.1 (2)), `kerR_tr` (transposition), `lcol_three` (from the classification, the images of a space of
+  linear maps with `lcrk = 2` and `lncrk = 3` span at most `3` dimensions). Corollaries with
+  the base cases `r = 5` and `r = 12` replaced by `Alt3Classification K`: `ncrk_le_H12_cl`,
+  `ncrk_le_two_mul_sub_three_cl`, `ncrk_log_bound_cl`, `ncrk_superlog_cl`.
+* Lemma 3.4 over an infinite field — `lemma34` (matrix form), `lemma34_lin` (form for spaces of linear
+  maps), `lemma34_core` (normal form), from `Alt3Classification K`: a space with `6` columns, `crk = 4` and
+  `ncrk = 6` has images spanning at most `7` dimensions. Tools: `exists_generic_lin3`, `exists_normal_form'`.
+* Proposition 3.5, case `r = 8` (`M(8) ≤ 13`) over an infinite field — `ncrkBound_eight`, from
+  `Alt3Classification K` and `M(4) ≤ 6`: `top8_kerR`, `top8_colSpanQ` (`d_R = d_Q = 8`), `top8_core`,
+  `top8_comp` (the images of `R(L)` lie in a subspace of dimension at most `6`; a minimal compression of
+  `R(L)` is `(6, 0)`), then `top8_comp` for the transpose, and Lemma 3.4 for the restriction of `Q(L)` to a
+  complement of a subspace of codimension at most `6` on which every `Q(B)` vanishes. Corollaries from
+  `Alt3Classification K` and `M(4) ≤ 6` only:
+  `ncrk_le_H12_cls`, `ncrk_le_two_mul_sub_three_cls`, `ncrk_log_bound_cls`, `ncrk_superlog_cls`.
+* The base case `r = 4` (`M(4) ≤ 6`) over an infinite field — `ncrkBound_four`, from `Alt3Classification K`:
+  `ncrk = 7` would make both blocks of type `Alt₃`, which `alt3_blocks_false` (the argument of Proposition 3.3,
+  case `(2, 2)`, for every `r ≤ 5`) excludes. Corollaries from `Alt3Classification K` only, with all four base
+  cases derived: `ncrk_le_H12_classif`, `ncrk_le_two_mul_sub_three_classif`, `ncrk_log_bound_classif`,
+  `ncrk_superlog_classif`.
 * Spaces of linear maps — `lncrk_map_arrowCongr` (invariance of `ncrk` under changes of basis) and
   `SpaceBound.lin` (transfer of bounds from matrix spaces to spaces of linear maps).
 -/
@@ -106,6 +133,32 @@ theorem ncrk_superlog_alt3 {K : Type*} [Field K] [Infinite K] (hcl : Alt3Classif
     (hX : Rseq κ ≤ crk X) :
     cK κ * ∏ j ∈ Finset.range κ, ilog (j + 1) (crk X : ℝ) ≤ ((2 * crk X - ncrk X : ℕ) : ℝ) :=
   ncrk_superlog h4 (ncrkBound_five hcl) h8 h12 κ hκ X hX
+
+/-- **Theorem 1.2 (3) for matrix spaces over an infinite field**, with the base cases `r = 5` and `r = 12`
+derived from the classification of spaces of commutative rank at most 2. -/
+theorem ncrk_superlog_cl {K : Type*} [Field K] [Infinite K] (hcl : Alt3Classification K)
+    (h4 : NcrkBound K 4 6) (h8 : NcrkBound K 8 13) (κ : ℕ) (hκ : 1 ≤ κ)
+    {p q : Type} [Fintype p] [Fintype q] [DecidableEq p] [DecidableEq q] (X : Submodule K (Matrix p q K))
+    (hX : Rseq κ ≤ crk X) :
+    cK κ * ∏ j ∈ Finset.range κ, ilog (j + 1) (crk X : ℝ) ≤ ((2 * crk X - ncrk X : ℕ) : ℝ) :=
+  ncrk_superlog h4 (ncrkBound_five hcl) h8 (ncrkBound_twelve hcl h4) κ hκ X hX
+
+/-- **Theorem 1.2 (3) for matrix spaces over an infinite field**, with the base cases `r = 5, 8, 12` derived
+from the classification of spaces of commutative rank at most 2: the only other input is `M(4) ≤ 6`. -/
+theorem ncrk_superlog_cls {K : Type*} [Field K] [Infinite K] (hcl : Alt3Classification K)
+    (h4 : NcrkBound K 4 6) (κ : ℕ) (hκ : 1 ≤ κ)
+    {p q : Type} [Fintype p] [Fintype q] [DecidableEq p] [DecidableEq q] (X : Submodule K (Matrix p q K))
+    (hX : Rseq κ ≤ crk X) :
+    cK κ * ∏ j ∈ Finset.range κ, ilog (j + 1) (crk X : ℝ) ≤ ((2 * crk X - ncrk X : ℕ) : ℝ) :=
+  ncrk_superlog h4 (ncrkBound_five hcl) (ncrkBound_eight hcl h4) (ncrkBound_twelve hcl h4) κ hκ X hX
+
+/-- **Theorem 1.2 (3) for matrix spaces over an infinite field** from the classification of spaces of
+commutative rank at most 2 only: all four base cases `r = 4, 5, 8, 12` are derived from it. -/
+theorem ncrk_superlog_classif {K : Type*} [Field K] [Infinite K] (hcl : Alt3Classification K) (κ : ℕ)
+    (hκ : 1 ≤ κ) {p q : Type} [Fintype p] [Fintype q] [DecidableEq p] [DecidableEq q]
+    (X : Submodule K (Matrix p q K)) (hX : Rseq κ ≤ crk X) :
+    cK κ * ∏ j ∈ Finset.range κ, ilog (j + 1) (crk X : ℝ) ≤ ((2 * crk X - ncrk X : ℕ) : ℝ) :=
+  ncrk_superlog_cls hcl (ncrkBound_four hcl) κ hκ X hX
 
 end PaperIII
 

@@ -1,6 +1,6 @@
 # Resolution of the audit findings
 
-The four parts below answer the four audits in `AUDIT.md`, in the same order.
+The seven parts below answer the seven audits in `AUDIT.md`, in the same order.
 
 # Part 1 (stage 1)
 
@@ -244,3 +244,91 @@ The package was rebuilt from scratch after the changes:
   on the cited classification." This is a docs-only edit with no rebuild.
 - The same phrase in the `alt3Type_full` docstring (`Prop33.lean`) is a source change. As the auditor suggested,
   it is left for the next source revision, so the shipped sources stay byte-identical to the audited clean build.
+
+# Part 5 (stage 5)
+
+### Resolution of the audit findings: Lean formalization of Paper III, Sections 3–4 (part)
+
+The audit's verdict was PASS, with no Must-Fix and no Should-Fix findings. The optional nits are addressed
+below. All changes are to the documentation; the Lean sources are byte-identical to the audited clean build.
+
+### Nits
+
+- **N1** ("Not formalized", the case `r = 8`). Now reads `M(8) ≤ 13`, says that this case enters as the named
+  base case `NcrkBound K 8 13`, and that Lemma 3.4 is used only in its proof.
+- **N2** (note 15, the minimal compressions of `R'`). Note 15 now says that `R̄(B)` is defined on a complement
+  `C` of `U`, and that `Δ ≥ 1` is what forces full commutative rank of `R̄` when `codim U ≤ 2`.
+- **N3** (note 15, the step `d_{R'} = 6`). Note 15 now says that the Lean step bounds `ncrk R'` for every
+  `e'' = 6 − d_{Q'} ≥ 2`, which covers the paper's case `e'' = 2` and also `e'' = 3`.
+- **N4** (Differences item 3). The list of results that assume `K` infinite now includes Proposition 3.3 and the
+  case `r = 12` of Proposition 3.5.
+- **N5** (two source docstrings: the gloss of `lcol_three` in `Main.lean`, and the `proj_kerR` docstring, which
+  reads as universal although the theorem is existential). These are source changes. They are left for the
+  next source revision, so that the shipped sources stay byte-identical to the audited clean build.
+- **N6** (helper lemmas not listed in "Supporting results" or the axiom check). No change: their axioms are
+  covered by those of the theorems that use them, which are printed.
+
+# Part 6 (stage 6)
+
+### Resolution of the audit findings: Lean formalization of Paper III, Sections 3–4 (part)
+
+The audit's verdict was PASS, with no Must-Fix and no Should-Fix findings. All optional nits were taken. The
+source changes are to docstrings only, together with the open docstring nits of the previous stage, which
+were deferred to this source revision. The package was rebuilt from scratch after the changes:
+- 28 modules, all without error;
+- no compiler messages apart from the axiom output;
+- 90 theorems printed, each with standard axioms only.
+
+### Nits
+
+- **N1** ("every minimal compression of `R(L)` is `(6, 0)`" attributed to `top8_comp`).
+  - Note 17 now says that every minimal compression of `R(L)` is `(6, 0)` because `Y = 0` contradicts `d_R = 8`
+    and otherwise `top8_core` applies.
+  - It also says that `top8_comp` states the consequence used: the images of the `R(B)` lie in a subspace of
+    dimension at most 6.
+  - The module docstring of `Prop35Eight.lean`, the docstring of `top8_comp` and the summary in `Main.lean` are
+    reworded in the same way.
+- **N2** (note 16, the lifted compression). Now written as the pair `(U_X, Y_X)`. The note names the facts the
+  lift uses (`S ≡ 0`, `Q(L)` maps into `U`) and the step `ncrk M(L) ≤ crk M(L)`.
+- **N3** (note 17, `d_R = 8`). Now says that Lean uses `Δ ≥ 1` and `Δ(3) ≥ 2` where the paper uses `M(2) = 3`
+  and `M(3) = 4`.
+- **N4** (novelty note). Lemma 3.4 is now listed separately, from the classification only.
+- **N5** (`F⁸` in statements over `K`). Now `K⁸`, in the docs and in the docstrings of `Lemma34.lean`.
+- **N6** (source docstrings).
+  - In `Main.lean`:
+    - "complement of the common kernel" now reads "a complement of a subspace of codimension at most `6` on
+      which every `Q(B)` vanishes", as in the code;
+    - "Tool:" now reads "Tools:";
+    - the gloss of `lcol_three` now says that, from the classification, the images of a space of linear maps
+      with `lcrk = 2` and `lncrk = 3` span at most 3 dimensions.
+  - The docstring of `proj_kerR` (`Prop35.lean`) now states the existence of `P` and `P Q(L)`.
+  - The module docstring of `Prop35Eight.lean` says "codimension at most `6`", in place of "codimension `6`".
+
+### After re-verification (final verdict PASS)
+
+- **R1** (duplicate clause in note 16). Removed: "so `ncrk M(L) ≤ dim U − 2`" now ends only the bullet on
+  `ncrk M(L) ≤ crk M(L)`. This is a docs-only edit, with no rebuild.
+- **R2** (word order in the `Main.lean` summary: `top8_comp` is applied to the transpose, Lemma 3.4 to `Q₀`).
+  This is a source docstring. It is left for the next source revision, so that the shipped sources stay
+  byte-identical to the re-verified clean build.
+
+# Part 7 (stage 7)
+
+### Resolution of the audit findings: Lean formalization of Paper III, Sections 3–4 (part)
+
+The audit's verdict was PASS, with no Must-Fix and no Should-Fix findings. The optional nits are addressed
+below. All changes are to the documentation; the Lean sources are byte-identical to the audited clean build.
+
+### Nits
+
+1. **Novelty note, "proves them by hand".** The introduction now says that the paper proves the listed
+   results by hand, except the bound `M(4) ≤ 6`, which it cites from the earlier paper.
+2. **Differences item 5, the bullet for `ncrkBound_four`.** It now says, as for the other base cases, that it
+   is meant for `K = F̄`.
+3. **"`ncrk = 7`" in note 18.** It now reads "`ncrk ≥ 7` (so `ncrk = 7`, the largest value allowed by `Δ ≥ 1`)".
+   The two source docstrings that say "`ncrk = 7`" are correct as written (`ncrk ≤ 7` by `Δ ≥ 1`) and are left
+   unchanged, so that the shipped sources stay byte-identical to the audited clean build.
+4. **`alt3_blocks_false` repeats the proof of `prop33_case1`.** No change. This is deliberate: it keeps
+   `Prop33.lean` byte-identical to the audited earlier stages.
+5. **Raw logs.** Only sanitized logs are shipped (`logs/full/`). The checksum list of transferred files is not
+   shipped.

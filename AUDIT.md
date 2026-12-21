@@ -1,6 +1,6 @@
 # Independent audits: Lean formalization of Paper III, Sections 3–4 (part)
 
-The record was built in four stages, each audited independently by reading the Lean sources and the
+The record was built in seven stages, each audited independently by reading the Lean sources and the
 documentation against the paper. The reports are reproduced below, in order:
 
 - **Part 1 (stage 1):** Lemma 3.1 (1), Lemma 3.2, the arithmetic of Theorem 1.2, Lemma 4.1 (1)–(2), and the
@@ -8,13 +8,17 @@ documentation against the paper. The reports are reproduced below, in order:
 - **Part 2 (stage 2):** spaces of linear maps, normal form, Lemma 3.1 (2), Lemma 4.1 (3), and Theorem 1.2 (1)–(2)
   for matrix spaces.
 - **Part 3 (stage 3):** Lemma 4.2 and Theorem 1.2 (3) for matrix spaces (version 1 of this record).
-- **Part 4 (stage 4, this release):** Proposition 3.3 from the named classification input, transposition
-  invariance, and the corresponding forms of Theorem 1.2 (version 2 of this record).
+- **Part 4 (stage 4):** Proposition 3.3 from the named classification input, transposition invariance, and the
+  corresponding forms of Theorem 1.2 (version 2 of this record).
+- **Part 5 (stage 5):** Proposition 3.5, case `r = 12`, from the same named input and `M(4) ≤ 6`.
+- **Part 6 (stage 6):** Lemma 3.4 and Proposition 3.5, case `r = 8`.
+- **Part 7 (stage 7, this release):** `M(4) ≤ 6` from the named input, and the forms of Theorem 1.2 whose only
+  input is the classification (version 3 of this record, which contains stages 5–7).
 
-Each stage contains the previous one, and stage 4 is the released package. File and line references in
-Parts 1–3 refer to the sources and documentation as they stood at that stage; in particular `FORMALIZATION.md`
+Each stage contains the previous one, and stage 7 is the released package. File and line references in
+Parts 1–6 refer to the sources and documentation as they stood at that stage; in particular `FORMALIZATION.md`
 and `NOVELTY.md` there mean the versions audited at that stage. "The first", "second" and "final clean build"
-refer to the builds of the stage being audited; the logs of the final build of stage 4 are shipped as
+refer to the builds of the stage being audited; the logs of the final build of stage 7 are shipped as
 `logs/full/`.
 
 # Part 1 (stage 1)
@@ -1574,7 +1578,7 @@ This is the paper's Case 3 (`main.tex:343`).
 Scope:
 - Part 4 of `AUDIT_RESOLUTION.md`;
 - the revised sources and docs;
-- the final clean build (`logs/full/`).
+- the final clean build of that stage.
 
 Method: reading only, as before. This section is the only text added to this file.
 
@@ -1643,7 +1647,7 @@ One remaining wording nit, optional and not blocking: "The named input is consis
 - So every Lean statement audited above is byte-identical. The only new declarations are `entryMap`,
   `entryMap_apply` and `alt3Type_full`.
 
-**(c) The final clean build (`logs/full/`).**
+**(c) The final clean build of that stage.**
 - All 26 files of `src/` match the source hashes of the final clean build, and there are no extra files.
 - `RESULTS.txt` has 25 module lines, all `rc=0`, between `START` and `ALLDONE`. All 25 `.time` files report
   `Exit status: 0`. All 25 compile commands write into a fresh output directory.
@@ -1665,3 +1669,1177 @@ prefixes, round, lane, agent, session, generic references to the labs, host and 
 - The only source changes are the claimed docstring edits and one new sanity lemma.
 - The final clean rebuild is 25/25 with 62 standard axiom lines.
 - The remaining "consistent" wording nit is optional.
+
+# Part 5 (stage 5)
+
+### Independent audit: Lean formalization of Paper III, Proposition 3.5 case `r = 12` (stage-5 additions)
+
+Scope:
+- the stage 5 package: `src/`, with 25 modules under `PaperIII/`, `AxiomsCheck/PaperIIIAxioms.lean` and `DEPS.txt`;
+- the logs of the one clean build in the package (`logs/`);
+- the two docs, checked against `main.tex` of the paper.
+
+Method: reading only. No Lean, lake or build was run, and no file in the package other than this one was written.
+
+Versions audited:
+- Sources: all 27 files of `src/` match the source hashes recorded with the clean build (`SOURCES.sha256`), and the
+  tree holds exactly these 27 files. `src/DEPS.txt` is byte-identical to the copy in `logs/`.
+- I compared the previously audited tree (stage 4) and the stage 5 tree file by file. 22 of the 24 stage 4 files under
+  `PaperIII/` are byte-identical. The changes are exactly the expected ones:
+  - one new file, `PaperIII/Prop35.lean` (576 lines, sha256 `be422a52…3d614d`);
+  - `Prop33.lean`: the docstring of `alt3Type_full` (`:169–171`) only. No code changed;
+  - `Main.lean`: one import (`:13`), one docstring bullet (`:62–69`) and one new theorem, `ncrk_superlog_cl`
+    (`:119–126`);
+  - `PaperIIIAxioms.lean`: 14 new `#print axioms` lines (`:65–78`);
+  - `DEPS.txt`: a row for `Prop35` (depending on `Prop33`), and `Prop35` added to the `Main` row.
+- `FORMALIZATION.md`: sha256 `0e4af374…1dd4`. `NOVELTY.md`: sha256 `d22e6e1e…a10f`.
+
+References are `file:line` (Lean files under `src/PaperIII/`) and `main.tex:line`.
+
+### Summary
+
+The new statement matches the paper. Over an infinite field `K`, with `crk` the largest rank over `K` and `ncrk` the
+minimal compression size over `K`:
+- `ncrkBound_twelve : NcrkBound K 12 21` (`Prop35.lean:530`) is the case `r = 12` of Proposition 3.5
+  (`main.tex:372–374`, proof `:393–397`): every matrix space with `crk = 12` has `ncrk ≤ 21`. Its only hypotheses
+  are `Alt3Classification K` and `NcrkBound K 4 6`.
+- Both inputs are legitimate:
+  - `Alt3Classification K` is the input already audited for Proposition 3.3. It is used exactly at the two places
+    where the paper's proof concludes that a space is `Alt₃` (`main.tex:395`, `:397`).
+  - `M(4) ≤ 6` is the bound the paper takes from the earlier paper and the classification (`main.tex:321`).
+  - The paper's proof of this case also uses `M(5) = 7` (Proposition 3.3), the citation `ncrk ≤ 22`, `M(6) = 10`
+    implicitly, and `M(1)`, `M(2)`, `M(3)`. The Lean proof derives everything it needs from `M(4) ≤ 6`, the block
+    step and `Δ ≥ 1`, all three of which are in the package. It does not use Proposition 3.3. I checked that this
+    is enough (see 2.1).
+- The proof follows the paper's two levels. The deviations are sound and are described correctly in note 15:
+  - the second level is proved for every matrix space with `crk = 6` and `ncrk = 10` (`lcol_le_ten`);
+  - the case analysis of minimal compressions of `R'` is done with a complement and a quotient, as in Lemma 4.1 (3).
+- The four corollaries are the previously audited theorems with `h5 := ncrkBound_five hcl` and
+  `h12 := ncrkBound_twelve hcl h4`, so they are faithful.
+- No hypothesis makes a step trivial or vacuous.
+
+The build and axiom record is clean:
+- 26 modules, all with `rc=0` and `Exit status: 0`;
+- every `.out` file is empty except the axiom output;
+- all 76 axiom lines are standard;
+- no `sorry`, `axiom`, `native_decide` or `set_option` in the sources.
+
+Findings: there is no Must-Fix and no Should-Fix. The docs describe the code and the paper accurately and follow
+the public wording rules. A few nits follow, all optional; two of them concern source docstrings.
+
+### Must-Fix
+
+None.
+
+### Should-Fix
+
+None.
+
+### Nits
+
+- **N1. "Not formalized", Lemma 3.4 bullet (`FORMALIZATION.md:306–307`).** The bullet reads
+  "**Lemma 3.4** and the case `r = 8` of **Proposition 3.5** (`M(8) = 13`). It enters as a named base case".
+  - The case `r = 8` of Proposition 3.5 is the upper bound `M(8) ≤ 13` (`main.tex:373`), and the named input is
+    `NcrkBound K 8 13`. The equality also needs the lower-bound witness, which the next bullet lists separately.
+  - "It" is singular after two items. Lemma 3.4 is not itself an input: it is used only inside the proof of the
+    case `r = 8`.
+  - Suggested text: "**Lemma 3.4** and the case `r = 8` of **Proposition 3.5** (`M(8) ≤ 13`). The case `r = 8`
+    enters as a named base case, as does the bound `M(4) ≤ 6` from the earlier paper; Lemma 3.4 is used only in
+    its proof." The phrase `M(8) = 13` is older than stage 5.
+- **N2. Note 15, the `level2_comp` bullet (`FORMALIZATION.md:227–232`).** Two small precisions:
+  - The cases `(3, 1)` and `(2, 2)` reduce to "full commutative rank" through `Δ ≥ 1` on `R̄`
+    (`Prop35.lean:464`). With `ncrk R̄ = codim U ∈ {1, 2}`, `Δ ≥ 1` forces `crk R̄ = codim U`. When
+    `crk R̄ < codim U`, the same bound forces `codim U = 3`. The paper says "force `crk(R'₂₁) = q'`" without
+    detail, so the doc matches the paper, but half a sentence naming `Δ ≥ 1` would make the reduction visible.
+  - `R̄` is defined on a complement `C` of `U` (`Prop35.lean:390–404`), as in note 8, and not on `K⁶/U`. The two
+    are isomorphic, so this is cosmetic.
+- **N3. Note 15, the `level2_kerR` bullet (`:223–225`).** The doc mirrors the paper's "`ncrk R' ≤ 2 + M(1) = 3`".
+  The Lean step (`Prop35.lean:311–325`) covers every `e'' = 6 − d_{Q'} ≥ 2`, through
+  `ncrk R' ≤ e'' + crk(P' R'ᵀ) = e'' + (3 − e'') = 3`. That is slightly more careful than the paper's "the
+  symmetric `e' = 2` bound", which addresses only `e'' = 2` (the case `e'' ≥ 3` is just as easy). Optional.
+- **N4. Differences item 3, second bullet (`:251–252`).** The list of results that assume `K` infinite omits
+  Proposition 3.3 and the case `r = 12` of Proposition 3.5. "Not formalized → Finite fields" (`:301–302`) has them,
+  so nothing is missing overall. The omission of Proposition 3.3 is older than stage 5.
+- **N5. Source docstrings (a change needs a rebuild, so this can wait for the next source revision).**
+  - `Main.lean:67` describes `lcol_three` as "images of a space of type `Alt₃`". That is `Alt3Type.mulVec_mem`.
+    `lcol_three` is the classification-based statement for spaces of linear maps with `lcrk = 2` and `lncrk = 3`.
+    The module docstring (`Prop35.lean:14–15`) and the formalization doc (`:78–80`) state this correctly.
+  - The docstring of `proj_kerR` (`Prop35.lean:78–80`) reads as if it held for any given projection `P` with
+    kernel `E`. The theorem asserts the existence of such a `P`, together with `φ` satisfying `φ B x = P (Q(B) x)`.
+    The existential form is what is used, so this is harmless.
+- **N6. Helper lemmas.** `colSpanQ_le_lcol` (named in note 15) and `ncrk_le_crk_of_crk_le_one` are not in
+  "Supporting results". These two, `finrank_kerR_tr` and `Alt3Type.mulVec_mem` are not in the axiom check. Their
+  axioms are covered transitively, through `ncrkBound_twelve` and `lcol_three`. Optional.
+
+The nit N1 of the previous audit (stale declaration names in the `Transpose.lean` docstring) is resolved:
+`Transpose.lean:10` names `ncrk_map_tr` and `crk_map_tr`. The new docstring of `alt3Type_full`
+(`Prop33.lean:169–171`) calls it a sanity check of the encoding and says that the truth of `Alt3Classification K`
+rests on the cited classification, as the previous audit suggested.
+
+### Checks performed
+
+#### 1. Faithfulness
+
+**1.1 `ncrkBound_twelve` (`Prop35.lean:530–549`).**
+- `NcrkBound K 12 21` unfolds (`Thm12One.lean:32–34`) to: for all `m n : Type` with `Fintype` and `DecidableEq`
+  instances and every `L : Submodule K (Matrix m n K)`, `crk L = 12 → ncrk L ≤ 21`. This is the case `r = 12` of
+  Proposition 3.5 and the `M(12) ≤ 21` part of Theorem 1.2 (1) (`main.tex:135`).
+- The theorem sits in a section with `[Infinite K]` (`:516`). The paper's version holds over every field through
+  Lemma 2.1 (`main.tex:377`). The docs state the restriction to infinite fields (`:301–302`) and that the theorem
+  is meant for `K = F̄` (`:288–290`, with item 3).
+- The conclusion is not weakened. `crk` and `ncrk` are the package's audited definitions (`Defs.lean:28–38`).
+
+**1.2 The inputs.**
+- `Alt3Classification K` (`Prop33.lean:154–156`) is unchanged since the previous audit, which checked that it is
+  the "only if" half of the statement at `main.tex:321`. In `ncrkBound_twelve` it is used only at:
+  - `level2_kerR` (`Prop35.lean:300`), for `P Q'` with `crk = 2` and `ncrk = 3`. This is the paper's "`Q̄'` is
+    full `Alt₃` inside a 3-plane" (`main.tex:395`);
+  - `level2_comp` through `lcol_three` (`Prop35.lean:471`), for `R̄` with `lcrk = 2` and `lncrk = 3`. This is the
+    paper's "`R'₂₁` is `Alt₃` in a `3 × 3` block" (`main.tex:397`).
+
+  The other occurrences of `hcl` only pass it on: `level2_colSpanQ` calls `level2_kerR` for the transposed space,
+  and `level2_lcol`, `lcol_le_ten` and `ncrkBound_twelve` call these.
+- `lcol_three` (`:250–265`) moves a space of linear maps to the matrix space `toMatSp X` (with `crk_toMatSp`,
+  `ncrk_toMatSp`), applies the classification there, and moves the 3-dimensional subspace back through the basis
+  equivalence. This is correct.
+- `NcrkBound K 4 6` enters only through `spaceBound_two_three` (`:40–62`), that is `Δ(t) ≥ 2` for `t ≥ 3`. I
+  checked the induction by hand. Write `t' = crk L'` for the block-step space, so `t' ≤ t/2`:
+  - `t = 4` is `h4`;
+  - for other `t ≥ 3` the block step gives `ncrk ≤ t + ncrk L'`;
+  - `t' = 0` gives `ncrk ≤ t`;
+  - `t' ∈ {1, 2}` gives `ncrk ≤ t + 2t' − 1`, which is at most `2t − 2` in every case (`t = 3` forces `t' ≤ 1`;
+    `t = 5` gives `5 + 3`; `t ≥ 6` gives `t + 3`);
+  - `t' ≥ 3` gives `ncrk ≤ t + 2t' − 2 ≤ 2t − 2` by induction.
+- So `ncrkBound_twelve` uses, from outside the package, only the classification (in the form
+  `Alt3Classification`) and `M(4) ≤ 6`. The paper attributes both to the cited works (`main.tex:321`). It does not
+  use `NcrkBound K 8 13` or `ncrkBound_five` (checked: `ncrkBound_five` occurs in `Prop35.lean` only in the
+  corollaries, `:555`, `:562`, `:570`).
+
+**1.3 Corollaries.**
+- `ncrk_le_H12_cl` (`:553–555`), `ncrk_le_two_mul_sub_three_cl` (`:559–562`), `ncrk_log_bound_cl` (`:566–570`)
+  and `ncrk_superlog_cl` (`Main.lean:121–126`) apply `ncrk_le_H12_of`, `ncrk_le_two_mul_sub_three_of`,
+  `ncrk_log_bound_all` and `ncrk_superlog`. The previous audits checked these four against Theorem 1.2 (1), the
+  `Δ(r) ≥ 3` clause of (1), the display of (2) and the main display of (3) (`main.tex:135–155`).
+- The only change is `h5 := ncrkBound_five hcl` and `h12 := ncrkBound_twelve hcl h4`. The remaining arguments are
+  `hcl`, `h4` and `h8`, matching the table row (`FORMALIZATION.md:45`).
+- The statements are word for word those of the `_alt3` versions (`Main.lean:112–117` for the super-logarithmic
+  one), without `h12`.
+
+**1.4 Vacuity.**
+- `Alt3Classification K` and `NcrkBound K 4 6` both hold for algebraically closed `K` (by the cited results), so
+  the hypotheses are jointly satisfiable and the theorem is not vacuous.
+- The conclusion is a real bound: spaces with `crk = 12` exist, and the paper's table gives `M(12) ≥ 20`.
+- The internal lemmas `level2_*` carry hypotheses (`r = 6`, `crk Q = crk R = 3`, `ncrk Q = ncrk R = 4`,
+  `kerR L = ⊥`, `colSpanQ L = ⊤`). In the main proof they are all derived, not assumed. The main proof is by
+  contradiction, so these lemmas are expected to apply to configurations that do not exist in the end.
+
+#### 2. Proof structure
+
+**2.1 First level (`ncrkBound_twelve`, `:530–549`).**
+- `ncrk X ≤ 22` comes from `spaceBound_two_three` (`:532–534`), in place of the citation or the recursion
+  (`main.tex:393`).
+- Assuming `ncrk X ≥ 22`, a normal form `L` (`exists_normal_form`) has `ncrk L + 2 = 24`.
+  `lemma41_part1_normal` with `D = 2`, `r₀ = 4` (`:538–541`) needs `3 ≤ 12` and `2·4 + 2 ≤ 13`, and gets
+  `Δ(t) ≥ 2` for `t ≥ 4` from `sb4`. It returns `crk Q = crk R = 6` and `ncrk Q = ncrk R = 10`.
+- By hand: `ncrk Q ≥ 10`, and `crk Q ≤ 5` would give `ncrk Q ≤ 2·5 − 2 = 8` (`t ≥ 4`) or `≤ 2t − 1 ≤ 5`
+  (`t ≤ 3`). So `crk Q ≥ 6`, and likewise `crk R ≥ 6`. Together with `crk Q + crk R ≤ 12`, both equal 6, and
+  `Δ(6) ≥ 2` gives `ncrk = 10`. So `M(5) ≤ 8` suffices where the paper uses `M(5) = 7`, as note 15 says.
+- `lemma41_dQ` (`:542`; `2·4 + 2·2 = 12 ≤ 12`) gives `colSpanQ L = ⊤`, i.e. `d_Q = 12`. The paper's projection
+  check `10 ≤ e + M(6 − e)` also survives with the weaker bounds: `1 + 8 < 10` and `2 + 6 < 10`. The paper also
+  derives `d_R = 12`, which the end of its proof does not use. The Lean proof omits it, which is fine.
+- `lcol_le_ten` applied to `Q(L)` (`:544`) bounds the span of the images of `Q(L)` by 10.
+  `colSpanQ_le_lcol` (`:227–233`) gives `V_Q ≤` that span, so `12 ≤ 10`, a contradiction. This is the paper's
+  final step, "`d_Q ≤ 6 + dim span{im R'} ≤ 10 < 12`".
+
+**2.2 Second level, setup (`lcol_le_ten`, `:520–525`; `level2_lcol`, `:480–510`).**
+- `lcol_le_ten` takes a normal form of `X`. `exists_normal_form` gives `finrank (lcol X) ≤ finrank (lcol L)`
+  (`NormalForm.lean:98–102`), which is the needed direction. It then calls `level2_lcol` with `r = crk X = 6`.
+- Stating the second level for every space with `crk = 6` and `ncrk = 10` is a faithful generalization: the
+  paper's argument (`main.tex:395–397`) uses only `crk Q = 6` and `ncrk Q = 10`.
+- `level2_lcol` derives `crk Q' = crk R' = 3` and `ncrk Q' = ncrk R' = 4`:
+  - from Lemma 3.1 (2), `10 ≤ 6 + ncrk Q'`;
+  - from `Δ ≥ 1`, `crk Q' ≥ 3`, because `crk Q' ≤ 2` gives `ncrk Q' ≤ 3`, and `crk Q' = 0` gives `ncrk Q' = 0`;
+  - from `crk Q' + crk R' ≤ 6`, both crks equal 3;
+  - from `Δ(3) ≥ 2`, `ncrk Q' ≤ 4`.
+
+  This is the paper's "`M(2) = 3 < 4`", plus `M(3) = 4` for the equality.
+- It then chains `level2_kerR`, `level2_colSpanQ`, `level2_comp` and `finrank_lcol_le`, giving `6 + 4`.
+
+**2.3 `proj_kerR` (`:81–179`).** The statement gives `P` with `ker P = kerR L`, `φ` with `φ B x = P (Q(B) x)`,
+`crk (φ L) + dim E = crk Q` and `ncrk Q ≤ dim E + ncrk (φ L)`. The proof:
+- At a point `B` that is generic for `Q`, `R` and `φ` (`exists_common`), `R(B) Q(B) = 0` (`higher_id`) and
+  `rank Q(B) + rank R(B) = r` (from `hQR`) give `im Q(B) = ker R(B) ⊇ E`.
+- So `rank (P Q(B)) = rank Q(B) − dim E` (`finrank_map_add_of_ker_le`), and both ranks are the generic ones.
+- A compression `(U, Y)` of `φ L` pulls back to the compression `(U, P⁻¹ Y)` of `Q(L)`, and
+  `dim P⁻¹ Y ≤ dim Y + dim E`.
+
+This is the paper's projection step (`main.tex:381`), with the hypothesis `crk Q + crk R = r` made explicit.
+
+**2.4 `kerR_tr`, `finrank_kerR_tr` (`:183–223`).**
+- For `Bᵀ`, the `R`-block is `Q(B)ᵀ` (`:195`, `:210`). So `⋂ ker Q(B)ᵀ` is the set of `v` orthogonal to every
+  `im Q(B)`, which is `perp V_Q`. Both inclusions are proved.
+- `finrank_perp` (`Transpose.lean:56`) gives `dim kerR(Lᵀ) + d_Q = r`.
+
+**2.5 `level2_kerR` (`:275–328`), the paper's `d_{R'} = 6`.**
+- `e := dim kerR L ≤ 2`, since `(kerR L, 0)` compresses `R(L)` and `ncrk R = 4` (`:281–291`). This is the paper's
+  `e' ≤ 2`.
+- `e = 2` (`:326–328`): `crk (P Q) = 1`, so `ncrk Q ≤ 2 + 1 = 3 < 4`.
+- `e = 1` (`:297–325`):
+  - `crk (P Q) = 2`; `ncrk (P Q) = 3`, from `4 ≤ 1 + ncrk (P Q)` and `Δ ≥ 1`;
+  - so `P Q` is of type `Alt₃` (the classification), its images lie in some `W` with `dim W ≤ 3`, and
+    `V_Q ≤ P⁻¹ W` gives `d_{Q'} ≤ 4`;
+  - for `Lᵀ` (whose blocks are `Rᵀ`, `Qᵀ` by `map_blkQ_transpose`, `map_blkR_transpose`), `proj_kerR` and
+    `finrank_kerR_tr` give `e'' = 6 − d_{Q'} ≥ 2`, `crk (P' Rᵀ) = 3 − e'' ≤ 1`, and
+    `4 = ncrk R ≤ e'' + (3 − e'') = 3`.
+
+  This is the paper's argument; see N3.
+- `level2_colSpanQ` (`:331–344`) applies `level2_kerR` to `Lᵀ` and reads off `d_{Q'} = 6` from
+  `finrank_kerR_tr`. This is correct.
+
+**2.6 `level2_comp` (`:352–476`), the minimal compressions of `R'`.** Take a minimal compression `(U, Y)` of
+`R(L)`, with `dim Y + codim U = 4`.
+- `U = ⊤` (`:363–369`): the images lie in `Y`, with `dim Y = 4`. This is the paper's `(4, 0)`.
+- `Y = 0` (`:370–383`): then `U ≤ kerR L = ⊥`, so `codim U = 6 ≠ 4`. This is the paper's `(0, 4)`.
+- Otherwise, with a complement `C` of `U`, the proof uses:
+  - `R̄ : C → K^m/Y` and `Q̄ = proj_C ∘ Q`, with `R̄ Q̄ = 0` (`:403–414`);
+  - lifting compressions (`:416–443`), `lncrk R̄ ≥ codim U = dim C`, which is the paper's
+    "`ncrk(R'₂₁) = q'`";
+  - `Q̄ ≢ 0`, because otherwise `V_Q ≤ U ≠ ⊤` (`:445–457`);
+  - `lcrk R̄ < dim C`, because otherwise, at a generic point, `rank Q̄ + rank R̄ ≤ dim C` contradicts
+    `rank Q̄ ≥ 1` (`:465–469`).
+
+  Then `Δ ≥ 1` on `R̄` (`:464`), with `1 ≤ dim Y`, forces `dim C = 3`, `lcrk R̄ = 2` and `lncrk R̄ = 3`. This
+  covers the paper's `(3, 1)`, `(2, 2)` and `(1, 3)` with `crk R'₂₁ = 3`. `lcol_three` gives `W'` with
+  `dim W' ≤ 3`, and the preimage of `W'` in `K^m` has dimension `≤ 3 + dim Y = 4` (`:471–476`). This is the
+  paper's `(1, 3)` case.
+- The paper's enumeration `(0,4), (1,3), (2,2), (3,1), (4,0)` is complete, and the Lean case split covers it.
+
+**2.7 Soundness of the deviations.** Each deviation from the paper is sound, and note 15 describes each one:
+- `ncrk ≤ 22` from `M(4) ≤ 6` instead of the citation;
+- `Δ(t) ≥ 2` for `t ≥ 4` instead of `M(5) = 7`;
+- only `d_Q = 12` at the first level;
+- the second level for all spaces with `(crk, ncrk) = (6, 10)`, via a normal form;
+- the complement-and-quotient form of the compression analysis.
+
+The kernel checked every step, with standard axioms only (section 4).
+
+#### 3. Docs accuracy
+
+- **Header (`FORMALIZATION.md:7–10`).** "76 theorems listed in `PaperIII/Main.lean`" is correct:
+  - the axiom check has 76 distinct `#print axioms` lines;
+  - every name in it occurs in the `Main.lean` docstring or as a `Main.lean` theorem.
+- **New table rows (`:43–45`)** match the code (names, files, inputs).
+- **Updated rows (`:38`, `:56`).** These mark the case `r = 12` as proved from the classification and `r = 4`.
+  This is accurate: the theorems themselves still take `h12`.
+- **Supporting results (`:73–80`)** are accurate (N6).
+- **The paragraph at `:82–89`** is accurate.
+- **Note 15 (`:210–233`).** Every bullet matches the code, and every claimed difference from the paper is real and
+  sound. In particular, "this proof does not use Proposition 3.3" is true (1.2). See N2 and N3 for two optional
+  precisions.
+- **Differences item 1 (`:237–240`).** The paper's `H` has base values at `r = 4, 5, 8` only (`main.tex:640`), so
+  assuming `M ≤ H₁₂` does add exactly the case `r = 12` of Proposition 3.5. The parenthetical pointing to
+  `ncrkBound_twelve` is correct.
+- **Differences item 5 (`:288–290`).** The new bullet is correct: `hcl` is used at exactly the two places named
+  (1.2), and the remark "meant for `K = F̄`" parallels the `ncrkBound_five` bullet.
+- **Not formalized (`:301–307`).** The bullets are updated consistently: finite fields, the classification
+  itself, and Lemma 3.4 with the case `r = 8`. See N1 for a wording precision.
+- **Build (`:325–326`).** 26 modules, as built.
+- **`NOVELTY.md:16–17`** describes the new result accurately (named input, `M(4) ≤ 6`, infinite fields). The
+  rest of the file is unchanged.
+- **`Main.lean:62–69`** is accurate, except for the `lcol_three` gloss (N5).
+
+#### 4. Build evidence (`logs/`)
+
+- The sources match the recorded hashes (27/27 OK), and the file set is exactly `src/`.
+- `RESULTS.txt` has 26 module lines, all `rc=0`, followed by the closing line. The build order respects `DEPS.txt`:
+  `Prop35` starts after `Prop33` ends, and `Main` starts after `Prop35` ends.
+- Every `.time` file reports `Exit status: 0`. All 26 compile commands write into one fresh output directory. They
+  pass only `-DElab.async=false`, `-DautoImplicit=false` and `-DrelaxedAutoImplicit=false`, none of which weakens
+  checking.
+- All 25 `PaperIII_*.out` files are empty. `AxiomsCheck_PaperIIIAxioms.out` has exactly 76 lines, each of the form
+  `'PaperIII.…' depends on axioms: [propext, Classical.choice, Quot.sound]` or `[propext, Quot.sound]`. No line
+  mentions `sorryAx` or any other axiom. The 14 new theorems all show the three standard axioms.
+- A scan of `src/` for `sorry`, `admit`, `axiom` (outside `#print axioms`), `native_decide`, `set_option`,
+  `implemented_by`, `extern`, `unsafe`, `opaque`, `macro`, `elab`, `run_cmd` and `#exit` found nothing.
+- The raw `RESULTS.txt` and `.time` files contain absolute paths and a machine name. They should be shipped only in
+  sanitized form. The two docs do not contain them.
+
+#### 5. Wording of the two docs
+
+I searched both docs for absolute path prefixes and user or directory names; for build-round, lane, agent, session
+and team names; for the generic phrase about labs named in the brief; and for infrastructure jargon. Nothing was
+found. Paths appear only as relative names (`src/…`, `PaperIII/…`, `logs/`).
+
+### Verdict
+
+**PASS.**
+- There is no Must-Fix and no Should-Fix. `ncrkBound_twelve` states the case `r = 12` of Proposition 3.5 over an
+  infinite field, from two legitimate named inputs. The proof follows the paper's two levels with sound and
+  documented deviations, and it does not need Proposition 3.3. The build and axiom record is clean, and the docs
+  are accurate.
+- N1–N4 and N6 are optional doc edits and need no rebuild. N5 touches source docstrings and can wait for the next
+  source revision.
+
+### Re-verification
+
+Scope: the doc-only edits made in response to N1–N4, recorded in Part 5 of `AUDIT_RESOLUTION.md`. Reading only, as before.
+No Lean, lake or build was run, and no file other than this one was written.
+
+Versions re-verified:
+- `FORMALIZATION.md`: sha256 `49d0e4d1…df6d` (was `0e4af374…1dd4`).
+- `NOVELTY.md`: unchanged (`d22e6e1e…a10f`).
+- Part 5 of `AUDIT_RESOLUTION.md`: new.
+
+**(a) The edits are accurate.** I diffed the edited doc against the stage 4 version and compared the result with the
+stage-4-to-stage-5 diff audited above. The only new differences are the four edits below. Every other hunk is as audited.
+- **N3, note 15, the `level2_kerR` bullet (`FORMALIZATION.md:223–227`).** The bullet now says that the
+  transposed projection step gives `ncrk R' ≤ e'' + ncrk` of a space of commutative rank `3 − e''`, with
+  `e'' = 6 − d_{Q'} ≥ 2`, hence at most `3`. It also says that this covers the paper's `e'' = 2` and also
+  `e'' = 3`. This matches `Prop35.lean:311–325`:
+  - `crk (P' Rᵀ) + e'' = 3` and `finrank_kerR_tr` give `e'' ∈ {2, 3}`;
+  - `ncrk_le_crk_of_crk_le_one` gives `ncrk ≤ crk = 3 − e''`.
+- **N2, note 15, the `level2_comp` bullet (`:229–235`).** The bullet now defines `R̄(B) : C → K^m/Y` on a
+  complement `C` of `U`, as in the code (`Prop35.lean:390–404`). It also says that `Δ ≥ 1` forces full
+  commutative rank of `R̄` when `codim U ≤ 2`, as at `Prop35.lean:464–471`. Both are accurate. One harmless
+  looseness remains: "the map `R̄(B)` … has `ncrk = codim U`" means the space `R̄(L)` of these maps. This is not
+  worth another edit.
+- **N4, Differences item 3, bullet 2 (`:254–256`).** The bullet now includes Proposition 3.3 and the case `r = 12`
+  of Proposition 3.5. Both are proved under `[Infinite K]` (`Prop33.lean`; `Prop35.lean:516`). This is accurate,
+  and it is consistent with "Not formalized → Finite fields" (`:305–306`).
+- **N1, "Not formalized", the case `r = 8` (`:310–312`).** The bullet now reads `M(8) ≤ 13`. It names the input
+  `NcrkBound K 8 13`, and it says that Lemma 3.4 is used only in the proof of that case. This matches the paper:
+  Lemma 3.4 (`main.tex:348`) is invoked only in the case `r = 8` (`main.tex:391`). It also matches the code, where
+  `h8 : NcrkBound K 8 13` is an argument.
+- **The resolution file** describes N1–N6 correctly. N5 is deferred to keep the sources identical to the built
+  ones, and N6 is unchanged. Its claim that only the documentation changed is confirmed by (b).
+
+**(b) The sources are unchanged.** All 27 files of `src/` still match the source hashes recorded with the clean
+build (27/27 OK, no failures). The tree still holds exactly 27 files, and no file in `src/` is newer than the
+recorded hash list. The build evidence of section 4 therefore still applies.
+
+**(c) Wording.** I scanned Part 5 of `AUDIT_RESOLUTION.md`, the edited `FORMALIZATION.md` and `NOVELTY.md`
+with the same checks as section 5: absolute path prefixes; user or directory names; build-round, lane, agent,
+session and team names; the generic phrase about labs; and infrastructure jargon. Nothing was found.
+
+**Verdict after re-verification: PASS.** There is still no Must-Fix and no Should-Fix. N1–N4 are resolved
+accurately. N5 is deferred to the next source revision, and N6 is unchanged by choice; both are acceptable.
+
+# Part 6 (stage 6)
+
+### Independent audit: Lean formalization of Paper III, Lemma 3.4 and Proposition 3.5 case `r = 8` (stage-6 additions)
+
+Scope:
+- the stage 6 package: `src/`, with 27 modules under `PaperIII/`, `AxiomsCheck/PaperIIIAxioms.lean` and `DEPS.txt`;
+- the logs of the one clean build in the package (`logs/`);
+- the two docs, `FORMALIZATION.md` and `NOVELTY.md`, checked against `main.tex` of the paper.
+
+Method: reading only. No Lean, lake or build was run, and no file in the package other than this one was written.
+
+Versions audited:
+- Sources: all 29 files of `src/` match the source hashes recorded with the clean build (`SOURCES.sha256`), and the
+  tree holds exactly these 29 files. `src/DEPS.txt` is byte-identical to the copy in `logs/`.
+- I compared the previously audited tree (stage 5) and the stage 6 tree file by file. The changes are exactly the expected
+  ones, and nothing else differs:
+  - two new files, `PaperIII/Lemma34.lean` (358 lines, sha256 `f4b6378a…8dd6c9`) and `PaperIII/Prop35Eight.lean`
+    (476 lines, sha256 `1102f3c2…abb0a2`);
+  - `Main.lean`: one import (`:14`), two docstring bullets (`:71–78`) and one new theorem, `ncrk_superlog_cls`
+    (`:137–144`); nothing removed;
+  - `PaperIIIAxioms.lean`: 14 new `#print axioms` lines (`:79–92`); nothing removed;
+  - `DEPS.txt`: rows for `Lemma34` (depending on `Prop35`) and `Prop35Eight` (depending on `Lemma34`), and
+    `Prop35Eight` added to the `Main` row.
+  - The other 25 files under `PaperIII/` are byte-identical to stage 5.
+- `FORMALIZATION.md`: sha256 `3c337b03…8cd5da`. `NOVELTY.md`: sha256 `762698b5…7b92f4`.
+
+References are `file:line` (Lean files under `src/PaperIII/`) and `main.tex:line`.
+
+### Summary
+
+The new statements match the paper. Over an infinite field `K`, with `crk` the largest rank over `K` and `ncrk` the
+minimal compression size over `K`:
+- `ncrkBound_eight : NcrkBound K 8 13` (`Prop35Eight.lean:340`) is the case `r = 8` of Proposition 3.5
+  (`main.tex:372–374`, proof `:379–391`): every matrix space with `crk = 8` has `ncrk ≤ 13`. Its only hypotheses
+  are `Alt3Classification K` and `NcrkBound K 4 6`.
+- `lemma34` (`Lemma34.lean:335`) states: every matrix space with 6 columns, `crk = 4` and `ncrk = 6`, and any
+  number of rows, has images spanning at most 7 dimensions. This implies Lemma 3.4 (`main.tex:348–350`): with 8
+  rows the images cannot span `K⁸`. `lemma34_lin` (`:344`) is the same statement for spaces of linear maps from a
+  6-dimensional space, and it is the form used by `ncrkBound_eight`. Its only hypothesis besides the numbers is
+  `Alt3Classification K`.
+- Both inputs are legitimate:
+  - `Alt3Classification K` is the input already audited for Propositions 3.3 and 3.5 (`r = 12`). `lemma34` uses it
+    once, for `R(L)` when `ncrk R = 3` (`Lemma34.lean:130`). This is the paper's "Type 4". `ncrkBound_eight` uses
+    it only through `lemma34_lin` (`Prop35Eight.lean:448`).
+  - `M(4) ≤ 6` is the bound the paper takes from the earlier paper and the classification (`main.tex:321`). The
+    paper's case `r = 8` uses it for `ncrk(Q) = ncrk(R) = 6` (`main.tex:379`). The Lean proof derives `M(2) ≤ 3`
+    and `M(3) ≤ 4` from `Δ ≥ 1` and `spaceBound_two_three`. Both are in the package.
+- Both proofs depart from the paper in places. Every departure is sound and is described correctly in notes 16–17:
+  - Lemma 3.4, types `(1, 1)` and `(0, 2)`: the auxiliary space `M(B) : U → K^m × K⁴/U` replaces the paper's
+    coordinates and its gcd of `2 × 2` minors. I checked this argument line by line (see 2.1).
+  - Proposition 3.5, `r = 8`: one count (`top8_core`) replaces the paper's inspection of `p ∈ {0, …, 5}`. Its case
+    `p = 3` then needs neither the classification nor Lemma 3.2.
+- The four corollaries are the previously audited `_cl` theorems with `h8 := ncrkBound_eight hcl h4`, so they are
+  faithful.
+- No hypothesis makes a step trivial or vacuous.
+
+The build and axiom record is clean:
+- 28 modules, all with `rc=0` and `Exit status: 0`;
+- every `.out` file is empty except the axiom output;
+- all 90 axiom lines are standard;
+- no `sorry`, `axiom`, `native_decide` or `set_option` in the sources.
+
+Findings: there is no Must-Fix and no Should-Fix. The docs describe the code and the paper accurately and follow
+the public wording rules. A few nits follow, all optional; some of them concern source docstrings.
+
+### Must-Fix
+
+None.
+
+### Should-Fix
+
+None.
+
+### Nits
+
+- **N1. What `top8_comp` states.**
+  - Note 17 (`FORMALIZATION.md:274`) says "Every minimal compression of `R(L)` is `(6, 0)` (`top8_comp`)".
+    `Main.lean:76` and the module docstring (`Prop35Eight.lean:13–14`) say the same.
+  - The Lean statement of `top8_comp` (`Prop35Eight.lean:297–301`) is weaker. It gives a subspace `Y` with
+    `dim Y ≤ 6` that contains every `R(B) v`. The proof takes one minimal compression and shows that it is
+    `(6, 0)`.
+  - The "every" form does follow from what is proved. `top8_core` excludes `U ≠ everything` with `Y ≠ 0`, and
+    `kerR L = ⊥` excludes `Y = 0`. But no theorem states it. The docstring of `top8_comp` (`:295–296`) puts the
+    precise form first.
+  - Suggested wording for note 17: "the images of `R(L)` lie in a subspace of dimension at most 6 (`top8_comp`):
+    a minimal compression with `Y = 0` contradicts `d_R = 8`, and one with `Y ≠ 0` and `U` not everything is
+    excluded by `top8_core`".
+- **N2. Note 16, the `M(L)` bullets (`FORMALIZATION.md:260–265`).** These are only about clarity:
+  - "lifts to the compression of `L` consisting of the vectors whose first block lies in `U_M` and the vectors `w`
+    with `(w₂, [w₁]) ∈ Y_M`" reads as one set. It is a pair, `U_X = {v : v₁ ∈ U_M}` and
+    `Y_X = {w : (w₂, [w₁]) ∈ Y_M}` (`Lemma34.lean:291–293`).
+  - Two facts make the pair a compression, and the note could name them: `S ≡ 0`, and `Q(L)` maps into `U`, so
+    `[P(B) v₁ + Q(B) v₂] = [P(B) v₁]` (`:296–304`).
+  - "so `ncrk M(L) ≤ dim U − 2`" uses `ncrk ≤ crk` for `crk ≤ 1`, which comes from `Δ ≥ 1` (`:279–283`).
+- **N3. Note 17, the `d_R = 8` bullet (`FORMALIZATION.md:271–272`).** The note mirrors the paper's
+  `e + M(4 − e) = 5`. The Lean step (`Prop35Eight.lean:77–81`) uses `Δ ≥ 1` for `crk = 2` (so `ncrk ≤ 3`) and
+  `Δ(t) ≥ 2` for `t ≥ 3` for `crk = 3` (so `ncrk ≤ 4`). These are the values `M(2) ≤ 3` and `M(3) ≤ 4`. Half a
+  sentence would make this visible. Optional.
+- **N4. `NOVELTY.md:16–17`.** The bullet "Lemma 3.4 and Proposition 3.5 (…), over infinite fields, from the same
+  named input and the bound `M(4) ≤ 6`" groups Lemma 3.4 with `M(4) ≤ 6`. `lemma34` takes only
+  `Alt3Classification K`. Table row 46 and Differences item 5 of the formalization doc state this correctly.
+  Optional.
+- **N5. `F⁸` in a statement over `K`.** Table row 46 (`FORMALIZATION.md:46`), the module title
+  (`Lemma34.lean:6`) and the docstring of `lemma34` (`:333–334`) say "images spanning `F⁸`". Elsewhere the docs
+  write `K` for the field of the Lean statements (`K⁴/U`, `K^m/Y`). `K⁸` would be consistent. Cosmetic.
+- **N6. Source docstrings.** A change needs a rebuild, so this can wait for the next source revision.
+  - `Main.lean:76–77` says that Lemma 3.4 is applied "for the restriction of `Q(L)` to a complement of the common
+    kernel". The code restricts to a complement `T` of `Y'^⊥` (`Prop35Eight.lean:379`). `Y'^⊥` lies inside the
+    common kernel of the `Q(B)`. The two are in fact equal, by the count `6 ≤ ncrk Q ≤ dim (row span) ≤ dim Y' ≤ 6`,
+    but no theorem proves this. Note 17 states the construction correctly ("a complement `T` of `Y'^⊥`").
+  - `Main.lean:73`: "Tool:" is followed by two names.
+  - The two docstring nits of the previous audit (its N5) are still open, although this package revises the
+    sources:
+    - `Main.lean:68` glosses `lcol_three` as "images of a space of type `Alt₃`", which describes
+      `Alt3Type.mulVec_mem`;
+    - the `proj_kerR` docstring (`Prop35.lean:78–80`) reads as universal in `P`, but the theorem is existential.
+
+### Checks performed
+
+#### 1. Faithfulness
+
+**1.1 `ncrkBound_eight` (`Prop35Eight.lean:340–449`).**
+- `NcrkBound K 8 13` unfolds (`Thm12One.lean:32–34`) to: for all `m n : Type` with `Fintype` and `DecidableEq`
+  instances and every `L : Submodule K (Matrix m n K)`, `crk L = 8 → ncrk L ≤ 13`. This is the case `r = 8` of
+  Proposition 3.5 (`main.tex:373`). Together with the lower-bound witness `X(2, 5) ⊕ Alt₃`, which is not
+  formalized, it gives `M(8) = 13` in Theorem 1.2 (1) (`main.tex:135`).
+- The theorem sits in a section with `[Infinite K]` (`:335`). The paper passes to `F̄` (`main.tex:377`), and its
+  statement for every field goes through Lemma 2.1. The docs state the restriction to infinite fields
+  (`FORMALIZATION.md:301`, `:356–357`). They also say that the theorem is meant for `K = F̄` (`:344–345`).
+- `crk` and `ncrk` are the package's audited definitions (`Defs.lean:28–38`). They are unchanged.
+
+**1.2 `lemma34`, `lemma34_lin`, `lemma34_core` (`Lemma34.lean:95–352`).**
+- Paper (`main.tex:348–350`): over algebraically closed `k̄`, there is no `Q ⊆ Mat_{8×6}(k̄)` with `crk = 4`,
+  `ncrk = 6` and `dim span{im X} = 8`.
+- `lemma34` (`:335–337`) works for any row type `p`, with `card q = 6`, `crk X = 4` and `ncrk X = 6`. It concludes
+  `finrank (lcol (toLinSp X)) ≤ 7`. Here `lcol` is the span of the images (`LinSpace.lean:49`) and `toLinSp` sends
+  a matrix to its `mulVec` map. With `p = Fin 8` the images cannot span `K⁸`, so this is the paper's statement and
+  slightly more (any number of rows). The paper's proof also gives the bound 7 for any number of rows.
+- `lemma34_lin` (`:344–347`): `finrank V = 6`, `lcrk X = 4`, `lncrk X = 6` imply `finrank (lcol X) ≤ 7`. This is
+  the same statement in basis-free form. It goes through `toMatSp`, with `crk_toMatSp` and `ncrk_toMatSp`, and the
+  inclusion `lcol_le_map_lcol` from stage 5.
+- `lemma34_core` (`:95–97`) is the normal-form version: `diag(I₄, 0) ∈ L`, `crk L = 4`, `ncrk L = 6`, at most 2
+  columns outside the first block. `lemma34` reaches it through `exists_normal_form'` (`:69–84`), which also
+  records `crk X + a = card q`, so `a = 2`. It also records `finrank lcol X ≤ finrank lcol L`, which is the
+  direction needed.
+- The hypotheses are satisfiable: `Alt₃ ⊕ Alt₃` in independent variables is `6 × 6` with `crk = 4`, `ncrk = 6`
+  and images spanning 6 dimensions. So `lemma34` is not vacuous.
+
+**1.3 The inputs.**
+- `Alt3Classification K` (`Prop33.lean:154–156`) is unchanged. It says that every matrix space over `K` with
+  `crk = 2` and `ncrk = 3` is `Alt3Type`. The earlier audits checked it against `main.tex:321`, with the sanity
+  check `alt3Type_full`.
+- What the paper's proofs use, compared with the Lean inputs:
+  - Lemma 3.4 (`main.tex:352–370`): Lemma 3.1, `M(1) = 1`, and the four types of the cited classification
+    (`main.tex:356`).
+    - In Lean, `ncrk R = 3` invokes `Alt3Classification K` (`Lemma34.lean:130`), which is Type 4.
+    - When `ncrk R = 2`, the three types `(2, 0)`, `(1, 1)`, `(0, 2)` are the three shapes of a compression of
+      size 2. They come from `exists_min_comp` (`:134`) with no input, as note 16 and Differences item 5 say.
+    - `M(1) = 1` is replaced by `Δ ≥ 1` (`spaceBound_one`, proved in the package).
+  - Proposition 3.5, `r = 8` (`main.tex:379–391`): Lemma 3.1, `M(1)`, `M(2)`, `M(3)` and `M(4) = 6` (for
+    `ncrk(Q) = ncrk(R) = 6`), Lemma 3.2 and the classification (case `p = 3`), and Lemma 3.4.
+    - The Lean proof takes `NcrkBound K 4 6` and derives `SpaceBound K 2 3` from it (`spaceBound_two_three`,
+      audited in stage 5). It uses `Δ ≥ 1`, `higher_id` and `lemma34_lin`.
+    - It does not use Lemma 3.2.
+- Neither input is vacuous: for algebraically closed `K` both hold, by the cited classification and the earlier
+  paper. This is the setting in which the docs say the theorems are meant.
+
+**1.4 Corollaries.**
+- `ncrk_le_H12_cls` (`Prop35Eight.lean:453–455`), `ncrk_le_two_mul_sub_three_cls` (`:459–463`),
+  `ncrk_log_bound_cls` (`:467–470`) and `ncrk_superlog_cls` (`Main.lean:139–144`) have word for word the
+  statements of the audited `ncrk_le_H12_cl`, `ncrk_le_two_mul_sub_three_cl`, `ncrk_log_bound_cl`
+  (`Prop35.lean:553–570`) and `ncrk_superlog_cl` (`Main.lean:130–135`), minus the hypothesis
+  `h8 : NcrkBound K 8 13`.
+- Their proofs pass `ncrkBound_eight hcl h4` in its place, so they are faithful to Theorem 1.2 (1)–(3), as before.
+
+**1.5 Vacuity.**
+- No hypothesis of the main theorems makes a step trivial.
+- `top8_core` concludes `False`. That is by design: it is the exclusion step, and `top8_comp` uses it only on a
+  compression that is actually given.
+- The `top8_*` lemmas take `sb : SpaceBound K 2 3` as an argument. `ncrkBound_eight` supplies it from `h4`
+  (`:342`).
+
+#### 2. Soundness and structure
+
+The kernel has checked the proofs (section 4). Here I checked the mathematics and that the code does what notes
+16–17 say.
+
+**2.1 `lemma34_core`.**
+- *Numbers (`:101–126`).*
+  - Lemma 3.1 (2) gives `ncrk L ≤ 4 + ncrk Q`, `ncrk L ≤ 4 + ncrk R` and `crk Q + crk R ≤ 4`.
+  - `ncrk Q ≤ card n ≤ 2`, so `ncrk Q = 2`. `Δ ≥ 1` (`ncrk ≤ 2 crk − 1` for `crk ≥ 1`) forces `crk Q = 2`.
+  - Then `crk R ≤ 2` and `ncrk R ≥ 2`, so `crk R = 2` and `ncrk R ∈ {2, 3}`.
+- *`ncrk R = 3` (`:129–132`).* `Alt3Type.mulVec_mem` puts the images of `R(L)` in some `W` with `dim W ≤ 3`.
+  `finrank_lcol_le` then bounds the span of the images of `L` by `4 + 3`.
+- *`ncrk R = 2`.* Take a minimal compression `(U, Y)` of `R(L)`, with `dim Y + codim U = 2`.
+  - If `U` is everything (`:140–147`), the images of `R` lie in `Y`, so the span is at most `4 + 2`.
+  - Otherwise `codim U ∈ {1, 2}`.
+- *`R̄` has full commutative rank (`:159–227`).* `C` is a complement of `U`, and `R̄(B) : C → K^m/Y`,
+  `c ↦ [R(B) c]`.
+  - A compression `(U₃, Y₃)` of `R̄` lifts to `(U ⊕ U₃, mkQ⁻¹ Y₃)` for `R`, of size `dim Y + ncrk R̄`. Hence
+    `codim U ≤ ncrk R̄ ≤ dim C = codim U`.
+  - With `ncrk R̄ = dim C ∈ {1, 2}`, `Δ ≥ 1` gives `crk R̄ = dim C`. So `R̄(B)` is injective at a generic `B`.
+- *`Q(L)` maps into `U` (`:229–236`).*
+  - `R̄ Q̄ ≡ 0`, where `Q̄ = proj_C ∘ Q`. This follows from `R Q ≡ 0` and `R(U) ⊆ Y`.
+  - At a common generic point, `rank Q̄ + rank R̄ ≤ dim C`, so `crk Q̄ = 0` and `Q̄ ≡ 0` on `L`.
+- *`M(B)` (`:238–256`).* `M(B) u = (R(B) u, [P(B) u]) ∈ K^m × K⁴/U` for `u ∈ U`. For `x ∈ K^n`:
+  - `R(B) Q(B) x = 0` by `R Q ≡ 0`;
+  - `R̄(B) proj_C(P(B) Q(B) x) = [R(B) P(B) Q(B) x] = 0` by `R P Q ≡ 0`. Where `R̄(B)` is injective,
+    `P(B) Q(B) x ∈ U`, so its class is `0`.
+  - Both identities come from `higher_id` with `k = 0, 1` (`:149–157`).
+- *Rank count (`:258–278`).* `exists_generic_lin3` gives a `B` with `rank Q(B) = 2`, `rank R̄(B) = dim C` and
+  `rank M(B) = crk M(L)`. The image of `Q(B)` is a 2-dimensional subspace of `U` inside `ker M(B)`, so
+  `crk M(L) + 2 ≤ dim U ≤ 3`. Then `ncrk M(L) ≤ crk M(L)` by `Δ ≥ 1` or `crk = 0` (`:279–283`).
+- *Lifting (`:285–329`).*
+  - For a minimal compression `(U_M, Y_M)` of `M(L)`, put `U_X = {v : v₁ ∈ U_M}` and `Y_X = Φ⁻¹(Y_M)`, with
+    `Φ(w) = (w₂, [w₁])`.
+  - For `v ∈ U_X`, `S ≡ 0` gives `B v = (P v₁ + Q v₂, R v₁)`, and `Q v₂ ∈ U`. So `Φ(B v) = M(B) v₁ ∈ Y_M`.
+  - `codim U_X = 4 − dim U_M` and `dim Y_X ≤ dim Y_M + dim U` (since `ker Φ ≅ U`). Hence
+    `ncrk L ≤ 4 + ncrk M(L) ≤ 4 + dim U − 2 ≤ 5 < 6`.
+- *Comparison with the paper.* The argument is sound, and it covers both of the paper's types `(1, 1)` and
+  `(0, 2)`:
+  - for `(0, 2)`, `dim U = 2`, so `M ≡ 0` and the compression has size 4, as in the paper;
+  - for `(1, 1)`, `dim U = 3`, and the size is at most 5. The paper gets 4, 5 or 5 in its subcases
+    `d₀ = 2, 1, 0`.
+  - Note 16 describes this correctly (with the clarity nit N2).
+
+**2.2 `top8_kerR` (`Prop35Eight.lean:54–81`).**
+- `(kerR L, 0)` is a compression of `R(L)`, so `6 ≤ 8 − e` and `e ≤ 2` (`:61–71`).
+- `proj_kerR` (audited in stage 5) gives a space `φ(L)` with `crk = 4 − e` and `ncrk Q ≤ e + ncrk φ(L)`.
+  - For `e = 2`, `Δ ≥ 1` gives `ncrk φ ≤ 3`, so `6 ≤ 5`.
+  - For `e = 1`, `SpaceBound K 2 3` gives `ncrk φ ≤ 4`, so `6 ≤ 5`.
+  - This is the paper's step `main.tex:381`.
+- `top8_colSpanQ` (`:84–97`) applies `top8_kerR` to the transpose, with the four block identities swapped and
+  `finrank_kerR_tr`. This is the same pattern as the audited `level2_colSpanQ`.
+
+**2.3 `top8_core` (`:104–292`).** Here `(U, Y)` is a compression of `R(L)` of size 6 with `U` not everything and
+`dim Y ≥ 1`, so `q := codim U ∈ [1, 5]`.
+- *`R̄`, `Q̄` (`:121–176`).* These are as in 2.1. `ncrk R̄ = q`, and `R̄ Q̄ ≡ 0`.
+- *`crk Q̄ ≥ 1` (`:178–190`).* Otherwise `V_Q ≤ U`. With `d_Q = 8` this forces `U` to be everything.
+- *`p₁ = 0` (`:197–239`).* This is the step of `lemma41_part3_core`.
+  - Take a minimal compression `(U₁, Y₁)` of `Q̄`. If `dim Y₁ ≥ 1`, the restrictions `Q₁₂ : U₁ → Y₁` and
+    `R₂₁ = R̄|_{Y₁}` both have `ncrk ≥ dim Y₁` (`lncrk_map_le_of_factor`), and `R₂₁ Q₁₂ ≡ 0`.
+  - `Δ ≥ 1` on each, together with `rank Q₁₂ + rank R₂₁ ≤ dim Y₁` at a generic point, gives
+    `2 dim Y₁ + 2 ≤ 2 dim Y₁`, a contradiction.
+- *`Q₃₂` and the triangular bound (`:241–263`).*
+  - With `Y₁ = 0`, `Q(U₁) ⊆ U`, and `Q₃₂ = Q|_{U₁} : U₁ → U`.
+  - A compression of `Q₃₂` is a compression of `Q`, so `ncrk Q ≤ ncrk Q₃₂ + (dim K^n − dim U₁)`, and the last
+    term is `ncrk Q̄` (`:267–268`).
+  - `rank_proj_add_rank_le` gives `crk Q̄ + crk Q₃₂ ≤ crk Q = 4`.
+- *Final count (`:271–292`).*
+  - `crk Q̄ + crk R̄ ≤ q ≤ 5`, with `ncrk R̄ = q`.
+    - If `crk R̄ ≤ 2`, `Δ ≥ 1` gives `q ≤ 3` and `crk Q̄ ≤ (q − 1)/2 ≤ 1`.
+    - If `crk R̄ ≥ 3`, `Δ(t) ≥ 2` gives `crk Q̄ ≤ (q − 2)/2 ≤ 1`.
+  - So `crk Q̄ = 1` and `ncrk Q̄ ≤ 1`. Also `crk Q₃₂ ≤ 3`, so `ncrk Q₃₂ ≤ 4`.
+  - Then `6 = ncrk Q ≤ 1 + 4`, a contradiction.
+- This is sound. It uses only `Δ ≥ 1`, `SpaceBound K 2 3` and `R Q ≡ 0`: no classification and no Lemma 3.2. It
+  covers the paper's cases `p = 1, …, 5`. The paper's case `p = 0` (`Y = 0`) is handled in `top8_comp`.
+
+**2.4 `top8_comp` (`:297–329`).** Take a minimal compression `(U, Y)` of size 6.
+- If `U` is everything, `Y` has dimension 6 and contains every `R(B) v`.
+- If `Y = 0`, then `U ≤ kerR L = ⊥`, so the size is 8, a contradiction.
+- Otherwise `top8_core` applies.
+- This is correct. See N1 for how the docs phrase it.
+
+**2.5 `ncrkBound_eight` and `Q₀` (`:340–449`).**
+- *Setup.* `ncrk X ≤ 14` comes from `SpaceBound K 2 3` at `crk = 8`, and the contrapositive hypothesis makes it 14
+  (`:342–344`). After a normal form, `lemma41_part1_normal` with `D = 2`, `r₀ = 3` gives `crk Q = crk R = 4` and
+  `ncrk Q = ncrk R = 6` (`:347–350`). Its side conditions `14 + 2 = 16`, `3 ≤ 8` and `8 ≤ 9` hold.
+- *Transpose.* `top8_comp` on the transpose gives `Y'` with `dim Y' ≤ 6` containing every `Q(B)ᵀ e_j`, that is,
+  every row of `Q(B)`. Hence `Q(B) x = 0` for `x ∈ Y'^⊥` (`:368–377`).
+- *`Q₀`.* `T` is a complement of `Y'^⊥`, with `dim T = dim Y'` (`finrank_perp`), and `Q₀(B) = Q(B)|_T`.
+  - Since `Q(B) x = Q₀(B)(π_T x)`, `Q₀(B)` and `Q(B)` have the same image for every `B`. So `crk Q₀ = 4`
+    (`lcrk_map_eq_of_range`), and `lcol Q₀ ⊇ V_Q = K⁸` (`:438–446`).
+  - A compression `(U₀, Y₀)` of `Q₀` gives the compression `(U₀ ⊕ Y'^⊥, Y₀)` of `Q`, of the same size. So
+    `6 = ncrk Q ≤ ncrk Q₀ ≤ dim T ≤ 6` (`:411–435`).
+- *Conclusion.* `lemma34_lin` with `finrank T = 6` gives `lcol Q₀ ≤ 7`, which contradicts `8 ≤ lcol Q₀`.
+- This matches the paper's "deleting zero columns after a column basis change" (`main.tex:391`) and note 17.
+
+**2.6 Helpers.**
+- `exists_generic_lin3` (`Lemma34.lean:38–66`) combines three rank conditions through `exists_common`, as the
+  audited `exists_generic_lin2` combines two.
+- `lcrk_map_eq_of_range` (`Prop35Eight.lean:34–44`) compares the ranks at the two maximizers.
+- The two new files define no `def`, `instance`, `notation` or `attribute`. They add theorems only.
+
+**2.7 Soundness of the deviations.** Each deviation is sound, and notes 16–17 describe each one. This holds for:
+- the `M(B)` argument;
+- the single count in `top8_core` in place of `p ∈ {0, …, 5}`;
+- the use of `Δ ≥ 1` and `Δ(t) ≥ 2` in place of `M(1)`, `M(2)`, `M(3)`;
+- the bound `ncrk ≤ 14` followed by Lemma 4.1 (1), in place of the paper's direct use of `M(3)` and `M(4)`;
+- `Q₀` as a restriction to a complement, in place of deleting zero columns.
+
+#### 3. Docs accuracy
+
+- **Table** (`FORMALIZATION.md:46–48`).
+  - The rows for Lemma 3.4, Proposition 3.5 `r = 8` and the `_cls` corollaries name the right theorems, files and
+    inputs.
+  - Rows 38 and 59 now say that `r = 8` is proved by `ncrkBound_eight` from the classification and `r = 4`. This
+    is correct.
+  - Rows 42, 45, 50 and 60 still list `r = 8` as an argument. That is correct for those theorems, which take it as
+    an argument.
+- **Supporting results** (`:84–88`). The descriptions of `exists_generic_lin3`, `exists_normal_form'` and
+  `lcrk_map_eq_of_range` match their statements.
+- **Paragraph `:90–99`.**
+  - It is correct: the `_cls` corollaries take only `Alt3Classification K` and `NcrkBound K 4 6`.
+  - "Of the proofs of those base cases, … Lemma 3.4 …" is acceptable, since Lemma 3.4 is part of the proof of the
+    case `r = 8`.
+- **Note 16** (`:248–267`). Accurate in every step; see 2.1 and N2.
+- **Note 17** (`:268–283`). Accurate; see 2.2–2.5, and N1 and N3. The claim that case `p = 3` needs neither the
+  classification nor Lemma 3.2 is right: `top8_core` has no classification argument.
+- **Differences item 3** (`:299–315`). Lemma 3.4 and Proposition 3.5 are now in the list of results that assume
+  `K` infinite. This is correct.
+- **Differences item 5** (`:342–345`). Accurate:
+  - `lemma34` uses the classification once (`Lemma34.lean:130`);
+  - the types `(2, 0)`, `(1, 1)`, `(0, 2)` need no input;
+  - `ncrkBound_eight` uses the classification only through Lemma 3.4 (`Prop35Eight.lean:448` is the only use of
+    `hcl` there).
+- **"Not formalized"** (`:354–362`).
+  - It now lists only the classification and `M(4) ≤ 6` as unformalized inputs. This is correct.
+  - The table of exact values `M(0..8)`, which needs the lower-bound witnesses, is still listed.
+- **Header and Build** (`:7–10`, `:380–381`).
+  - "90 theorems listed in `PaperIII/Main.lean`" is correct. The axiom file has 90 distinct `#print axioms`
+    lines, and every name in it appears in the docstring of `Main.lean`.
+  - "28 modules: 27 under `PaperIII/`" matches the tree and `RESULTS.txt`.
+- **`NOVELTY.md`.** The only change from stage 5 is lines 16–17 (see N4). The rest is unchanged and still
+  accurate.
+
+#### 4. Build evidence (`logs/`)
+
+- `sha256sum -c` of `SOURCES.sha256` against `src/` reports all 29 files OK. The tree has no other files.
+- `RESULTS.txt` has 28 module lines, all `rc=0`, followed by the closing line. The build order respects
+  `DEPS.txt`: `Lemma34` starts when `Prop35` ends, `Prop35Eight` when `Lemma34` ends, and `Main` when
+  `Prop35Eight` ends.
+- All 28 `.time` files report `Exit status: 0`.
+  - All compile commands write into one fresh output directory.
+  - They pass only `-DElab.async=false`, `-DautoImplicit=false` and `-DrelaxedAutoImplicit=false`, none of which
+    weakens checking.
+  - The toolchain is Lean 4.35.0.
+- All 27 `PaperIII_*.out` files are empty. `AxiomsCheck_PaperIIIAxioms.out` has exactly 90 lines. Each has the
+  form `'PaperIII.…' depends on axioms: [propext, Classical.choice, Quot.sound]` or `[propext, Quot.sound]`; five
+  arithmetic lemmas show the latter. No line mentions `sorryAx` or any other axiom. The 14 new theorems all show
+  the three standard axioms.
+- A scan of `src/` found none of the following outside `#print axioms`: `sorry`, `admit`, `axiom`,
+  `native_decide`, `set_option`, `implemented_by`, `extern`, `unsafe`, `opaque`, `macro`, `elab`, `run_cmd`,
+  `#exit`, `ofReduceBool`.
+- The raw `RESULTS.txt` and `.time` files contain absolute paths and a machine name. As in the previous package,
+  they should ship only in sanitized form. The two docs do not contain them.
+
+#### 5. Wording of the two docs
+
+I searched both docs for the following:
+- absolute path prefixes, and user or directory names;
+- build-round, lane, agent, session and team names;
+- the generic phrase about labs named in the brief;
+- infrastructure jargon.
+
+Nothing was found. Paths appear only as relative names (`src/…`, `PaperIII/…`, `logs/`). The new docstrings in
+`Lemma34.lean`, `Prop35Eight.lean` and `Main.lean` are also free of such terms.
+
+### Verdict
+
+**PASS.**
+
+- `ncrkBound_eight` is the paper's case `r = 8` of Proposition 3.5.
+- `lemma34` and `lemma34_lin` imply the paper's Lemma 3.4.
+- The two inputs, `Alt3Classification K` and `M(4) ≤ 6`, are legitimate.
+- The deviations from the paper are sound and correctly documented.
+- The build record is clean.
+- The nits N1–N6 are optional. N6 concerns source docstrings and can wait for the next source revision.
+
+### Re-verification
+
+Scope: the resolution note Part 6 of `AUDIT_RESOLUTION.md`, the docstring-only source revision, the logs of the new clean
+build, and the edited `FORMALIZATION.md` and `NOVELTY.md`. Reading only, as before; nothing in the
+package was changed except that this section was appended.
+
+Versions re-verified:
+- Sources: all 29 files of `src/` match the source hashes recorded with the new clean build, and the tree holds
+  exactly these 29 files. `src/DEPS.txt` is byte-identical to the copy in the new logs.
+- `FORMALIZATION.md`: sha256 `66958e7a…cd69a8`. `NOVELTY.md`: sha256 `3d24b70f…3c6acf`.
+  Part 6 of `AUDIT_RESOLUTION.md`: sha256 `925be139…b5aa8a`.
+
+**(b) The source changes are docstring-only.**
+- I compared the current `src/` with a copy of the sources of the first clean build. That copy matches all 29
+  hashes recorded with the first build, so it is exactly the audited tree.
+- 25 of the 29 files are byte-identical. In the hash lists of the two builds, only the four expected files changed:
+  `Lemma34.lean`, `Main.lean`, `Prop35.lean` and `Prop35Eight.lean`.
+- Every changed line lies inside a `/-! … -/` module docstring or a `/-- … -/` declaration docstring:
+  - `Lemma34.lean:6` (module docstring, `:5–25`) and `:334` (the docstring of `lemma34`): `F⁸` became `K⁸`.
+  - `Main.lean:68–69`, `:74` and `:77–80`, all inside the module docstring (`:16–84`).
+  - `Prop35.lean:78–80`: the docstring of `proj_kerR`. Its statement (`:81–88`) is unchanged.
+  - `Prop35Eight.lean:13–17` (module docstring, `:5–22`) and `:296–297` (the docstring of `top8_comp`).
+- No declaration header, statement, proof term, tactic or import changed.
+- A rescan of `src/` for `sorry`, `admit`, `axiom` (outside `#print axioms`), `native_decide`, `set_option`,
+  `implemented_by`, `extern`, `unsafe`, `opaque`, `macro`, `elab`, `run_cmd`, `#exit` and `ofReduceBool` found
+  nothing.
+
+**(a) The edits are accurate and resolve N1–N6.**
+- **N1, resolved.** Note 17 (`FORMALIZATION.md:277–279`) now argues "every minimal compression is
+  `(6, 0)`" from `d_R = 8` and `top8_core`, and says that `top8_comp` states the consequence used. The same
+  wording appears in:
+  - the module docstring (`Prop35Eight.lean:13–15`);
+  - the docstring of `top8_comp` (`:296–297`);
+  - `Main.lean:77–78`.
+  All three match the Lean statements.
+- **N2, resolved.** Note 16 (`:263–268`) now:
+  - writes the lift as the pair `U_X = {v : v₁ ∈ U_M}`, `Y_X = {w : (w₂, [w₁]) ∈ Y_M}`;
+  - names `S ≡ 0` and "`Q(L)` maps into `U`";
+  - spells out `B v = (P(B) v₁ + Q(B) v₂, R(B) v₁)` and `(w₂, [w₁]) = M(B) v₁`;
+  - adds the step `ncrk M(L) ≤ crk M(L)`.
+  This matches `Lemma34.lean:279–329`. See R1 for a leftover duplicate clause.
+- **N3, resolved.** Note 17 (`:273–276`) now says that Lean uses `Δ ≥ 1` and `Δ(3) ≥ 2` where the paper uses
+  `M(2) = 3` and `M(3) = 4`. This matches `Prop35Eight.lean:77–81`.
+- **N4, resolved.** `NOVELTY.md:16–18` now lists Lemma 3.4 from the named input alone, and Proposition 3.5 from
+  the named input and `M(4) ≤ 6`.
+- **N5, resolved.** `K⁸` replaces `F⁸` in:
+  - table row 46;
+  - `Lemma34.lean:6` and `:334`.
+  `F⁸` no longer appears in the docs or the sources. `F̄`, for the algebraic closure, is unrelated and correctly
+  kept.
+- **N6, resolved.**
+  - `Main.lean:77–80` now says that, for the transpose, `top8_comp` gives a subspace of codimension at most 6 on
+    which every `Q(B)` vanishes, and that Lemma 3.4 is applied to the restriction of `Q(L)` to a complement of
+    it. That is the construction at `Prop35Eight.lean:368–448`, since `codim Y'^⊥ = dim Y' ≤ 6`. See R2 for a
+    word-order point.
+  - `Main.lean:74` reads "Tools:".
+  - The `lcol_three` gloss (`Main.lean:68–69`) now matches its statement (`Prop35.lean:250–253`): from the
+    classification, the images of a space of linear maps with `lcrk = 2` and `lncrk = 3` span at most 3
+    dimensions.
+  - The `proj_kerR` docstring (`Prop35.lean:78–80`) is now existential: there are a linear map `P` with kernel `E`
+    and `φ` with `φ B = P Q(B)` such that the two conclusions hold. This matches the statement. Calling `P` a
+    linear map rather than a projection is also more accurate, since the statement asks only for `ker P = E`.
+  - The module docstring of `Prop35Eight.lean` (`:17`) says "codimension at most `6`".
+- The resolution note describes these changes correctly, and its build summary matches the new logs.
+
+**(c) Build evidence of the new clean build (`logs/`).**
+- `RESULTS.txt` has 28 module lines, all `rc=0`, followed by the closing line. The build order respects `DEPS.txt`:
+  `Lemma34` starts when `Prop35` ends, `Prop35Eight` when `Lemma34` ends, `Main` when `Prop35Eight` ends, and the
+  axiom check last.
+- All 28 `.time` files report `Exit status: 0`, with Lean 4.35.0 and only the flags `-DElab.async=false`,
+  `-DautoImplicit=false` and `-DrelaxedAutoImplicit=false`.
+- All 27 `PaperIII_*.out` files are empty. `AxiomsCheck_PaperIIIAxioms.out` has 90 lines and is byte-identical to
+  the first build's axiom output:
+  - 85 lines are `[propext, Classical.choice, Quot.sound]`;
+  - five are `[propext, Quot.sound]`;
+  - nothing else appears.
+- A precision on section 4, which said that the compile commands "write into one fresh output directory". The
+  directory named in the commands is new for each build, but its build tree is shared with earlier builds, and it
+  is also the place where Mathlib is found. This does not weaken the record:
+  - every one of the 28 package modules is recompiled in each build, in dependency order;
+  - `DEPS.txt` matches the `import` lines of all 28 source files exactly (I checked every file);
+  - so every package import resolves to an `.olean` written earlier in the same build, and no older package
+    `.olean` can be read.
+  This holds for both builds.
+- As before, the raw `RESULTS.txt` and `.time` files contain absolute paths and a machine name, and they should
+  ship only in sanitized form.
+
+**(d) Wording.**
+- I scanned the following with the same checks as section 5:
+  - the edited `FORMALIZATION.md` and `NOVELTY.md`;
+  - Part 6 of `AUDIT_RESOLUTION.md`;
+  - every changed docstring line.
+- The checks were: absolute path prefixes; user or directory names; build-round, lane, agent, session and team
+  names; the generic phrase about labs; and infrastructure jargon. Nothing was found.
+
+**New nits (optional, cosmetic).**
+- **R1. Duplicate clause in note 16.** "so `ncrk M(L) ≤ dim U − 2`" now ends both the `M(B)` bullet
+  (`FORMALIZATION.md:262`) and the new bullet below it (`:263`). Dropping the clause from `:262` would
+  leave each step stated once.
+- **R2. Word order in `Main.lean:78–79`.** "then, for the transpose, Lemma 3.4 for the restriction of `Q(L)` …" can
+  be read as applying Lemma 3.4 to the transpose. It is `top8_comp` that is applied to the transpose; Lemma 3.4 is
+  applied to `Q₀`. A possible wording: "then `top8_comp` for the transpose, and Lemma 3.4 for the restriction of
+  `Q(L)` to …". This is a source docstring, so it can wait for a later revision.
+
+**Verdict after re-verification: PASS.**
+- There is still no Must-Fix and no Should-Fix.
+- N1–N6 are resolved, including the two docstring nits carried over from the previous audit.
+- The source revision is docstring-only.
+- The new clean build is complete, and its axiom record is identical to the first build's.
+- R1 and R2 are optional.
+
+# Part 7 (stage 7)
+
+### Independent audit: Lean formalization of Paper III, the base case `M(4) ≤ 6` (stage-7 additions)
+
+Scope:
+- the package sources `src/`: 28 modules under `PaperIII/`, `AxiomsCheck/PaperIIIAxioms.lean` and `DEPS.txt`;
+- the logs of the clean from-scratch build in `logs/`;
+- the two docs, `FORMALIZATION.md` and `NOVELTY.md`, checked against the code and against `main.tex`
+  of the paper.
+
+Method: reading only. No Lean, lake or build was run. No file in the package other than this report was written.
+
+References are `file:line`. Lean files are under `src/PaperIII/` unless stated otherwise. `main.tex:line` refers to
+the paper.
+
+Versions audited:
+- `PaperIII/MFour.lean`: 183 lines, sha256 `f7056415…fc014575`.
+- `FORMALIZATION.md`: sha256 `2c2ac988…7ec060`. `NOVELTY.md`: sha256 `c4dc482b…dc310e`.
+- All 30 files of `src/` match the hashes recorded with the clean build (`logs/…/SOURCES.sha256`), and `src/` holds
+  exactly these 30 files.
+
+### Summary
+
+The new statements are faithful, and the new argument is sound. Over an infinite field `K`, with `crk` the largest
+rank over `K` and `ncrk` the minimal compression size over `K`:
+- `ncrkBound_four : NcrkBound K 4 6` (`MFour.lean:136`) states `M(4) ≤ 6`: every matrix space with `crk = 4` has
+  `ncrk ≤ 6`. Its only hypothesis is `Alt3Classification K`, the named input already audited for Propositions 3.3
+  and 3.5 and for Lemma 3.4. The paper takes this bound from the earlier paper and the cited classification
+  (`main.tex:321`, `:137`, `:411`).
+- `alt3_blocks_false` (`MFour.lean:35–132`) is, line for line, the proof of `prop33_case1` (`Prop33.lean:240–338`).
+  The only changes are:
+  - `Fin 5` is replaced by `Fin r`, and `crk L = 5` by `crk L = r`;
+  - a new hypothesis `hr : r ≤ 5`;
+  - one comment.
+
+  `hr` is used once, in the `omega` that proves `T ≠ 0` (`:67`). There, `im ι` has dimension 3 and `ker π'` has
+  dimension `r − 3`, so `3 ≤ r − 3` contradicts `r ≤ 5`. No other step depends on `r`. So the theorem is a correct
+  generalization of `prop33_case1` from `r = 5` to every `r ≤ 5`.
+- The four `_classif` corollaries apply the previously audited `_cls` theorems to `h4 := ncrkBound_four hcl`.
+  Their only input is `Alt3Classification K`, and they state Theorem 1.2 (1), the bound `Δ(r) ≥ 3` for `r ≥ 7`,
+  the explicit bound of Theorem 1.2 (2) and the main display of Theorem 1.2 (3) for matrix spaces over an infinite
+  field.
+- No hypothesis makes a step trivial or vacuous. `hr` is necessary for the argument; see 2.2.
+
+The source changes are exactly the expected ones:
+- the new file `MFour.lean`;
+- in `Main.lean`: one import, the docstring word-order fix, one new docstring bullet and one new theorem;
+- six new lines in `PaperIIIAxioms.lean`;
+- two changes in `DEPS.txt`.
+
+The build record is clean:
+- 29 modules, all `rc=0` and `Exit status: 0`;
+- every `.out` file is empty except the axiom output;
+- all 96 axiom lines are standard;
+- the sources contain no `sorry`, `axiom`, `native_decide`, `set_option` or similar.
+
+The docs describe the code and the paper accurately and follow the public wording rules.
+
+Findings: no Must-Fix and no Should-Fix. Five optional nits follow.
+
+### Must-Fix
+
+None.
+
+### Should-Fix
+
+None.
+
+### Nits
+
+- **N1. `NOVELTY.md:6–7` against `:19–20`.**
+  - The list is introduced as results that "appear in the paper itself …, which proves them by hand".
+  - The new item, the bound `M(4) ≤ 6`, is not proved in the paper. The paper cites it (`main.tex:321`, `:411`).
+  - The item itself says so ("which the paper takes from the earlier paper"), so no reader is misled. But the
+    lead-in and the item disagree.
+  - A possible fix: put the item after the list, e.g. "The bound `M(4) ≤ 6`, which the paper takes from the earlier
+    paper, is also derived here over infinite fields from the same named input."
+- **N2. "Meant for `K = F̄`" (`FORMALIZATION.md:363–364`).**
+  - The bullets of Differences item 5 on `ncrkBound_five`, `ncrkBound_twelve` and `ncrkBound_eight` each say that
+    the theorem is meant for `K = F̄` (`:352`, `:358`, `:362`). The new bullet on `ncrkBound_four` does not.
+  - Adding "Like `ncrkBound_five`, it is meant for `K = F̄`" would keep the item uniform.
+  - In the same spirit, item 3 (`:321`) calls the base cases of Theorem 1.2 (1) "results of the paper". For `r = 4`
+    the paper states the value in Theorem 1.2 (1) (`main.tex:137`) but cites its proof. This wording is acceptable
+    as it stands.
+- **N3. "`ncrk = 7`" against "`ncrk ≥ 7`".**
+  - Note 18 (`FORMALIZATION.md:295`), `Main.lean:84` and the module docstring (`MFour.lean:15–16`) phrase
+    the contradiction hypothesis as `ncrk = 7`.
+  - The proof assumes `¬ ncrk X ≤ 6` and works with `7 ≤ ncrk L` (`MFour.lean:138–140`). It never needs the upper
+    bound 7.
+  - Note 18 adds "(the largest value allowed by `Δ ≥ 1`)", which is correct, so the text is accurate. Writing
+    "`ncrk ≥ 7`" would match the proof more closely. Cosmetic. The two source docstrings can wait for a later
+    source revision.
+- **N4. Duplicated proof.**
+  - `alt3_blocks_false` repeats the roughly 100-line proof of `prop33_case1` instead of `prop33_case1` being
+    derived from it as the case `r = 5`.
+  - This is deliberate: note 18 says that `prop33_case1` is unchanged, which keeps the previously audited
+    `Prop33.lean` byte-identical. A later revision could move `alt3_blocks_false` into `Prop33.lean` and derive
+    `prop33_case1` from it. Optional.
+- **N5. Raw logs.**
+  - As in earlier packages, the raw `RESULTS.txt` (first line) and the `.time` files contain absolute paths and a
+    machine name.
+  - The log directory also holds an extra list of checksums of the files transferred for the build. It is not part
+    of the build evidence. Its 30 source entries agree with `SOURCES.sha256`.
+  - Only sanitized logs should ship, without that list.
+
+### Checks performed
+
+#### 1. Changes against the previously audited package
+
+- The previous package's `src/` matches all hashes of its final clean build. So the comparison is against the
+  audited tree.
+- The two trees were compared file by file (`diff -r`) and through their build hash lists. Exactly four entries
+  differ:
+  - **`PaperIII/MFour.lean`** — new.
+  - **`PaperIII/Main.lean`**:
+    - `:15`: `public import PaperIII.MFour`;
+    - `:79–80`: the docstring word-order fix. It now reads "then `top8_comp` for the transpose, and Lemma 3.4 for
+      the restriction of `Q(L)` to a complement of a subspace of codimension at most `6` …", as expected;
+    - `:83–87`: a new docstring bullet;
+    - `:154–161`: the new theorem `ncrk_superlog_classif`.
+
+    Nothing else in the file changed, and nothing was removed.
+  - **`AxiomsCheck/PaperIIIAxioms.lean`** — six new `#print axioms` lines (`:93–98`), for `alt3_blocks_false`,
+    `ncrkBound_four` and the four `_classif` theorems. Nothing was removed.
+  - **`DEPS.txt`** — a new row `PaperIII/MFour.lean PaperIII/Prop35Eight.lean` (`:18`), and `PaperIII/MFour.lean`
+    appended to the `Main` row (`:28`).
+- The other 26 files, including `Prop33.lean`, are byte-identical.
+- The imports agree with `DEPS.txt`: `MFour.lean:3` imports only `PaperIII.Prop35Eight`, and `Main.lean` imports
+  `PaperIII.MFour`.
+
+#### 2. Faithfulness and soundness
+
+**2.1 `ncrkBound_four` (`MFour.lean:136–161`).**
+- **Statement.** `NcrkBound K 4 6` unfolds (`Thm12One.lean:32–34`) to: for all `m n : Type` with `Fintype` and
+  `DecidableEq` instances and every `L : Submodule K (Matrix m n K)`, `crk L = 4 → ncrk L ≤ 6`.
+  - Section variables: `{K} [Field K] [Infinite K]` (`MFour.lean:29`). The unused `m n` variables are not part of
+    the statement. The explicit hypothesis is only `hcl : Alt3Classification K`.
+  - `crk` and `ncrk` are the audited definitions (`Defs.lean:28–38`), unchanged.
+  - The statement is `M(4) ≤ 6` (`main.tex:137`, `H₁₂(4) = 6` at `:138`) over an infinite field. Through Lemma 2.1
+    (formalized separately) the case `K = F̄` gives the paper's bound for every field.
+- **Proof, step by step.**
+  1. `exists_normal_form X` (`NormalForm.lean:98`) gives `L ∋ diag(I_{crk X}, 0)` with `crk L = crk X = 4` and
+     `ncrk L = ncrk X ≥ 7`.
+  2. Lemma 3.1 (2): `crk Q + crk R ≤ 4` (`crk_blkQ_add_crk_blkR_le`, `Lemma41Two.lean:74`), `ncrk L ≤ 4 + ncrk Q`
+     and `ncrk L ≤ 4 + ncrk R` (`Blocks.lean:139`, `:161`). Hence `ncrk Q, ncrk R ≥ 3`.
+  3. `crk Q = 0` would give `ncrk Q = 0` (`ncrk_eq_zero_of_crk_eq_zero`), contradicting step 2. So `crk Q ≥ 1`, and
+     likewise `crk R ≥ 1`.
+  4. `Δ ≥ 1` (`spaceBound_one`, `NormalForm.lean:158`) gives `ncrk ≤ 2 crk − 1` for both blocks, so
+     `crk Q, crk R ≥ 2`. With `crk Q + crk R ≤ 4`, both equal 2, and then `ncrk Q = ncrk R = 3`.
+  5. `hcl` makes both blocks `Alt3Type` (`:159–160`).
+  6. `alt3_blocks_false L hA hcrk (by omega)` closes the proof, with `r = crk X = 4 ≤ 5`.
+
+  This is exactly the argument stated in the task. It is the opening of `ncrkBound_five` (`Prop33.lean:659–689`)
+  with 5 and 8 replaced by 4 and 7, where only the case `(2, 2)` survives.
+- **No circularity.** None of the lemmas used takes `NcrkBound K 4 6`:
+  - `spaceBound_one` comes from `ncrk ≤ 2r − s₂(r)`, by an induction without base cases;
+  - the Lean signature shows `hcl` as the only hypothesis.
+
+**2.2 `alt3_blocks_false` against `prop33_case1`.**
+- I diffed `Prop33.lean:238–338` against `MFour.lean:32–132`. The differences are only those listed in the
+  Summary: the header (`Fin r`, `crk L = r`, `hr : r ≤ 5`), the docstring and one comment.
+- `hr` is used once, in the `omega` at `:67`. Its premises are:
+  - `h1`: `finrank (range ι) ≤ finrank (ker π')`;
+  - `h2`: `finrank (range ι) = 3`;
+  - `h3`, after `finrank_fin_fun`: `finrank (range π') + finrank (ker π') = r`;
+  - `h4`: `finrank (range π') = 3`.
+
+  These give `3 ≤ r − 3`, which contradicts `r ≤ 5`. Here `ι : Matrix (Fin r) (Fin 3) K` comes from `Q(L)` and
+  `π' : Matrix (Fin 3) (Fin r) K` from `R(L)`, so the dimensions are right.
+- The rest of the argument never uses the size of the first block:
+  - `R Q ≡ 0` from `higher_id` at `k = 0`;
+  - cancelling the injective `ι'` and the surjective `π`;
+  - the column syzygy of `Alt₃` (Lemma 3.2);
+  - the dual points `B₁, B₂`;
+  - the span count `≤ 2 < 3`.
+
+  `higher_id` (`HigherId.lean:211–214`) needs only `diag(I_r, 0) ∈ L` and `crk L = r`, for any `r`.
+- Mathematically:
+  - For `r ≤ 5`, a 3-dimensional `im ι ⊆ K^r` cannot lie in the `(r − 3)`-dimensional `ker π'`, so `T = π' ι ≠ 0`.
+  - The rest is note 14's argument.
+  - For `r ≥ 6`, `T = 0` is possible. This is consistent with `M(6) = 10` (`main.tex:321`).
+
+  The hypothesis `r ≤ 5` is therefore necessary, and not decorative. For `r ≤ 2`, `Alt3Type (L.map blkQ)` cannot
+  hold (`ι` would have rank 3 with at most 2 rows), so the theorem holds trivially there. This is harmless, since
+  it is used only at `r = 4`.
+- `prop33_case1` follows from `alt3_blocks_false` at `r = 5`, so the new theorem is a true generalization.
+
+**2.3 The corollaries.**
+- `ncrk_le_H12_classif` (`MFour.lean:165`) is `ncrk_le_H12_cls hcl (ncrkBound_four hcl)`. It states
+  `∀ r, NcrkBound K r (H12 r)`, i.e. `M(r) ≤ H₁₂(r)` (`main.tex:140–142`).
+- `ncrk_le_two_mul_sub_three_classif` (`:170–173`) states `7 ≤ crk L → ncrk L + 3 ≤ 2 crk L`, i.e. `Δ(r) ≥ 3` for
+  `r ≥ 7` (`main.tex:144`).
+- `ncrk_log_bound_classif` (`:176–179`) states
+  `1 ≤ crk X → ncrk X + (⌊log₂ crk X⌋ / 3 + 1 + 1_{crk X ≥ 7}) ≤ 2 crk X`. This is the displayed bound of
+  Theorem 1.2 (2) (`main.tex:150`), since `⌊⌊x⌋/3⌋ = ⌊x/3⌋`.
+- `ncrk_superlog_classif` (`Main.lean:157–161`) states the main display of Theorem 1.2 (3) (`main.tex:153`) for
+  `crk X ≥ R_κ`.
+- Each is the previously audited `_cls` theorem (`Prop35Eight.lean:454–472`, `Main.lean:148–153`) with
+  `h4 := ncrkBound_four hcl`. The statements are otherwise identical, so they are faithful, and their only input is
+  `Alt3Classification K`.
+
+**2.4 The named input.**
+- `Alt3Classification K` (`Prop33.lean:154–156`) and `Alt3Type` (`:146–150`) are unchanged.
+  - `Alt3Classification K` says that every matrix space over `K` with `crk = 2` and `ncrk = 3` is `Alt3Type`.
+  - This is the "only if" direction of the equivalence that the paper derives from the cited classification
+    (`main.tex:321`).
+- It is satisfiable, and true for algebraically closed `K` by the cited classification. The encoding has the sanity
+  check `alt3Type_full`.
+- `ncrkBound_four` uses it twice, once for each block. Both are the paper's "Type 4", full `Alt₃`.
+- As for the earlier theorems that take this input, the results are vacuous for any field where the named input fails.
+  The docs say that the classification is not formalized (`FORMALIZATION.md:103–104`, `:378–381`).
+
+#### 3. Docs
+
+- **Table rows.**
+  - Rows 38 and 61: the base case `r = 4` now reads "earlier paper; proved from the classification by
+    `ncrkBound_four`". Correct. In row 38 the theorem is over any field, and the parenthesis applies to infinite
+    fields, the same pattern as for `r = 5, 8, 12`.
+  - Row 49 (`ncrkBound_four`, `alt3_blocks_false`, input `Alt3Classification K`) is correct.
+  - Row 50 (the four `_classif` theorems, with their files, input `Alt3Classification K`) is correct.
+  - Rows 43–48 still list "the base case `r = 4`" among the inputs of `ncrkBound_twelve`, `ncrkBound_eight`,
+    `spaceBound_two_three` and the `_cl`/`_cls` corollaries. This remains accurate, since those theorems take `h4`
+    as an argument.
+- **Paragraph after "Supporting results"** (`:92–104`). Accurate. The `_cls` corollaries use Proposition 3.3 and
+  both cases of Proposition 3.5. `ncrkBound_four` derives `r = 4`. The `_classif` corollaries use all four base
+  cases, and their only input is the unformalized classification.
+- **Note 18** (`:293–300`). Accurate:
+  - it describes the proof of 2.1 correctly, including the role of `Δ ≥ 1` and `crk Q + crk R ≤ 4`;
+  - it correctly says that `alt3_blocks_false` is the argument of `prop33_case1` (note 14, case `(2, 2)`) for
+    every `r ≤ 5`, with `dim ker π' = r − 3 ≤ 2`;
+  - it correctly says that `prop33_case1` is unchanged, which agrees with the byte-identical `Prop33.lean`;
+  - see N3 for "`ncrk = 7`".
+- **Differences, item 5** (`:363–364`). Correct: `ncrkBound_four` applies `hcl` to both `Q(L)` and `R(L)`, as
+  `ncrkBound_five` does in its case `(2, 2)` (`Prop33.lean:687–689`). See N2.
+- **"Not formalized"** (`:373–381`). Correct: `M(4) ≤ 6` is now listed among the results over infinite fields only,
+  and among the results proved from the classification. The separate entry for `M(4) ≤ 6` as an unformalized input
+  was removed.
+- **Counts.**
+  - "96 theorems" (`:7`) matches the 96 `#print axioms` lines.
+  - "29 modules: 28 under `PaperIII/`" (`:399`) matches `src/` and `RESULTS.txt`.
+  - The six new names appear in the `Main.lean` docstring (`:83–87`).
+- **`NOVELTY.md`** (`:17–20`).
+  - Proposition 3.5 now lists `M(4) ≤ 6` as its other input, without attributing it to the earlier paper there.
+  - The new item correctly says that the paper takes the bound from the earlier paper, and that it is derived here
+    over infinite fields from the named input.
+  - The paper does not claim a proof of it. See N1 for the lead-in.
+- **Source docstrings.** The `MFour.lean` module docstring (`:5–21`) and the docstrings at `:33–34`, `:134–135`,
+  `:163–164`, `:168–169`, `:175` and `Main.lean:155–156` match the statements.
+
+#### 4. Build evidence (`logs/`)
+
+- **Sources.** `sha256sum -c` on `SOURCES.sha256` gives OK for all 30 files, and `src/` has no other file.
+  `src/DEPS.txt` is byte-identical to the copy in `logs/`.
+- **`RESULTS.txt`.**
+  - 29 module lines, all `rc=0`, followed by the closing line.
+  - The order respects `DEPS.txt`: `MFour` starts when `Prop35Eight` ends, `Main` when `MFour` ends, and the axiom
+    check comes last.
+- **`.time` files.**
+  - All 29 report `Exit status: 0`.
+  - All use Lean 4.35.0 with the same command line: `-DElab.async=false -DautoImplicit=false
+    -DrelaxedAutoImplicit=false --threads=1`, an output path and the file. No option weakens checking.
+- **`.out` files.**
+  - All 28 `PaperIII_*.out` files are empty.
+  - `AxiomsCheck_PaperIIIAxioms.out` has exactly 96 lines, one per `#print axioms`: 91 are
+    `[propext, Classical.choice, Quot.sound]` and 5 are `[propext, Quot.sound]`. Nothing else appears.
+  - Its first 90 lines are byte-identical to the previous package's final axiom output. The six new theorems all
+    show `[propext, Classical.choice, Quot.sound]`.
+- **Forbidden constructs.** A scan of `src/` for `sorry`, `admit`, `axiom` (outside `#print axioms`),
+  `native_decide`, `set_option`, `unsafe`, `implemented_by`, `extern`, `opaque`, `macro`, `elab`, `syntax`,
+  `run_cmd`, `#eval` and `ofReduceBool` found nothing.
+  - The only `attribute [instance]` is the previously audited one in `Generic.lean:147`.
+  - `MFour.lean` has no attributes or options besides `@[expose] public section`.
+
+#### 5. Public wording of the docs
+
+`FORMALIZATION.md`, `NOVELTY.md` and the new or changed docstrings were scanned for:
+- absolute path prefixes, user names and directory names;
+- internal names of work streams, build runs or tools;
+- the generic phrase about labs;
+- infrastructure jargon (machine names and the words listed in the brief).
+
+Nothing was found. Paths in the docs are relative (`PaperIII/…`, `AxiomsCheck/…`, `logs/`). See N5 for the raw logs,
+which are not docs.
+
+### Verdict
+
+**PASS.**
+- `ncrkBound_four` states `M(4) ≤ 6` over an infinite field from `Alt3Classification K` alone, and its proof is
+  sound.
+- `alt3_blocks_false` is a correct generalization of `prop33_case1` to every `r ≤ 5`. The bound `r ≤ 5` is used
+  exactly where the dimension count needs it.
+- The four corollaries are faithful, and their only input is the classification.
+- The source changes are exactly the expected ones.
+- The build and axiom record is complete and clean.
+- The docs are accurate and follow the wording rules.
+- N1–N5 are optional.
+
+### Re-verification
+
+Scope: the documentation edits for N1–N3 described in Part 7 of `AUDIT_RESOLUTION.md`, the source hashes, and the
+wording. Method: reading only, as before. Nothing in the package was changed except this appended section.
+
+Versions re-verified: `FORMALIZATION.md` sha256 `938667ed…ca329a5`; `NOVELTY.md` sha256
+`3649d933…7cbda4`.
+
+**(a) The edits are accurate.**
+- I diffed both docs against the previous package's docs and compared the result with the diff taken during the
+  audit. The only new changes are the three edits below. Nothing else in either doc changed.
+- **N1, resolved.** `NOVELTY.md:6–7` now reads "which proves them by hand, except the bound `M(4) ≤ 6`, which
+  the paper cites from the earlier paper". This is accurate: the paper states `M(4) = 6` after the cited
+  classification and cites the earlier paper for exactness up to `r = 8` (`main.tex:321`, `:411`). The list item
+  at `:19–20` repeats the attribution. That is redundant, but consistent.
+- **N2, resolved.** Differences item 5 (`FORMALIZATION.md:364–365`) now ends "Like the other base cases,
+  it is meant for `K = F̄`." This matches the bullets on `ncrkBound_five`, `ncrkBound_twelve` and
+  `ncrkBound_eight` (`:352`, `:358`, `:362`).
+- **N3, resolved in the docs.** Note 18 (`:295–296`) now reads "`ncrk ≥ 7` (so `ncrk = 7`, the largest value
+  allowed by `Δ ≥ 1`)". This matches the proof, which assumes `¬ ncrk X ≤ 6` and works with `7 ≤ ncrk L`
+  (`MFour.lean:138–140`). The parenthesis is correct, since `Δ ≥ 1` gives `ncrk ≤ 7` at `crk = 4`.
+  - The two source docstrings (`Main.lean:84`, `MFour.lean:15`) still say "`ncrk = 7`". The resolution note leaves
+    them unchanged on purpose. I agree that they are correct as written.
+  - Cosmetic: the edit leaves the short line "Lemma 3.1 (2) gives" (`:296`). It renders as one paragraph.
+- N4 (no change) and N5 (only sanitized logs ship, without the checksum list) are handled as the resolution note
+  says.
+  - The packaged logs themselves are not in this directory, so I could not check the second point here.
+  - `logs/` also holds a log of an earlier, superseded build start. Like the other raw logs, it contains a machine
+    name and should not ship.
+
+**(b) The sources are unchanged.**
+- `sha256sum -c` against `logs/…/SOURCES.sha256` gives OK for all 30 files.
+- `src/` still holds exactly 30 files.
+- So the audited clean build, its axiom record and every source finding above still apply.
+
+**(c) Wording.**
+- I scanned `FORMALIZATION.md`, `NOVELTY.md` and Part 7 of `AUDIT_RESOLUTION.md` with the checks of
+  section 5. Nothing was found: no absolute paths or user names, no internal names, no generic phrase about labs
+  and no infrastructure jargon.
+
+**Verdict after re-verification: PASS.** There is still no Must-Fix and no Should-Fix. N1–N3 are resolved in the
+docs, the sources are byte-identical to the audited clean build, and the wording is clean.

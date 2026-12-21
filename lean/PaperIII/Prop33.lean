@@ -166,8 +166,9 @@ omit [Fintype p] [Fintype q] in
 theorem entryMap_apply (i j : Fin 3) (A : Matrix (Fin 3) (Fin 3) K) : entryMap i j A = A i j := rfl
 
 omit [Fintype p] [Fintype q] in
-/-- **The named input is consistent:** the full space `Alt₃ ⊆ Mat₃(K)` is of type `Alt₃` (with
-`ι = π = 1`). -/
+/-- **Sanity check of the encoding:** the full space `Alt₃ ⊆ Mat₃(K)` is of type `Alt₃` (with
+`ι = π = 1`). The truth of `Alt3Classification K` for algebraically closed `K` rests on the cited
+classification. -/
 theorem alt3Type_full :
     Alt3Type (LinearMap.range (alt3Lin (LinearMap.proj (R := K) (φ := fun _ : Fin 3 => K) 0)
       (LinearMap.proj 1) (LinearMap.proj 2))) := by
