@@ -1,6 +1,6 @@
 # Resolution of the audit findings
 
-The twelve parts below answer the twelve audits in `AUDIT.md`, in the same order.
+The thirteen parts below answer the thirteen audits in `AUDIT.md`, in the same order.
 
 # Part 1 (stage 1)
 
@@ -499,3 +499,75 @@ compiler messages apart from the `#print axioms` output, 161 declarations with s
 
 After the re-verification (PASS), its cosmetic points were applied to the documentation only: the delta now
 says that `H12_eq_Mtable` is in `ExactTable.lean`, and three lines were rewrapped. No source file changed.
+
+# Part 13 (stage 13)
+
+### Response to the audit of the version 7 additions
+
+The audit found no error in a Lean statement or proof (overall verdict PASS with nits). All six findings were
+taken. Finding 3 was resolved by a proof rather than by rewording, so that the exact table now holds for the
+paper's `M`. The sources changed only in `PaperIII/AllFields.lean` (new section, new import of `ExactTable`, and
+docstrings), `PaperIII/AnyExt.lean` (two phrases), `PaperIII/Main.lean` (docstring),
+`AxiomsCheck/PaperIIIAxioms.lean` (the 15 new theorems) and `DEPS.txt` (the new import of `ExactTable.lean`). A
+new clean build of all 41 modules compiles with no message except the axiom output: 223 declarations, all within
+`[propext, Classical.choice, Quot.sound]`.
+
+1. **Release description, order of the bullets.** Taken. The `AllFields.lean` bullet now follows the bullet on
+   the `_final` forms and says that it comes from the `_anyField` forms.
+2. **Differences, item 3, first bullet.** Taken. `AnyExt.lean` and `AllFields.lean` are added to the exceptions,
+   with a clause for each: `ncrk_bc_eq_any` relates a space over `F` to its base change to any extension, and
+   the statements of `AllFields.lean` range over all fields `F` in `Type`, with the commutative rank over `F̄`.
+3. **The exact table and `Mall`.** Taken, by proof. New in `AllFields.lean`:
+   - `bc_span_range`: the base change of the span of a family is the span of the base changes;
+   - `altM_map`, `bc_altSp`, `xM_map`, `bc_xSp`: the base change of `Alt₃` and of `X(2, 5)` over `F` is the same
+     space over the extension;
+   - `FullAll F r w` (a space with `w` columns and `ncrk = w` whose commutative rank is `r` after every base
+     change), `FullAll.add` (with `bc_dsum`, `crk_bc_dsum` and `full_dsum`), `fullAll_zero`, `fullAll_one`,
+     `fullAll_alt`, `fullAll_X`, and `fullAll_table`: the witnesses of `thm12_1_lower`, over every field
+     `F` in `Type`;
+   - `le_Mall_of_fullAll`, `Mall_eq_Mtable` (`M(r) = Mtable r` for `r ≤ 8`, from `Mall_le_H12`,
+     `H12_eq_Mtable` and the witnesses over `ℚ`), `exists_eq_Mall_of_fin_nine` (attained over every field `F`
+     in `Type`, with the commutative rank over `F̄`), and `defectAll_six` (`Δ(6) = 2`).
+
+   The statements in the places listed by the finding are now true for `Mall` and `defectAll` as well. The
+   table gets a row for the exact table of the paper's `M`, note 26 describes the argument, and `Main.lean`
+   and the release description name the new theorems. These additions were made after the audit and were not
+   seen by it; the final check, reproduced at the end of Part 13 of `AUDIT.md`, re-derives them.
+4. **Fields in `Type`.** Taken. The docstrings of `ncrk_le_Mall`, `ncrk_le_two_mul_sub_defectAll`,
+   `defectAnyField_div_log_tendsto` and `sliceRank_le_two_mul_sub_defectAll`, and the module docstring, now say
+   "every field `F` in `Type`". So do the table rows and the release-description bullets. Note 26 says which
+   theorems of `AllFields.lean` take their field in `Type`, and that the `_anyField` forms allow any universe.
+5. **"Of the same size".** Taken. `AnyExt.lean` (module docstring and the comment in the proof of
+   `ncrk_le_ncrk_bc_any`) and the `Main.lean` bullet now say "of at most the same size". The release description
+   now says that a minimal compression of `L_K` gives a solution in `K` of a polynomial system over `F`.
+6. **`r ≥ 1`.** Taken. The row for Theorem 1.2 (4) in the paper's form states `SR_F(T) ≤ 2r − Δ(r)` and,
+   separately, `2r − Δ(r) ≤ min(…)` for `r ≥ 1`.
+
+**Observations.** O1 is taken: the release description now says that the paper's abstract states the
+invariance for arbitrary field extensions and that Lemma 2.1 proves the case `K = F̄`. O2–O4 need no change.
+
+---
+
+### Response to the final check of version 7
+
+The final check found no error in a Lean statement or proof (overall verdict PASS with nits). All four findings
+were taken; they change one docstring line of `PaperIII/AllFields.lean`, note 26 of `FORMALIZATION.md` and the
+head of `AUDIT.md`. A new clean build of all 41 modules compiles with no message except the axiom output (223
+declarations, all within `[propext, Classical.choice, Quot.sound]`), and the package was rebuilt from it.
+
+1. **`FullAll`, `fullAll_table`.** Taken. Their docstrings now say "after every base change to a field in
+   `Type`", and the module docstring names `bc_altSp` and `bc_xSp` (any universe) apart from `FullAll` (extensions
+   in `Type`).
+2. **Note 26, last bullet.** Taken, with the suggested wording: the theorems whose field enters `ncrkVals`,
+   `defectAnyField` or `FullAll` take it in `Type`; the base-change tools of the module, which are listed, and the
+   `_anyField` forms allow any universe.
+3. **Note 26, first bullet.** Taken: "every lower bound on `Δ(r)` of Theorem 1.2 (1)–(3) follows from the
+   `_anyField` form for a space at which `M(r)` is attained".
+4. **Head of `AUDIT.md`.** Taken. The caveat on stage-specific references now covers Parts 1–13 and says that
+   Part 13 refers to the audited draft and its final check to the released package. The bullet for Part 13
+   describes it as the audit of a draft of stage 13 and says that the exact table for the paper's `M` was proved
+   after that audit, in response to its Finding 3, was not seen by it, and is covered by the final check. Part 13
+   of `AUDIT_RESOLUTION.md` says the same in its answer to Finding 3.
+
+**Observations.** The first is taken: the response to the audit now names the new import of `ExactTable` among
+the changes to `AllFields.lean`. The second needs no change.

@@ -35,5 +35,7 @@ PaperIII/SuperLogSpaces.lean PaperIII/Lemma42.lean PaperIII/Thm12Three.lean
 PaperIII/Lemma41Two.lean PaperIII/Lemma41.lean PaperIII/HigherId.lean PaperIII/Generic.lean PaperIII/Thm12One.lean
 PaperIII/DeltaM.lean PaperIII/H12.lean
 PaperIII/DeltaMTwo.lean PaperIII/DeltaM.lean PaperIII/Thm12Three.lean
-PaperIII/Main.lean PaperIII/HigherId.lean PaperIII/Thm12One.lean PaperIII/Thm12Two.lean PaperIII/Thm12Three.lean PaperIII/Alt3.lean PaperIII/Lemma41Two.lean PaperIII/DeltaMTwo.lean PaperIII/LogGap.lean PaperIII/SuperLogSpaces.lean PaperIII/Prop33.lean PaperIII/Prop35.lean PaperIII/Prop35Eight.lean PaperIII/MFour.lean PaperIII/TowerBounds.lean PaperIII/FinalForms.lean PaperIII/AnyField.lean PaperIII/SliceRank.lean PaperIII/TableLowerC.lean PaperIII/DimBounds.lean PaperIII/ExactTable.lean
+PaperIII/Main.lean PaperIII/HigherId.lean PaperIII/Thm12One.lean PaperIII/Thm12Two.lean PaperIII/Thm12Three.lean PaperIII/Alt3.lean PaperIII/Lemma41Two.lean PaperIII/DeltaMTwo.lean PaperIII/LogGap.lean PaperIII/SuperLogSpaces.lean PaperIII/Prop33.lean PaperIII/Prop35.lean PaperIII/Prop35Eight.lean PaperIII/MFour.lean PaperIII/TowerBounds.lean PaperIII/FinalForms.lean PaperIII/AnyField.lean PaperIII/SliceRank.lean PaperIII/TableLowerC.lean PaperIII/DimBounds.lean PaperIII/ExactTable.lean PaperIII/AnyExt.lean PaperIII/AllFields.lean
 AxiomsCheck/PaperIIIAxioms.lean PaperIII/Main.lean
+PaperIII/AnyExt.lean PaperIII/AnyField.lean
+PaperIII/AllFields.lean PaperIII/SliceRank.lean PaperIII/TableLowerA.lean PaperIII/DeltaMTwo.lean PaperIII/ExactTable.lean

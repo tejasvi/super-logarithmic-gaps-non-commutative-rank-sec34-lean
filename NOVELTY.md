@@ -70,3 +70,19 @@ rank, tensor, Kronecker canonical form, matrix pencil). No statement of the pape
 - The bound `ncrk ≤ 2r − s₂(r)` is the result of the companion paper. It is reproved here over infinite
   fields as a step towards `Δ ≥ 1`. The only other Lean development of these notions we know of is the
   companion formalization of that bound, whose definitions are restated here.
+
+## Version 7
+
+Date: 2026-12-23. Method: keyword-only web searches (non-commutative rank, commutative rank, maximum gap,
+matrix spaces, field extension, Fortin and Reutenauer, Derksen and Makam). No statement of the paper was typed
+into a search.
+
+- **Lemma 2.1 for every field extension** (`AnyExt.lean`). The invariance of the minimal compression size, and of
+  the non-commutative rank, under every field extension is known: the paper cites Fortin and Reutenauer
+  ([FR04, Corollary 3]), who obtain it through free skew fields. The route here is elementary: a polynomial
+  system for a minimal compression, Hilbert's Nullstellensatz (from Mathlib), and the algebraic case proved by
+  the paper's filtration argument. No novelty is claimed.
+- **`M(r)` and `Δ(r)` over all fields** (`AllFields.lean`). These are the paper's own definitions, and the
+  statements are the paper's (Theorem 1.2 (1)–(4) and the lower bounds of Theorem 1.3 (2)), derived from
+  results already in this package. The monotonicity of `M` (a direct sum with `Mat_1`) is elementary. Our
+  searches found no other Lean formalization of these functions.

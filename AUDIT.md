@@ -1,6 +1,6 @@
 # Independent audits: Lean formalization of Paper III, Sections 3–4 (part)
 
-The record was built in twelve stages, each audited independently by reading the Lean sources and the
+The record was built in thirteen stages, each audited independently by reading the Lean sources and the
 documentation against the paper. The reports are reproduced below, in order:
 
 - **Part 1 (stage 1):** Lemma 3.1 (1), Lemma 3.2, the arithmetic of Theorem 1.2, Lemma 4.1 (1)–(2), and the
@@ -23,13 +23,18 @@ documentation against the paper. The reports are reproduced below, in order:
   bounds of Theorem 1.2 (1)–(3) for matrix spaces over every field, finite or infinite.
 - **Part 11 (stage 11):** Theorem 1.2 (4), the bounds for order-3 slice rank over every field (version 5 of
   this record, which contains stages 10–11).
-- **Part 12 (stage 12, this release):** the lower bounds behind the exact table `M(0..8)` and the exact table
-  itself, and Theorem 1.4 (1) with the upper bound of Theorem 1.4 (2), over every field (version 6).
+- **Part 12 (stage 12):** the lower bounds behind the exact table `M(0..8)` and the exact table itself, and
+  Theorem 1.4 (1) with the upper bound of Theorem 1.4 (2), over every field (version 6).
+- **Part 13 (stage 13, this release):** the audit of a draft of stage 13: Lemma 2.1 for every field extension,
+  and the paper's `M(r)` and `Δ(r)` over all fields, with Theorem 1.2 (1)–(4) and the lower bounds of
+  Theorem 1.3 (2) for them (version 7). The exact table for the paper's `M` was proved after that audit, in
+  response to its Finding 3, and was not seen by it; the final check at the end of Part 13 covers it.
 
-Each stage contains the previous one, and stage 12 is the released package. File and line references in
-Parts 1–11 refer to the sources and documentation as they stood at that stage; in particular `FORMALIZATION.md`
+Each stage contains the previous one, and stage 13 is the released package. File and line references in
+Parts 1–13 refer to the sources and documentation as they stood at that stage (in Part 13, the audited draft; its
+final check refers to the package before the changes listed in the response to it); in particular `FORMALIZATION.md`
 and `NOVELTY.md` there mean the versions audited at that stage. "The first", "second" and "final clean build"
-refer to the builds of the stage being audited; only the logs of the final clean build of stage 12 are shipped, as
+refer to the builds of the stage being audited; only the logs of the final clean build of stage 13 are shipped, as
 `logs/full/`.
 
 # Part 1 (stage 1)
@@ -4460,7 +4465,7 @@ So both forms hold over every field, finite or not, exactly as the paper states 
 
 Scope:
 - Part 12 of `AUDIT_RESOLUTION.md`;
-- the final clean build (`logs/full/`);
+- the final clean build of that stage (not shipped);
 - the source changes since the first clean build;
 - the updated `FORMALIZATION.md` and `NOVELTY.md`.
 
@@ -4516,7 +4521,7 @@ I built nothing.
 - The printed names that are absent from `Main.lean` are exactly the ten helpers the delta lists, so the
   description at `:7-10` still holds. Every theorem named in `Main.lean` is printed.
 - Checking the sources against the source hashes of the final clean build gives OK on all 40 entries, which are all the files
-  in `src/`. The build's source copy is identical to `src/`, and `logs/full/DEPS.txt` equals `src/DEPS.txt`.
+  in `src/`. The build's source copy is identical to `src/`, and the dependency list of that build equals `src/DEPS.txt`.
 - The sources have 10,927 lines, as the resolution file says.
 
 **(4) The document fixes are correct.** None of them adds an inaccuracy.
@@ -4564,3 +4569,537 @@ modules, 161 declarations, 10,927 lines) and the list of changed files. There ar
   `src/`.
 - Every recommended fix is applied correctly, with no new inaccuracy.
 - Only the cosmetic points above remain.
+
+# Part 13 (stage 13)
+
+### Independent audit: Paper III Sections 3–4 record, version 7 additions
+
+**Scope.** The two new modules `lean/PaperIII/AnyExt.lean` (285 lines) and `lean/PaperIII/AllFields.lean`
+(433 lines); the changes to `lean/PaperIII/Main.lean`, the check module `lean/AxiomsCheck/PaperIIIAxioms.lean`
+and `lean/DEPS.txt`; the clean-build log; and the drafts of the release description and `FORMALIZATION.md`.
+
+**Method.** Every file was read as text. The proofs were re-derived by hand against the paper (the definitions
+of Section 1, Theorem 1.2, Theorem 1.3 (2), Lemma 2.1) and against the Mathlib sources at the pinned commit
+`56a00585`, also read as text. No Lean tooling was run. Checksums, diffs, import lists, line counts and the
+axiom output were checked with small read-only Python tools.
+
+### (a) Statements — PASS with nits
+
+**`lean/PaperIII/AnyExt.lean`.**
+- `ncrk_le_ncrk_bc_any`: for fields `F`, `K` (any universes) with `[Algebra F K]`, finite index types
+  `m n : Type` and `L : Submodule F (Matrix m n F)`, `ncrk L ≤ ncrk (bc K L)`. `ncrk_bc_eq_any`:
+  `ncrk (bc K L) = ncrk L`. No named input. For fields, `[Algebra F K]` is exactly a field extension (the map
+  is injective). `bc K L` is the `K`-span of the images of the members of `L`, i.e. `L_K`, and `ncrk` is the
+  record's minimal compression size `dim Y + codim U`. So the two theorems state `ncrk_F(L) ≤ ncrk_K(L_K)` and
+  `ncrk_K(L_K) = ncrk_F(L)` for every field extension `K/F`, algebraic or not.
+- `exists_zero_algebraicClosure`: a set `S` of polynomials over `F` in finitely many variables (`[Finite σ]`;
+  `S` itself may be infinite) with a common zero in some field `K` with `[Algebra F K]` has a common zero in
+  `AlgebraicClosure F`. This is a correct form of the weak Nullstellensatz, relative to the base field. In this
+  Mathlib, `MvPolynomial.vanishingIdeal_zeroLocus_eq_radical` takes `[Field k] [Field K] [Algebra k K]
+  [IsAlgClosed K] [Finite σ]`, so the points may lie in any algebraically closed `F`-algebra, as note 25 says.
+- `CVar d a b m n = (Fin a × n) ⊕ (Fin b × m) ⊕ (Fin d × Fin a × Fin b) ⊕ (Fin a × n)`. Sums associate to the
+  right, so `inl` holds the entries of the `uᵢ`, `inr ∘ inl` those of the `y_k`, `inr ∘ inr ∘ inl` the
+  `c_{lik}`, and `inr ∘ inr ∘ inr` the entries of `V`. This is the order of the docstring.
+- `eqnP B l i r = ∑_s C(B_l[r,s])·X(u_{i,s}) − ∑_k X(c_{lik})·X(y_{k,r})`, that is
+  `(B_l uᵢ)_r − ∑_k c_{lik} (y_k)_r`. `eqnR i j = ∑_s X(V_{i,s})·X(u_{j,s}) − C(δ_{ij})`, that is
+  `(V U)_{ij} − δ_{ij}` for the `n × a` matrix `U` with columns `uᵢ`. `compSys a b B` is the union of the
+  ranges of `eqnP` over `(l, i, r)` and of `eqnR` over `(i, j)`. All three encode what their docstrings say.
+- Relation to the paper. Lemma 2.1 states `ncrk_F(L) = ncrk_{F̄}(L)`. The paper introduces it (line 222) as
+  showing that minimal compression size does not drop under algebraic field extensions, "cf. [FR04,
+  Corollary 3]", and its proof treats `F̄` by filtration. The new theorems extend the descent inequality to
+  every extension, which is a known statement. The module docstring says this: "This invariance is known (the
+  paper points to [FR04, Corollary 3]); here it is derived from Lemma 2.1 and Hilbert's Nullstellensatz".
+  Accurate. See also observation O1.
+
+**`lean/PaperIII/AllFields.lean`.**
+- `ncrkVals r` is the set of `ncrk L` over all `F : Type` with `Field F`, all finite `p q : Type` (with
+  decidable equality) and all `L : Submodule F (Matrix p q F)` with `crk (bc (AlgebraicClosure F) L) = r`;
+  `Mall r = sSup (ncrkVals r)`; `defectAll r = 2r − Mall r`.
+- Faithfulness. The paper (line 80) sets `crk(L) := max_{A ∈ L ⊗ F̄} rank A` and `ncrk(L) := ncrk_{F̄}(L)`, and
+  (lines 130, 133) `M(r) := max_{crk(L) = r} ncrk(L)` over all fields and matrix formats. Here
+  `crk (bc (AlgebraicClosure F) L)` is the paper's `crk(L)`, and `ncrk L = ncrk_F(L)` equals
+  `ncrk_{F̄}(L_{F̄})` by `ncrk_bc_eq`. So `ncrkVals r` is the paper's set of values, restricted to fields in
+  `Type`. It is nonempty and bounded (`ncrkVals_nonempty`, `ncrkVals_bddAbove`), so `sSup` is a maximum
+  (`Mall_mem`), like the paper's `max`. The existential `Fintype` and `DecidableEq` instances do not restrict
+  the set: `Fintype` is a subsingleton, a `DecidableEq` instance always exists classically, and `bc`, `crk` and
+  `ncrk` do not use them. `defectAll 0 = 0`, where the paper defines `Δ(r)` only for `r ≥ 1`. This is
+  disclosed.
+- Universe restrictions (fields in `Type`, index types in `Type`). These are acceptable. A space over a field
+  in any universe has the same `ncrk_F(L)` and `crk(L_{F̄})` as the same space over the subfield generated by
+  the entries of a basis of `L`. That subfield is countable, so it has a copy in `Type`. The equality uses
+  `ncrk_bc_eq_any` for `ncrk` and the invariance of the generic rank for `crk`. So nothing is lost
+  mathematically. The reduction is not formalized, which is usual. Disclosure: the module docstring of
+  `AllFields.lean`, the docstring of `ncrkVals` (for fields), and in `FORMALIZATION.md` the definitions, item 3
+  of the Differences and note 26. It is not in the release description. Several docstrings and table rows also
+  say "every field `F`" for theorems whose field is in `Type` (Finding 4).
+- `defectAnyField F r` (for `F : Type`) is the least `2r − ncrk_F(L)` over the spaces `L` over `F` with
+  `crk(L_{F̄}) = r`. The set is nonempty (`Mat_r(F)`), so `sInf` is a minimum. Every such `ncrk_F(L)` is at most
+  `Mall r`, so `defectAnyField F r ≥ Δ(r)`, and the limit follows from `defectAll_div_log_tendsto`. This is a
+  fair "form over every field": it uses the paper's `crk` (over `F̄`), it holds for finite and infinite `F`, and
+  it is weaker than the all-fields limit, which is the paper's statement. See observation O2.
+- `sliceRank_le_two_mul_sub_defectAll`: `sliceRank T ≤ 2r − defectAll r` with
+  `r = genRank (AlgebraicClosure F) T = max_{x ∈ F̄^a} rank M(x)`. This is the first inequality of Theorem
+  1.2 (4). The paper assumes `r ≥ 1`; the Lean statement needs no such condition, so it is at least as strong.
+  `two_mul_sub_defectAll_le_min` (for `r ≥ 1`) is the second inequality, with
+  `Nat.log 2 r / 3 = ⌊(log₂ r)/3⌋`.
+- `deltaMall_*`: `deltaM M r = 2r − max_{x ≤ r, y ≤ r − x} (min(r, M x) + min(r, M y))` is the paper's
+  `δ_M(r)` (lines 179–187). The five theorems are the five bounds with the paper's ranges (`r ≥ 2`; `r = 8`;
+  `2^k` with `k ≥ 4`; `r ≥ 4`; `r ≥ 4 R_K` with `K ≥ 1`) for `M = Mall`. They state what the paper states.
+- Theorem 1.2 (1) also gives the exact values `M(0..8)` and the exactness of the threshold `7`. For `Mall`,
+  only the upper bounds follow (`Mall_le_H12`); `Mtable r ≤ Mall r` and `defectAll 6 = 2` are not stated. The
+  new texts do not claim them, but the existing exact-table wording now reads as if they were proved
+  (Finding 3).
+
+### (b) Proofs — PASS
+
+**`AnyExt.lean`.**
+1. *Properness of the ideal.* If `span S = ⊤`, then `1 ∈ span S ≤ ker (aeval x)`, so `1 = 0` in the field `K`.
+2. *Nullstellensatz step.* If `zeroLocus F̄ (span S) = ∅`, then `vanishingIdeal_zeroLocus_eq_radical` and
+   `vanishingIdeal_empty` give `(span S).radical = ⊤`, hence `span S = ⊤` (`Ideal.radical_eq_top`), a
+   contradiction. A point of the zero locus is a common zero of `S` (`mem_zeroLocus_iff`,
+   `Ideal.subset_span`). The instances used (`IsAlgClosed (AlgebraicClosure F)`, `Finite σ`) are available.
+3. *Solution in `K` and the left inverse `V`* (`exists_zero_compSys`). Take bases `bU`, `bY` of `U`, `Y`.
+   `B_l uᵢ ∈ Y` by the compression property applied to `(B_l).map ∈ bc K L` (`map_mem_bc`). The coordinates
+   `c_{lik}` come from `bY.repr`, and `sum_repr` gives `B_l uᵢ = ∑_k c_{lik} y_k`. The matrix `Um` with
+   columns `uᵢ` has trivial kernel: `Um *ᵥ w = ∑ wᵢ uᵢ` (up to `mul_comm`), and the `uᵢ` are independent.
+   `LinearMap.exists_leftInverse_of_injective` gives `g` with `g ∘ Um = id`, and `toMatrix'` turns this into
+   `toMatrix' g * Um = 1` (`toLin'_apply'`, `toMatrix'_comp`, `toMatrix'_toLin'`, `toMatrix'_id`). The point
+   assigns `uᵢ`, `y_k`, `c` and `V = toMatrix' g`. By `aeval_eqnP` and `aeval_eqnR`, each equation becomes an
+   entry of `B_l uᵢ = ∑ c y` or of `V Um = 1`.
+4. *Evaluation lemmas.* `aeval` of sums, products, `C` and `X` gives the displayed right-hand sides.
+5. *Linear independence and the compression of `L_E`* (`ncrk_bc_le_of_zero`). From a zero in a field `E` we get
+   `B_l uᵢ = ∑_k c_{lik} y_k` and `V Um = 1`. If `∑ gᵢ uᵢ = 0`, then `Um g = 0`, so
+   `g = (V Um) g = V (Um g) = 0`. Every `A ∈ L` is `∑ β_l B_l`. Base change is linear in `A`, so
+   `A_E uᵢ ∈ span y`. Span induction over the generators of `bc E L`, then over those of `span u`, shows that
+   `(span u, span y)` is a compression of `L_E`. *Dimension count:* `dim span u = a` (`finrank_span_eq_card`)
+   and `dim span y ≤ b` (`finrank_range_le_card`). `Nat.sInf_le` then gives
+   `ncrk(L_E) ≤ dim span y + (n − a) ≤ b + (n − a)`.
+6. `ncrk_le_ncrk_bc_any`. A minimal compression `(U, Y)` of `L_K` exists (`Nat.sInf_mem`; the set contains the
+   size of `(⊤, ⊤)`). Steps 3, 2 and 5 give `ncrk(L_{F̄}) ≤ dim Y + (n − dim U) = ncrk(L_K)`, and
+   `ncrk_le_ncrk_bc` at `F̄` gives `ncrk_F(L) ≤ ncrk(L_{F̄})`. `ncrk_bc_eq_any` adds `ncrk_bc_le`.
+
+**`AllFields.lean`.**
+1. `crk_bc_top`: `≤` by `rank_le_card_width`; `≥` because `1.map = 1 ∈ bc K ⊤` has rank `t`.
+2. `ncrk_le_ncrk_dsum`. Take a minimal compression `(U, Y)` of `L₁ ⊕ L₂`, and set `U₁ = {u : (u, 0) ∈ U}`
+   (`comap` of the inclusion) and `Y₁ = π₁ Y`. Since `diag(A, 0)(u, 0) = (A u, 0)` (`blk1_mulVec`), `(U₁, Y₁)`
+   is a compression of `L₁`, and `dim Y₁ ≤ dim Y`. Let `R` be the range of the inclusion, of dimension `n₁`.
+   Then `dim(U ⊔ R) + dim(U ⊓ R) = dim U + n₁` (`Submodule.finrank_sup_add_finrank_inf_eq`) and
+   `dim(U ⊔ R) ≤ n₁ + n₂`. Also `U ⊓ R` is the image of `U₁` (`Submodule.map_comap_eq`), so
+   `dim(U ⊓ R) ≤ dim U₁`. Hence `dim U ≤ n₂ + dim U₁`, so `n₁ − dim U₁ ≤ (n₁ + n₂) − dim U` (the truncated
+   subtractions are exact by `dim U₁ ≤ n₁` and `dim U ≤ n₁ + n₂`). So
+   `ncrk L₁ ≤ dim Y₁ + (n₁ − dim U₁) ≤ ncrk(L₁ ⊕ L₂)`.
+3. `map_bc_le` is `Submodule.map_span_le`. `bc_dsum`, `⊆`: each generator satisfies
+   `diag(X, Y).map = diag(X.map, Y.map)` (`Matrix.fromBlocks_map`), which lies in the `K`-subspace
+   `dsum (bc K L₁) (bc K L₂)`. `⊇`: write `diag(X, Y) = diag(X, 0) + diag(0, Y)`. The images of `bc K L₁` and
+   `bc K L₂` under the two block embeddings lie in `bc K (dsum L₁ L₂)` by `map_bc_le`, since on generators
+   `diag(A.map, 0) = diag(A, 0).map`. `crk_bc_dsum` follows from `bc_dsum` and the version-6 `crk_dsum`.
+4. `ncrkVals` is bounded by `2r`, since `ncrk_F(L) ≤ H₁₂(crk) ≤ 2 crk` (`ncrk_le_H12_anyField`,
+   `H12_add_s2_le`). It is nonempty by `Mat_r(ℚ)` and `crk_bc_top`.
+5. *Maximizers, `subst`, `omega`.* `Mall_mem` (`Nat.sSup_mem`) gives `F : Type` and `L` with `crk(L_{F̄}) = r`
+   and `ncrk L = Mall r`. `subst` replaces the bound variable `r` by `crk(L_{F̄})`, and the version-6
+   `_anyField` bound for `L` gives the claim. The `omega` steps are linear facts over `ℕ`, and the truncated
+   subtraction is exact by `Mall r ≤ 2r`. For example, in `three_le_defectAll`, `ncrk L + 3 ≤ 2r` and
+   `ncrk L = Mall r` give `3 ≤ 2r − Mall r`. `defectAll_superlog` and `defectAll_logstar` rewrite `Mall r`
+   back to `ncrk L` under the cast. `le_Mall` uses `ncrk_top`. `Mall_le_succ` uses `L ⊕ Mat_1(F)` with
+   `crk_bc_dsum`, `crk_bc_top`, `ncrk_le_Mall` and `ncrk_le_ncrk_dsum`.
+6. *Limit.* For `r ≥ R_2`, `Δ(r) ≥ c_2 · log₂ r · log₂ log₂ r` (`defectAll_superlog` with `K = 2`;
+   `ilog 1 r = log r / log 2` by definition). With `log r > 0` (`r ≥ 2^64`) and `le_div_iff₀`, this gives
+   `Δ(r)/log r ≥ (c_2 / log 2) · log₂ log₂ r`, and `log₂ log₂ r → ∞` (`tendsto_logb_atTop` twice;
+   `tendsto_atTop_mono'`). The argument is that of the version-6 `defect_div_log_tendsto`.
+   `defectAnyField_div_log_tendsto` follows by `div_le_div_of_nonneg_right` for `r ≥ 1`.
+7. `deltaMall_*` instantiate the abstract results at `M = Mall`, with inputs `Mall_mono`, `Mall_le_H12` and
+   `Mall_le_two_mul`. For (d), the input `M t + (⌊log₂ t⌋/3 + 2) ≤ 2t` for `t ≥ 8` comes from `defectAll_log`
+   (the indicator is `1` for `t ≥ 8`) and `Mall_add_defectAll`. For (e), the input on `2t − M t` for `t ≥ R_K`
+   is `defectAll_superlog`, by unfolding `defectAll`.
+
+**Forbidden constructs.** Neither module contains `sorry`, `admit`, `axiom`, `native_decide` or `set_option`,
+and neither does the rest of the tree. The two modules also have no `decide`, attributes, instances,
+`implemented_by`/`extern` or `macro`/`elab`. There are no hidden or control characters: the non-ASCII
+characters are mathematical symbols, plus a combining macron used for `F̄` in comments only.
+
+### (c) Byte identity — PASS
+
+- 37 of the 40 files of version 6 are byte-identical (sha256).
+- `lean/PaperIII/Main.lean` gains `public import PaperIII.AnyExt`, `public import PaperIII.AllFields` and two
+  docstring bullets (14 lines), and nothing else.
+- `lean/AxiomsCheck/PaperIIIAxioms.lean` gains 47 `#print axioms` lines at the end (161 → 208), and nothing
+  else.
+- In `lean/DEPS.txt`, the line of `Main.lean` gains `PaperIII/AnyExt.lean PaperIII/AllFields.lean`, and two
+  lines are added: `PaperIII/AnyExt.lean PaperIII/AnyField.lean` and
+  `PaperIII/AllFields.lean PaperIII/SliceRank.lean PaperIII/TableLowerA.lean PaperIII/DeltaMTwo.lean`. These
+  match the own-module imports. The Mathlib import `Mathlib.RingTheory.Nullstellensatz` is not listed, which
+  is the convention. A full check of all 41 entries against the imports found no mismatch.
+
+### (d) Build — PASS
+
+- All 41 modules (40 under `PaperIII/` and the check module) have `rc=0`. The toolchain is Lean `v4.35.0`,
+  with `-DElab.async=false -DautoImplicit=false -DrelaxedAutoImplicit=false`, single-threaded.
+- The only non-empty compiler output is that of the check module: 208 lines, each of the form "depends on
+  axioms", in the same order as its 208 `#print axioms` lines, and all within
+  `[propext, Classical.choice, Quot.sound]`. `map_bc_le` and `bc_dsum` use only `propext` and `Quot.sound`.
+  The outputs of `AnyExt.lean` and `AllFields.lean` are empty.
+- `SOURCES.sha256` has 42 entries, all of which match the source tree, and the tree has no unlisted file. The
+  copy of `DEPS.txt` in the log equals the tree's.
+- The check module prints all 47 theorems of the two new modules. The 208 printed declarations are 207
+  theorems and the definition `act`. Every theorem named in the docstring of `Main.lean` is printed.
+- The Mathlib copy read for this audit is at commit `56a005855ea17e0b0958f73ec801ae140b0a1679`, the commit
+  pinned by the record.
+
+### (e) Docstrings — PASS with nits
+
+- The relation to the paper is stated correctly: generalization of the descent of Lemma 2.1, a known
+  invariance; `Mall`/`defectAll` as the paper's `M(r)`/`Δ(r)` with `crk` over `F̄`.
+- The theorem numbers are correct: Theorem 1.2 (1)–(4), and Theorem 1.3 (2) (a)–(e) in the record's labelling
+  of the five bounds, in the paper's order.
+- The Mathlib names are correct: `MvPolynomial.vanishingIdeal_zeroLocus_eq_radical` exists and plays the stated
+  role.
+- The docstrings of `CVar`, `eqnP`, `eqnR`, `compSys`, `exists_zero_compSys`, `ncrk_bc_le_of_zero`,
+  `ncrk_le_ncrk_dsum`, `map_bc_le`, `bc_dsum`, `crk_bc_top`, `ncrkVals`, `Mall`, `defectAll`,
+  `defectAnyField` and `deltaMall_*` match the code.
+- Nits: Findings 4 and 5.
+
+### (f) Documentation drafts — PASS with nits
+
+Verified:
+- The counts. There are 40 library modules, counting `Main.lean` as version 6 did. The total of 11,708 lines
+  was recounted from the tree: 10,927 in version 6, plus 718 in the two modules, 16 in `Main.lean` and 47 in
+  the check module. The 208 declarations are 207 theorems and one definition.
+- The definitions paragraph of `FORMALIZATION.md` and its five new table rows. Every Lean identifier in the new
+  text exists.
+- Notes 25 and 26. They are accurate. For example, note 26's account of the limit matches the proof, and note
+  25's account of the Nullstellensatz step matches the Mathlib statement.
+- The changed paragraphs of "Differences from the paper": the last bullet of item 3, item 4 and item 5.
+- The removal of the two items from the not-formalized list of the release description ("the limit … in a
+  form over every field …, and the form `SR_F(T) ≤ 2r − Δ(r)` …" and "the equality … under non-algebraic
+  extensions"). Also the corresponding changes in `FORMALIZATION.md`: the "Field extensions" item of its
+  not-formalized list, "has no `_anyField` form", and "This form is not stated, since `M(r)` over all fields is
+  not defined here" are all gone. No remaining text claims that these items are not formalized. The module
+  docstrings of version 6 that speak of an abstract `M` or `Δ` still describe those modules correctly.
+- The version history in the release description. The identifier given for version 6
+  (`10.5281/zenodo.25500860`) agrees with the published version 6, and the filtration argument was indeed
+  added in version 5.
+
+Findings 1, 2, 3, 4 and 6 concern the drafts.
+
+### Findings
+
+1. **Location:** the release description, "What is formalized", first and second bullets.
+   **Issue:** The first bullet ends "…(the `_anyField` forms and `SliceRank.lean`), from the following." In
+   version 6, "the following" was the bullet on the `_final` forms. The new `AllFields.lean` bullet now sits
+   between the two, so the text says that the `_anyField` bounds come from the `M(r)`/`Δ(r)` results. That is
+   the reverse of the dependency: `AllFields.lean` builds on the `_anyField` forms.
+   **Fix:** Move the `AllFields.lean` bullet below the `_final` bullet, or replace "from the following" by
+   "from the `_final` forms below".
+
+2. **Location:** `FORMALIZATION.md`, "Differences from the paper", item 3 ("One field"), first bullet.
+   **Issue:** The list of exceptions ("except the statements of `AnyField.lean`, `SliceRank.lean` and
+   `DimBounds.lean`") has not been updated. The statements of `AnyExt.lean` (base change to an arbitrary
+   extension) and of `AllFields.lean` (`crk` of the base change to `F̄`) are exceptions too.
+   **Fix:** Add both modules, with a clause for each.
+
+3. **Location:** the `FORMALIZATION.md` table row "Theorem 1.2 (1), the exact table" ("`H₁₂(r) = M(r)` for
+   `r ≤ 8` … `M(r)` is attained over every field; in particular `Δ(6) = 2`"); the bullet on `thm12_1_lower`
+   in item 3 of the Differences; the release-description bullet "The exact table `M(0..8)`"; and the
+   exact-table bullet in the docstring of `lean/PaperIII/Main.lean` (line 130).
+   **Issue:** `Mall` and `defectAll` are now introduced as "the paper's `M(r)`" and "`Δ(r)`", so "`M(r)`" and
+   "`Δ(6)`" in these places read as `Mall` and `defectAll`. But `Mtable r ≤ Mall r` (for `r ≤ 8`) and
+   `defectAll 6 = 2` are not proved. `thm12_1_lower` computes `crk` over the witnesses' own field, `Mall` uses
+   `crk` of the base change to `F̄`, and no lemma relates the two. Only the upper bounds, such as
+   `Mall 12 ≤ 21`, follow from `Mall_le_H12`.
+   **Fix:** Write `Mtable r` in these places, and add to note 26 that the exact values and the exactness of
+   the threshold `7` are not stated for `Mall`/`defectAll`. Alternatively, prove `Mall r = Mtable r` for
+   `r ≤ 8`, e.g. by computing `crk` of the base change of each witness with `bc_dsum` and `crk_bc_dsum`.
+
+4. **Location:** in `lean/PaperIII/AllFields.lean`, the docstrings of `ncrk_le_Mall` (line 193),
+   `ncrk_le_two_mul_sub_defectAll` (line 242), `defectAnyField_div_log_tendsto` (lines 371–372) and
+   `sliceRank_le_two_mul_sub_defectAll` (lines 392–393). In `FORMALIZATION.md`, the table rows for
+   `M(r)`/`Δ(r)` ("for every field `F`"), for the per-field limit and for Theorem 1.2 (4) in the paper's form.
+   The `AllFields.lean` bullets of the release description.
+   **Issue:** These theorems take their field in `Type`, as `ncrkVals` requires, unlike the `_anyField` forms,
+   which allow any universe. The restriction is disclosed for the definition but not for these statements. The
+   release description does not mention it at all.
+   **Fix:** Write "every field `F` in `Type`" in these places, or add one sentence to note 26 that lists these
+   theorems. Add "(fields and index types in `Type`; see note 26)" to the release-description bullet.
+
+5. **Location:** `lean/PaperIII/AnyExt.lean`, line 27, and `lean/PaperIII/Main.lean`, line 142 ("a
+   compression of `L_{F̄}` of the same size"); the release description, line 27 of the draft ("a minimal
+   compression of `L_K` is written as a polynomial system over `F`").
+   **Issue:** `ncrk_bc_le_of_zero` gives a compression of size at most `b + (n − a)`, because
+   `dim span y_k ≤ b`. Equality holds only a posteriori, by minimality. The phrase in the release description
+   is loose: the compression gives a solution in `K` of a polynomial system over `F`.
+   **Fix:** Write "of at most the same size", and "…gives a solution in `K` of a polynomial system over `F`".
+
+6. **Location:** `FORMALIZATION.md`, table row "Theorem 1.2 (4) in the paper's form".
+   **Issue:** The displayed chain includes `2r − Δ(r) ≤ min(…)`, which `two_mul_sub_defectAll_le_min` proves
+   for `r ≥ 1` only, as in the paper. The row omits this condition. (The first inequality holds for every
+   `r`.)
+   **Fix:** Add "for `r ≥ 1`".
+
+**Observations** (no change required)
+- O1. The paper's abstract (line 65) states that minimal compression size "is invariant under arbitrary field
+  extensions", while the proof of Lemma 2.1 covers `F̄`. `ncrk_bc_eq_any` formalizes the abstract's statement.
+  The descriptions could say so.
+- O2. For an infinite field `K`, `defectAnyField K` (with `crk` over `K̄`) and the version-6 `defectK K` (with
+  `crk` over `K`) agree mathematically, but no lemma identifies them. The drafts present them as separate
+  forms, which is accurate.
+- O3. The `DecidableEq` binders in `ncrkVals`, `exists_ncrk_eq_Mall` and `defectAnyField` are redundant but
+  harmless.
+- O4. Monotonicity of `Mall` is proved, not the paper's strict increase. Item 5 of the Differences already says
+  so.
+
+### Overall verdict: PASS with nits
+
+The two modules state what the record claims: Lemma 2.1 for every field extension, and the paper's `M(r)` and
+`Δ(r)` over all fields (in `Type`) with Theorem 1.2 (1)–(4) and Theorem 1.3 (2) for them. Every proof step
+re-derives correctly. The tree differs from version 6 only as described, and the clean build and axiom output
+are as required. The findings concern documentation and docstring wording, and one presentation gap: the
+exact table is not restated for `Mall`. None affects the correctness of a Lean statement.
+
+---
+
+### Final check: Paper III Sections 3–4 Lean record, version 7
+
+**Scope.** The release package (`SHA256SUMS`, `paper3_lean.tar.gz`, `logs/full/`, `AUDIT.md`,
+`AUDIT_RESOLUTION.md`, `FORMALIZATION.md`, `NOVELTY.md`); the release wrappers (the release description,
+`FORMALIZATION.md`, `NOVELTY.md`, `AUDIT.md`, `AUDIT_RESOLUTION.md`, `LICENSE`, `lakefile.toml`, `lean-toolchain`,
+`SHA256SUMS`); the section of `lean/PaperIII/AllFields.lean` from `bc_span_range` to `defectAll_six`, which the
+audit of the version 7 additions has not seen; the resolution of that audit's six findings and of its
+observation O1; and the documents.
+
+**Method.** Every file was read as text, after unpacking the tarball into an empty folder. The new proofs were
+re-derived by hand against the paper (line 80, the commutative rank over `F̄`; line 133, `M(r)` and `Δ(r)`;
+lines 135–143 and 439, the exact table, `Δ(6) = 2` and the exactness of the threshold `7`; line 163; Lemma 2.1,
+lines 224–229; the abstract, line 65) and against the Mathlib sources at the pinned commit `56a00585`, also read
+as text. Checksums, file lists, diffs against version 6, import lists, line counts, declaration lists and the
+axiom output were checked with small read-only Python tools. No Lean tooling was run and nothing was built.
+
+### (a) Integrity — PASS
+
+- `sha256sum -c SHA256SUMS` passes in the package (89 entries: the tarball, the four documents, and the 84 files
+  of `logs/full/`; every file of the package except `SHA256SUMS` itself is listed) and in the wrappers (8
+  entries).
+- `paper3_lean.tar.gz` unpacks to `lean/` with 42 regular files and no links: the 41 `.lean` files named in
+  `logs/full/DEPS.txt` (40 under `PaperIII/` and `AxiomsCheck/PaperIIIAxioms.lean`) and `lean/DEPS.txt`, which is
+  byte-identical to `logs/full/DEPS.txt`. Owners, modes and dates in the tarball are normalized.
+- Against the version-6 sources (which equal `lean/` of the version-6 tarball, checked), 37 of the 40 version-6
+  files are byte-identical. Only `PaperIII/Main.lean`, `AxiomsCheck/PaperIIIAxioms.lean` and `DEPS.txt` differ, and
+  `PaperIII/AnyExt.lean` and `PaperIII/AllFields.lean` are new.
+  - `Main.lean`: two `public import` lines (`AnyExt`, `AllFields`) and 17 docstring lines, nothing else.
+  - `PaperIIIAxioms.lean`: the 163 version-6 lines are unchanged; 62 `#print axioms` lines are appended.
+  - `DEPS.txt`: the line of `Main.lean` gains `AnyExt.lean` and `AllFields.lean`, and the lines of the two new
+    modules are added.
+- All 41 lines of `DEPS.txt` match the own-module imports of the files (`public import PaperIII.…`), in order;
+  no mismatch. Mathlib imports are not listed, as in version 6.
+- The package's `AUDIT.md`, `AUDIT_RESOLUTION.md`, `FORMALIZATION.md` and `NOVELTY.md` are byte-identical to the
+  wrapper copies. `LICENSE` and `lean-toolchain` are as in version 6; `lakefile.toml` differs from version 6 only
+  in `version = "0.7.0"`, and pins Mathlib at the commit read for this check.
+
+### (b) Build evidence — PASS
+
+- `logs/full/RESULTS.txt` has `rc=0` for all 41 modules, which are exactly the modules of `DEPS.txt`; no module
+  starts before all of its own-module imports have finished.
+- There are 41 `.out` and 41 `.time` files. Every `.out` file is empty except `AxiomsCheck_PaperIIIAxioms.out`.
+  Every `.time` file records `Exit status: 0` and the command `nice -n 19 lean -DElab.async=false
+  -DautoImplicit=false -DrelaxedAutoImplicit=false --threads=1 -o build/….olean -i build/….ilean <module>.lean`.
+- `AxiomsCheck_PaperIIIAxioms.out` has 223 lines, one per `#print axioms` line of the check module and in the
+  same order; each reads "depends on axioms" and lists `[propext, Classical.choice, Quot.sound]` (213 lines) or
+  `[propext, Quot.sound]` (10 lines, among them `bc_span_range`, `altM_map` and `bc_altSp`). No `sorryAx`, no
+  other axiom. Its first 161 lines are identical to the version-6 output.
+- The 223 printed declarations are 222 theorems and the definition `act`. The check module prints all 53
+  theorems of `AllFields.lean` and all 9 theorems of `AnyExt.lean` (the definitions `ncrkVals`, `Mall`,
+  `defectAll`, `FullAll`, `defectAnyField`, `CVar`, `eqnP`, `eqnR`, `compSys` are not printed). Every theorem named
+  in the docstring of `Main.lean` is printed.
+- The logs name no host and no path: the commands use relative paths, and the start line of
+  `logs/full/RESULTS.txt` carries a generic placeholder in place of a host name, as in version 6. Outside the
+  package, the unsanitized record of the same build was compared: it differs only in the host field, the
+  absolute paths in the timing commands and a closing status line, and its source checksums match the tarball
+  (42 of 42).
+
+### (c) The new section of `AllFields.lean` — PASS with nits
+
+Re-derivation, in source order (lines 268–399).
+
+- **`bc_span_range`** (`bc K (span F (range g)) = span K (range fun v => (g v).map (algebraMap F K))` for
+  `g : ι → Matrix m n F`, index types in `Type`, fields in any universe). `bc K L` is by definition the `K`-span
+  of the image of `L` under `A ↦ A.map (algebraMap F K)`.
+  - `≤`: `Submodule.span_le` reduces the claim to `A.map (algebraMap F K) ∈ S` for `A ∈ span F (range g)`, with
+    `S` the right-hand side. This is `Submodule.span_induction` (Mathlib: cases `mem`, `zero`,
+    `add x y hx hy`, `smul a x hx`, matching the case patterns used): a generator `g v` maps to a generator of
+    `S`; `Matrix.map_zero f (h : f 0 = 0)` with `map_zero`; `Matrix.map_add f hf M N` with `map_add`; and
+    `Matrix.map_smulₛₗ f σ r (hf : ∀ a, f (r • a) = σ r • f a) M : (r • M).map f = σ r • M.map f` with
+    `f = σ = algebraMap F K`, whose hypothesis becomes `map_mul` after `smul_eq_mul` on both sides. Then
+    `zero_mem`, `add_mem`, `smul_mem`. Mathematically: the entrywise map is additive and semilinear along
+    `algebraMap`, so it sends the `F`-span of the `g v` into the `K`-span of their images.
+  - `≥`: `span_le` again; each generator is `map_mem_bc K` applied to `g v ∈ span F (range g)`.
+- **`altM_map`, `xM_map`.** The entries of `altM K v` and `xM K v` are casts of integers (`altZ : Fin 3 → Fin 3 →
+  Fin 3 → ℤ`, `wedgeCoef … : ℤ`), so entrywise `algebraMap F K ((z : ℤ) : F) = (z : K)`, the simp lemma
+  `map_intCast` for ring homomorphisms; `ext` and `simp` with `Matrix.map_apply`, `Matrix.of_apply`.
+- **`bc_altSp`, `bc_xSp`.** Unfold `altSp K = span K (range (altM K))` (likewise `xSp`), rewrite with
+  `bc_span_range` (index types `Fin 3`, resp. `Fin 5` and the subtypes of `Finset (Fin 5)`, all in `Type`), and
+  rewrite under the binder with `altM_map` (resp. `xM_map`). Hence `bc K (altSp F) = altSp K` and
+  `bc K (xSp F) = xSp K`.
+- **`FullAll F r w`**: some `L ⊆ Mat_{p×q}(F)` (finite `p q : Type`) with `crk (bc K L) = r` for every field
+  `K : Type` with `[Algebra F K]`, `ncrk L = w` and `card q = w`.
+- **`FullAll.add`**: witness `dsum L₁ L₂` on `p₁ ⊕ p₂`, `q₁ ⊕ q₂`. Commutative rank: `crk_bc_dsum`
+  (`bc_dsum`, then the version-6 `crk_dsum`) gives `crk (bc K L₁) + crk (bc K L₂) = r₁ + r₂`. Minimal compression
+  size: the version-6 `full_dsum (h₁ : ncrk L₁ = card n₁) (h₂ : ncrk L₂ = card n₂) :
+  ncrk (dsum L₁ L₂) = card (n₁ ⊕ n₂)`, its inputs from `ncrk Lᵢ = wᵢ = card qᵢ`, then `Fintype.card_sum`.
+  Columns: `Fintype.card_sum`.
+- **`fullAll_zero`, `fullAll_one`**: `⊤` on `Fin 0`, `Fin 1`; `crk_bc_top F K t` (the base change of `Mat_t(F)`
+  to any extension has `crk = t`), `ncrk_top t`, `Fintype.card_fin`. **`fullAll_alt`**: `altSp F`;
+  `crk (bc K (altSp F)) = crk (altSp K) = 2` (`bc_altSp`, `crk_altSp` over `K`), `ncrk_altSp = 3` over `F`, 3
+  columns. **`fullAll_X`**: `xSp F`; `crk = 6` after every base change (`bc_xSp`, `crk_xSp`), and
+  `ncrk_xSp = card {S : Finset (Fin 5) // #S = 2} = choose 5 2 = 10` (`Fintype.card_finset_len`,
+  `Fintype.card_fin`, and `decide` for `choose 5 2 = 10`).
+- **`fullAll_table`** against `thm12_1_lower` and `Mtable = ![0, 1, 3, 4, 6, 7, 10, 11, 13]`: the nine cases are
+  the constructions of `thm12_1_lower` (`0`, `E`, `Alt₃`, `E ⊕ Alt₃`, `Alt₃ ⊕ Alt₃`, `E ⊕ (Alt₃ ⊕ Alt₃)`, `X`,
+  `E ⊕ X`, `Alt₃ ⊕ X`), with `(r, w)` = `(0, 0)`, `(1, 1)`, `(2, 3)`, `(3, 4)`, `(4, 6)`, `(5, 7)`, `(6, 10)`,
+  `(7, 11)`, `(8, 13)`, which is `Mtable`. (`thm12_1_lower` uses the same spaces up to reindexing; its zero witness
+  is `⊥` on `Fin 0`, the same space as `⊤` on `Fin 0`.)
+- **`le_Mall_of_fullAll`**: for the witness `L`, `ncrk_le_Mall L : ncrk L ≤ Mall (crk (bc F̄ L))`; the condition of
+  `FullAll` at `K = AlgebraicClosure F` (a field in `Type`) gives `crk (bc F̄ L) = r`, and `ncrk L = w`.
+- **`Mall_eq_Mtable`** (`Mall r = Mtable r`, `r : Fin 9`): `Mall r ≤ H₁₂(r) = Mtable r` (`Mall_le_H12`,
+  `H12_eq_Mtable`), and `Mtable r ≤ Mall r` from `fullAll_table ℚ r`. For example `H₁₂(6) = 6 + H₁₂(3) =
+  6 + 3 + H₁₂(1) = 10`.
+- **`exists_eq_Mall_of_fin_nine`**: the witness of `fullAll_table F r`, with `crk` over `F̄` equal to `r` (the
+  `FullAll` condition at `F̄`) and `ncrk L = Mtable r = Mall r` (`Mall_eq_Mtable`).
+- **`defectAll_six`**: `Mall 6 = Mtable 6 = 10`, so `defectAll 6 = 2·6 − 10 = 2` (`omega`).
+
+Statements against docstrings and documents. `Mall` is the paper's `M(r)` (line 133): `ncrkVals r` is the set of
+`ncrk_F(L)` over all fields `F : Type`, all finite index types in `Type` and all `L` with
+`crk (bc (AlgebraicClosure F) L) = r`, which is the paper's `crk(L)` (line 80), and `ncrk_F(L) = ncrk_{F̄}(L_{F̄})`
+by `ncrk_bc_eq`. So `Mall_eq_Mtable` is the exact table of line 137 for the paper's `M` (fields in `Type`),
+`defectAll_six` is `Δ(6) = 2` (line 439), and with `three_le_defectAll` the threshold `r = 7` is exact (line 143).
+With `ncrk_le_Mall`, `exists_eq_Mall_of_fin_nine` also shows that the table holds over each single field in
+`Type`, consistent with the paper's "in every characteristic" (line 135). The docstrings of `Mall_eq_Mtable`,
+`exists_eq_Mall_of_fin_nine`, `defectAll_six` and the module docstring say exactly this. One wording nit:
+Finding 1.
+
+Forbidden constructs: no `sorry`, `admit`, `axiom`, `native_decide` or `set_option` in the new section or
+anywhere in the 41 files. The new section has one `decide` (line 358, `choose 5 2 = 10`, checked by the kernel),
+no attribute, no instance and no hidden or control character.
+
+### (d) Resolution of the audit findings — PASS with nits
+
+The response's list of changed sources is confirmed: the source checksums recorded with the audited build
+(outside the package) differ from the tarball in exactly `AllFields.lean`, `AnyExt.lean`, `Main.lean`,
+`PaperIIIAxioms.lean` and `DEPS.txt`. The 15 new theorems are those of the new section, so 208 + 15 = 223.
+
+1. **Order of the bullets.** Made and correct: in the release description the `AllFields.lean` bullet now follows
+   the bullet on the `_final` forms and reads "from the `_anyField` forms", so "from the following" in the first
+   bullet again points to the `_final` forms.
+2. **Differences, item 3, first bullet.** Made and correct: `AnyExt.lean` and `AllFields.lean` are among the
+   exceptions, with one clause each.
+3. **The exact table and `Mall`.** Made, by proof, and correct (section (c)). The places named by the finding
+   are now true for `Mall` and `defectAll`: the table row "Theorem 1.2 (1), the exact table", the bullet on
+   `thm12_1_lower` in Differences item 3, the release-description bullet on the exact table and the exact-table
+   bullet of `Main.lean`. The new table row, note 26 (third bullet), the `Main.lean` bullet and the release
+   description name the new theorems.
+4. **Fields in `Type`.** Made in the four docstrings (`ncrk_le_Mall`, `ncrk_le_two_mul_sub_defectAll`,
+   `defectAnyField_div_log_tendsto`, `sliceRank_le_two_mul_sub_defectAll`), in the module docstring, in the table
+   rows that quantify over a field and in both release-description bullets. The list in note 26 is incomplete:
+   Finding 2.
+5. **"Of at most the same size".** Made and correct: the module docstring of `AnyExt.lean` (line 27), the comment
+   in the proof of `ncrk_le_ncrk_bc_any`, the `Main.lean` bullet, and the release description ("gives a solution
+   in `K` of a polynomial system over `F`").
+6. **`r ≥ 1`.** Made and correct: the row for Theorem 1.2 (4) in the paper's form states `SR_F(T) ≤ 2r − Δ(r)`
+   and, separately, `2r − Δ(r) ≤ min(…)` for `r ≥ 1`, which is `two_mul_sub_defectAll_le_min`.
+- **O1.** Made and correct: the release description says that the abstract (line 65) states the invariance for
+  arbitrary field extensions and that Lemma 2.1 (lines 224–229) proves the case `K = F̄`.
+
+### (e) Documents — PASS with nits
+
+- **Counts.** 40 library modules (40 files under `PaperIII/`, counting `Main.lean` as version 6 did) and one
+  axiom-check file. 223 declarations = 222 theorems + `act`. 11,865 lines of Lean, recounted over the 41 files
+  with the version-6 convention (version 6: 10,927; plus 285 in `AnyExt.lean`, 572 in `AllFields.lean`, 19 in
+  `Main.lean` and 62 in the check module). The build section of `FORMALIZATION.md` says 41 modules.
+- **Versions and identifiers.** The paper's identifiers, versions 1–5 and the companion record are carried over
+  from version 6 unchanged; the added identifier of version 6, `10.5281/zenodo.25500860`, is the one under which
+  another published record cites version 6 of this record.
+- **"What is new in version 7"**, the six new table rows on `AllFields.lean` and the row on `AnyExt.lean`, the
+  definitions paragraph, and notes 25–26 agree with the sources; every Lean identifier in the three documents
+  exists in the sources or in Mathlib (for example `LinearMap.exists_leftInverse_of_injective`, used by dot
+  notation in `AnyExt.lean`). Two wording nits in note 26: Findings 2 and 3.
+- **Differences.** Item 3 (first and last bullets), item 4 and item 5 are changed as described and are
+  accurate. The two items removed from the not-formalized lists (the limit over every field together with
+  `SR_F(T) ≤ 2r − Δ(r)`, and the equality under non-algebraic extensions; in `FORMALIZATION.md`, the "Field
+  extensions" item) are now formalized (`defectAnyField_div_log_tendsto`, `defectAll_div_log_tendsto`,
+  `sliceRank_le_two_mul_sub_defectAll`, `ncrk_bc_eq_any`), and no remaining text says otherwise.
+- **Claims beyond the sources.** None found in a statement about Lean results. The universe restriction is
+  disclosed for `AllFields.lean` as a whole (module docstring, release description, note 26; see Finding 2 for
+  the list in note 26); the first assertion of Theorem 1.2 (2) and Lemma 4.2 are
+  correctly said not to be stated for `defectAll`. `NOVELTY.md` (version 7 section) claims no novelty for the
+  invariance and describes `AllFields.lean` as the paper's own definitions and statements.
+- **`AUDIT.md` and `AUDIT_RESOLUTION.md`.** Composition as intended: in `AUDIT.md`, Parts 1–12 are those of
+  version 6 except the head (thirteen stages, the Part 13 bullet, "stage 13") and the two references of Part 12
+  to its final clean build, now "the final clean build of that stage (not shipped)" and "the dependency list of
+  that build"; Part 13 is the audit of the version 7 additions with only its headings changed to the style of
+  Part 12. In `AUDIT_RESOLUTION.md`, Parts 1–12 are those of version 6 except the head ("thirteen"), and Part 13
+  is the response with only its heading changed. But the head of `AUDIT.md` describes Part 13 inaccurately:
+  Finding 4.
+
+### (f) Public wording — PASS
+
+No internal name, absolute path, host name, build tag or excluded word occurs in the release description,
+`FORMALIZATION.md`, `NOVELTY.md`, the head and Part 13 of `AUDIT.md`, `AUDIT_RESOLUTION.md`, `LICENSE`,
+`lakefile.toml`, `lean-toolchain`, the logs, or the two new modules and the changed lines of `Main.lean` and
+the check module. The only matches of the excluded words are in the published Parts 1–12 of `AUDIT.md`, in the
+file name of the release description in the wrappers' `SHA256SUMS` (unavoidable, as in version 6), and in
+unchanged version-6 modules (the name of a cast-normalization tactic, and one comment).
+
+### Findings
+
+1. **Location:** `lean/PaperIII/AllFields.lean`, the docstrings of `FullAll` (lines 324–325) and `fullAll_table`
+   (line 362).
+   **Issue:** They say "after every base change", but `FullAll` quantifies only over extension fields
+   `K : Type`. Harmless: only `K = F̄`, a field in `Type`, is used, and the lemmas behind it (`crk_bc_top`,
+   `bc_altSp`, `bc_xSp`, `crk_bc_dsum`) hold for extensions in any universe. But the record otherwise writes
+   "in `Type`" wherever it applies.
+   **Fix:** "after every base change to a field in `Type`".
+
+2. **Location:** `FORMALIZATION.md`, note 26, last bullet (lines 519–522); the response to Finding 4 relies on it.
+   **Issue:** The list of the theorems of `AllFields.lean` that take their field in `Type` omits
+   `ncrk_mem_ncrkVals`, `defectAll_le_defectAnyField`, and the new `FullAll.add`, `fullAll_zero`, `fullAll_one`,
+   `fullAll_alt`, `fullAll_X`, `fullAll_table` and `le_Mall_of_fullAll`. Conversely, "the theorems … that take a
+   field" reads as all of them, while `crk_bc_top`, `ncrk_le_ncrk_dsum`, `map_bc_le`, `bc_dsum`, `crk_bc_dsum`,
+   `ncrk_le_two_mul_crk_bc`, `bc_span_range`, `altM_map`, `bc_altSp`, `xM_map` and `bc_xSp` take fields in any
+   universe.
+   **Fix:** Complete the list, or write: "the theorems whose field enters `ncrkVals`, `defectAnyField` or
+   `FullAll` take it in `Type`; the base-change tools of the module and the `_anyField` forms allow any universe."
+
+3. **Location:** `FORMALIZATION.md`, note 26, first bullet (lines 502–504).
+   **Issue:** "every statement about `Δ(r)` follows from the `_anyField` form for a space at which `M(r)` is
+   attained" is now too broad: `defectAll_six` also needs `Mall 6 ≥ 10` from the witnesses (third bullet), and
+   `defectAll_le_self` comes from `Mat_r(ℚ)`.
+   **Fix:** "every lower bound on `Δ(r)` of Theorem 1.2 (1)–(3) follows from …".
+
+4. **Location:** `AUDIT.md`, head (lines 28–36).
+   **Issue:** (i) The bullet for Part 13 says that it covers the paper's `M(r)` and `Δ(r)` "with the exact table".
+   Part 13 in fact reports the exact table for `Mall` as not proved (its Finding 3); the proof, the section of
+   `AllFields.lean` from `bc_span_range` to `defectAll_six`, was added afterwards and is described only in Part 13
+   of `AUDIT_RESOLUTION.md`, which does not say that the audit has not seen it (Part 1 of `AUDIT_RESOLUTION.md`
+   used the heading "Additions after the audit" for such a case). (ii) The caveat "File and line references in
+   Parts 1–12 refer to the sources and documentation as they stood at that stage" leaves out Part 13, whose counts
+   and line numbers are those of the audited draft (`AllFields.lean` of 433 lines, 208 printed declarations, 47
+   new theorems, 11,708 lines, the line numbers in its Finding 4, "no `decide`"), not those of the release (572
+   lines, 223 declarations, 62 new theorems, 11,865 lines; `fullAll_X` uses `decide`).
+   **Fix:** Write "Parts 1–13" in the caveat, describe Part 13 as the audit of a draft of stage 13, and add one
+   sentence, in the head or in Part 13 of `AUDIT_RESOLUTION.md`, that the exact table for the paper's `M` was
+   proved after the audit, in response to its Finding 3, and was not seen by that audit.
+
+### Observations (no change required)
+
+- The response lists the changes to `AllFields.lean` as "new section and docstrings"; the file also gains the
+  import of `ExactTable`, which the response names under `DEPS.txt`.
+- `xM_map` and `bc_xSp` use `Classical.choice`, while `bc_span_range`, `altM_map` and `bc_altSp` use only
+  `propext` and `Quot.sound`. Both are within the standard axioms.
+
+### Overall verdict: PASS with nits
+
+The package is intact and consistent with its build logs, and the tree differs from version 6 only as described.
+The new section of `AllFields.lean` re-derives correctly: the base change of `Alt₃` and `X(2, 5)` is the same
+space over the extension, the witnesses of `thm12_1_lower` keep their commutative rank under base change, and
+hence `Mall r = Mtable r` for `r ≤ 8`, attained over every field in `Type`, and `defectAll 6 = 2`. These are the
+paper's exact table and `Δ(6) = 2` for its `M` over all fields, with no named input and only the standard axioms.
+The six findings and O1 of the audit are resolved as the response says. The four findings above concern wording
+in a docstring, in note 26 and in the head of `AUDIT.md`; none affects a Lean statement or proof.

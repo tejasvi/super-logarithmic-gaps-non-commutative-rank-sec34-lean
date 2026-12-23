@@ -4,10 +4,11 @@ Paper: "Super-Logarithmic Gaps for Non-Commutative Rank, Dimension-Dependent Bou
 the Multilinear Partition-Rank Constant 2^d" (Zenodo 10.5281/zenodo.25458155). Toolchain: Lean 4.35.0,
 Mathlib `56a00585`. A standalone package (namespace `PaperIII`) that depends only on Mathlib.
 
-`AxiomsCheck/PaperIIIAxioms.lean` prints the axioms of 161 declarations: the theorems listed in
+`AxiomsCheck/PaperIIIAxioms.lean` prints the axioms of 223 declarations: the theorems listed in
 `PaperIII/Main.lean`, together with the helper results `ilog_tower`, `ilog_strictMono`, `blowup_aux`,
 `krylov_invariant`, `krylov_ker`, `exists_pencil`, `exists_normal_form_dim`, `finrank_map_add_one_le`,
-`finrank_bc_le` and the definition `act`.
+`finrank_bc_le`, the definition `act`, and every theorem of `AnyExt.lean` and `AllFields.lean` (added in
+version 7).
 Each uses only the standard axioms: `[propext, Classical.choice, Quot.sound]`, or for some only
 `[propext, Quot.sound]`. The sources contain no `sorry`, no `axiom`, no `native_decide` and no
 `set_option`.
@@ -45,6 +46,17 @@ The paper's commutative rank of a matrix space `L` over `F` is the largest rank 
 Theorem 1.2 (1); `H12_eq_Mtable` (`ExactTable.lean`) proves `H₁₂(r) = Mtable r` for `r ≤ 8`.
 `PaperIII/DimBounds.lean` defines `krylov P Q`, the span of the images of all `Pᵏ Q`.
 
+`PaperIII/AnyExt.lean` defines `compSys a b B`, the equations of a compression for a family `B = (B_l)` of
+matrices over `F` (`eqnP`, `eqnR`; unknowns `CVar`): vectors `uᵢ` (`i < a`) and `y_k` (`k < b`), coefficients
+`c_{lik}` and a matrix `V` with `B_l uᵢ = ∑_k c_{lik} y_k` and `V U = I_a`. `PaperIII/AllFields.lean` defines:
+- `ncrkVals r` — the values `ncrk_F(L)` of the matrix spaces `L` over a field `F` with `crk(L_{F̄}) = r`, over
+  all fields `F` and all index types (fields and index types in `Type`);
+- `Mall r` — the supremum of `ncrkVals r`, the paper's `M(r)` ("over all fields and matrix formats"); it is
+  attained (`exists_ncrk_eq_Mall`);
+- `defectAll r` — `2r − Mall r`, the paper's `Δ(r)` (the paper defines it for `r ≥ 1`; here `defectAll 0 = 0`);
+- `defectAnyField F r` — the least defect `2r − ncrk_F(L)` over the matrix spaces `L` over one field `F` with
+  `crk(L_{F̄}) = r`.
+
 `PaperIII/LinSpace.lean` defines the same three notions for spaces of linear maps between
 finite-dimensional spaces (`lcrk`, `LIsComp`, `lncrk`), together with `lcol`, the span of the images. It
 proves that they agree with the matrix definitions (`crk_eq_lcrk`, `ncrk_eq_lncrk`) and are invariant under
@@ -78,9 +90,15 @@ Every input that a theorem takes as an argument is listed in the third column.
 | Lemma 2.1, base extension: `ncrk_K(L_K) ≤ ncrk_F(L)` for every field extension `K/F` | `ncrk_bc_le` (`AnyField.lean`) | none |
 | Lemma 2.1, descent: `ncrk_F(L) ≤ ncrk_K(L_K)` for every algebraic extension `K/F` (the filtration argument) | `ncrk_le_ncrk_bc`, `blowup`, `blowup_aux` (`AnyField.lean`) | none |
 | Lemma 2.1 without `PR_F`: `ncrk_F(L) = ncrk_K(L_K)` for every algebraic extension `K/F`, in particular `ncrk_F(L) = ncrk(L)` (`K = F̄`) | `ncrk_bc_eq` (`AnyField.lean`) | none |
+| Lemma 2.1 for every field extension: `ncrk_F(L) = ncrk_K(L_K)` for every extension `K/F`, algebraic or not (known, [FR04, Corollary 3]; the paper proves the algebraic case) | `ncrk_le_ncrk_bc_any`, `ncrk_bc_eq_any`; `exists_zero_algebraicClosure`, `exists_zero_compSys`, `ncrk_bc_le_of_zero` (`AnyExt.lean`) | none |
 | The bounds of Theorem 1.2 (1)–(3) for matrix spaces over every field `F`, finite or infinite, with no named input: with `r = crk(L)` the commutative rank over `F̄`, `ncrk_F(L) ≤ H₁₂(r)`; `ncrk_F(L) ≤ 2r − 3` for `r ≥ 7`; `ncrk_F(L) ≤ 2r − ⌊(log₂ r)/3⌋ − 1 − 1_{r ≥ 7}` for `r ≥ 1`; `2r − ncrk_F(L) ≥ c_κ ∏_{j=1}^{κ} log₂^{(j)} r` for `r ≥ R_κ`, in particular for `r ≥ T_{κ+4}`; the bound through `log₂*` for `r > T_5` | `ncrk_le_H12_anyField`, `ncrk_le_two_mul_sub_three_anyField`, `ncrk_log_bound_anyField`, `ncrk_superlog_anyField`, `ncrk_superlog_tower_anyField`, `ncrk_logstar_anyField` (`AnyField.lean`) | none |
 | Theorem 1.2 (4), the covering step: a compression of the slice pencil of size `p + q` covers `T` by `p + q` rank-1 slices, so `SR_F(T) ≤ ncrk_F(M)`, over every field | `sliceRank_le_ncrk` (`SliceRank.lean`) | none |
 | Theorem 1.2 (4) over every field `F`, with no named input: with `r = max_{x ∈ F̄^a} rank M(x)`, `SR_F(T) ≤ H₁₂(r)`; `SR_F(T) ≤ 2r − 3` for `r ≥ 7`; `SR_F(T) ≤ 2r − ⌊(log₂ r)/3⌋ − 1 − 1_{r ≥ 7}` for `r ≥ 1`; `SR_F(T) ≤ 2r − c_K ∏_{j=1}^{K} log₂^{(j)} r` for `r ≥ R_K`, in particular for `r ≥ T_{K+4}`; and the bound through `log₂*` for `r > T_5` | `sliceRank_le_H12`, `sliceRank_le_two_mul_sub_three`, `sliceRank_log_bound`, `sliceRank_superlog`, `sliceRank_superlog_tower`, `sliceRank_logstar` (`SliceRank.lean`), with `genRank_eq_crk` | none |
+| `M(r)` and `Δ(r) = 2r − M(r)` over all fields and matrix formats, with `crk` over `F̄`: `M(r)` is attained, `M(0) = 0`, `r ≤ M(r) ≤ H₁₂(r) ≤ 2r`, `M` is monotone, and `ncrk_F(L) ≤ 2r − Δ(r)` for every field `F` in `Type` | `Mall`, `defectAll`, `exists_ncrk_eq_Mall`, `Mall_zero`, `le_Mall`, `Mall_le_H12`, `Mall_le_two_mul`, `Mall_mono`, `ncrk_le_two_mul_sub_defectAll` (`AllFields.lean`) | none |
+| Theorem 1.2 (1), the exact table for the paper's `M` over all fields: `M(r) = Mtable r` for `r ≤ 8`, attained over every field `F` in `Type` with `crk` over `F̄`; hence `Δ(6) = 2`, so the threshold `r = 7` of `Δ(r) ≥ 3` is exact for this `Δ` | `Mall_eq_Mtable`, `exists_eq_Mall_of_fin_nine`, `defectAll_six`; the witnesses of `thm12_1_lower` after every base change: `fullAll_table`, `bc_altSp`, `bc_xSp`, `bc_span_range` (`AllFields.lean`) | none |
+| Theorem 1.2 (1)–(3) for `Δ` over all fields: `Δ(r) ≥ 3` for `r ≥ 7`; `Δ(r) ≥ ⌊(log₂ r)/3⌋ + 1 + 1_{r ≥ 7}` for `r ≥ 1`; `Δ(r) ≥ c_K ∏_{j=1}^{K} log₂^{(j)} r` for `r ≥ R_K`, in particular for `r ≥ T_{K+4}`; the bound through `log₂*` for `r > T_5`; and `Δ(r)/log r → ∞` | `three_le_defectAll`, `defectAll_log`, `defectAll_superlog`, `defectAll_superlog_tower`, `defectAll_logstar`, `defectAll_div_log_tendsto` (`AllFields.lean`) | none |
+| Theorem 1.2 (3), `Δ(r)/log r → ∞`, over every field `F` in `Type`, finite or infinite, for the least defect `2r − ncrk_F(L)` of the matrix spaces `L` over `F` with `crk(L_{F̄}) = r` | `defectAnyField_div_log_tendsto`, from `defectAll_le_defectAnyField` (`AllFields.lean`) | none |
+| Theorem 1.2 (4) in the paper's form, over every field `F` in `Type`: `SR_F(T) ≤ 2r − Δ(r)`, and `2r − Δ(r) ≤ min(H₁₂(r), 2r − ⌊(log₂ r)/3⌋ − 1 − 1_{r ≥ 7})` for `r ≥ 1`, with `r = max_{x ∈ F̄^a} rank M(x)` and `Δ` over all fields | `sliceRank_le_two_mul_sub_defectAll`, `sliceRank_le_Mall`, `two_mul_sub_defectAll_le_min` (`AllFields.lean`) | none |
 | Theorem 1.2 (1), the lower bounds behind the exact table: over every field `K` and for each `r ≤ 8`, a matrix space with `crk = r` and `ncrk = M(r)`, `M(0..8) = (0, 1, 3, 4, 6, 7, 10, 11, 13)` (so `M(r) ≥ Mtable r`, and `Δ(6) ≤ 2`) | `thm12_1_lower` (`TableLowerC.lean`; tools in `TableLowerA.lean`, `TableLowerB.lean`) | none |
 | Theorem 1.2 (1), the exact table: both halves together, `H₁₂(r) = M(r)` for `r ≤ 8`, so `ncrk_F(L) ≤ M(r)` over every field with `crk(L) = r` over `F̄`, and `M(r)` is attained over every field; in particular `Δ(6) = 2`, so the threshold `r = 7` of `Δ(r) ≥ 3` is exact | `exact_table`, `H12_eq_Mtable` (`ExactTable.lean`) | none |
 | Theorem 1.4 (1) over an infinite field: `dim L ≤ 2` gives `ncrk L = crk L` | `ncrk_eq_crk_of_finrank_le_two`, via `ncrk_le_of_pencil` (`DimBounds.lean`) | none (infinite field) |
@@ -100,6 +118,7 @@ Every input that a theorem takes as an argument is listed in the third column.
 | Theorem 1.2 (1) for matrix spaces over an infinite field | `ncrk_le_H12_inf` (`Main.lean`) | the base cases `r = 4` (earlier paper; proved from the classification by `ncrkBound_four`), `r = 5` (Proposition 3.3; proved from the classification by `ncrkBound_five`), `r = 8` (Proposition 3.5; proved from the classification and `r = 4` by `ncrkBound_eight`), `r = 12` (Proposition 3.5; proved from the classification and `r = 4` by `ncrkBound_twelve`) |
 | Theorem 1.2 (2) for matrix spaces over an infinite field: the first assertion, and `ncrk(L) ≤ 2r − ⌊(log₂ r)/3⌋ − 1 − 1_{r ≥ 7}` | `spaceBound_step`, `ncrk_log_bound`, `ncrk_log_bound_all` (`LogGap.lean`) | for `spaceBound_step`: none (besides `D ≥ 1` and the hypothesis `SpaceBound K D r₀` of the assertion); for the bound: the base cases `r = 4, 5, 8, 12` of Theorem 1.2 (1) |
 | Theorem 1.3 (2), all five lower bounds on `δ_M`, for an abstract `M`: `δ_M(r) ≥ max(2, s₂(r))` for `r ≥ 2`; `δ_M(8) ≥ 4`; `δ_M(2^k) ≥ 6` for `k ≥ 4`; `δ_M(r) ≥ 2⌊(log₂ r)/3⌋ + 1` for `r ≥ 4`; `δ_M(r) ≥ c_K ∏_{j=1}^{K} log₂^{(j)} r` for `r ≥ 4 R_K` | `deltaM_ge_s2`, `deltaM_eight` (`DeltaM.lean`); `deltaM_pow` (`DeltaMTwo.lean`); `deltaM_ge_log` (`DeltaM.lean`); `deltaM_superlog` (`DeltaMTwo.lean`), `deltaM_superlog_of` (`Main.lean`) | `M` monotone and `M ≤ H₁₂` (`deltaM_eight` uses only `M ≤ H₁₂`; `deltaM_superlog` uses `M(t) ≤ 2t` in place of `M ≤ H₁₂`); for the logarithmic bound, Theorem 1.2 (2)'s bound on `2t − M(t)`; for `deltaM_superlog`, Theorem 1.2 (3)'s bound on `2t − M(t)`; for `deltaM_superlog_of`, `t ≤ M(t)`, the first assertion of Theorem 1.2 (2) and `Bootstrap` for `Δ(t) = 2t − M(t)` (it derives `M(t) ≤ 2t`, `Δ(t) ≤ t` and `Δ(t) ≥ 3` for `t ≥ 7`) |
+| Theorem 1.3 (2), the five lower bounds on `δ_M` for the paper's `M` (`Mall`, over all fields): `δ_M(r) ≥ max(2, s₂(r))` for `r ≥ 2`; `δ_M(8) ≥ 4`; `δ_M(2^k) ≥ 6` for `k ≥ 4`; `δ_M(r) ≥ 2⌊(log₂ r)/3⌋ + 1` for `r ≥ 4`; `δ_M(r) ≥ c_K ∏_{j=1}^{K} log₂^{(j)} r` for `r ≥ 4 R_K` | `deltaMall_ge_s2`, `deltaMall_eight`, `deltaMall_pow`, `deltaMall_ge_log`, `deltaMall_superlog` (`AllFields.lean`), from the abstract results with `M = Mall` | none |
 
 Supporting results:
 - `exists_common` (`Generic.lean`): over an infinite field, finitely many rank conditions, each satisfied
@@ -152,7 +171,9 @@ itself is proved over every infinite field (`alt3Classification`, note 20), so t
 (`FinalForms.lean`) take no named input. Lemma 2.1 (without `PR_F`, note 21) carries the `_final` forms of
 the bounds of Theorem 1.2 (1)–(3) at `K = F̄` down to matrix spaces over every field `F` (the `_anyField`
 forms). The limit `Δ(r)/log r → ∞` is stated for the least defect over one infinite field
-(`defectK_div_log_tendsto_final`) and has no `_anyField` form. The covering step `sliceRank_le_ncrk` (note 22)
+(`defectK_div_log_tendsto_final`), for the paper's `Δ` over all fields (`defectAll_div_log_tendsto`) and for the
+least defect over each single field, finite or infinite (`defectAnyField_div_log_tendsto`); see note 26.
+Lemma 2.1 itself holds for every field extension (`ncrk_bc_eq_any`, note 25). The covering step `sliceRank_le_ncrk` (note 22)
 turns the `_anyField` forms into the bounds of Theorem 1.2 (4) for slice rank.
 
 The abstract-`Δ` results of Theorem 1.2 (2) (`defect_ge_log`, ...) remain. Alongside them,
@@ -464,6 +485,43 @@ hypothesis `SpaceBound K D 0` fails at the zero space, so nothing is lost.
     - Over every field: `dim_{F̄} L_{F̄} ≤ dim_F L` (`finrank_bc_le`), and Lemma 2.1 (`ncrk_bc_eq`) carries the
       bounds to `ncrk_F(L)`.
 
+25. **Lemma 2.1 for every field extension** (`AnyExt.lean`). `AnyField.lean` gives `ncrk_K(L_K) ≤ ncrk_F(L)`
+    for every extension and the reverse inequality for algebraic ones. For an arbitrary extension `K/F`:
+    - Fix a basis `B = (B_l)` of `L`. A minimal compression `(U, Y)` of `L_K`, with `a = dim U` and
+      `b = dim Y`, gives a solution in `K` of `compSys a b B` (`exists_zero_compSys`): bases `uᵢ` of `U` and
+      `y_k` of `Y`, the coefficients of `B_l uᵢ` in the `y_k`, and a left inverse `V` of `U`
+      (`LinearMap.exists_leftInverse_of_injective`).
+    - The ideal generated by `compSys a b B` is proper, since its members vanish at that point. By Hilbert's
+      Nullstellensatz (`MvPolynomial.vanishingIdeal_zeroLocus_eq_radical`, which allows any algebraically
+      closed `F`-algebra as the field of points) it has a zero in `F̄` (`exists_zero_algebraicClosure`).
+    - A zero in an extension `E` gives a compression of `L_E` of size at most `b + (n − a)`
+      (`ncrk_bc_le_of_zero`): `V U = I_a` makes the `uᵢ` linearly independent, and span induction over the
+      generators of `L_E` and of `span uᵢ` shows that `L_E` maps `span uᵢ` into `span y_k`.
+    - Hence `ncrk_F(L) ≤ ncrk_{F̄}(L_{F̄}) ≤ ncrk_K(L_K)`, the first step by `ncrk_le_ncrk_bc`.
+26. **`M(r)` and `Δ(r)` over all fields** (`AllFields.lean`).
+    - `ncrkVals r` is bounded by `2r` (`ncrk_F(L) ≤ H₁₂(r) ≤ 2r`, from the `_anyField` form) and nonempty
+      (`Mat_r(ℚ)`, with `crk_bc_top`). So its supremum `Mall r` is attained (`Nat.sSup_mem`), and every
+      lower bound on `Δ(r)` of Theorem 1.2 (1)–(3) follows from the `_anyField` form for a space at which `M(r)`
+      is attained.
+    - `r ≤ M(r)` comes from `Mat_r(ℚ)` (`ncrk_top`). Monotonicity uses `L ⊕ Mat_1(F)` for a space `L` at which
+      `M(r)` is attained: base change commutes with the direct sum (`bc_dsum`), so `crk` over `F̄` is `r + 1`
+      (`crk_dsum`), and a compression `(U, Y)` of `L₁ ⊕ L₂` restricts to the compression
+      `({u : (u, 0) ∈ U}, π₁ Y)` of `L₁`, which is not larger (`ncrk_le_ncrk_dsum`).
+    - The exact table for `Mall`: the witnesses of `thm12_1_lower` (direct sums of `Mat_1`, `Alt₃` and `X(2, 5)`)
+      keep their commutative rank under every base change, since the base change of `Alt₃` or `X(2, 5)` over `F`
+      is the same space over the extension (`bc_altSp`, `bc_xSp`) and base change commutes with direct sums
+      (`fullAll_table`). With `Mall ≤ H₁₂` and `H12_eq_Mtable` this gives `Mall r = Mtable r` for `r ≤ 8`.
+    - The limit `Δ(r)/log r → ∞` is derived as `defect_div_log_tendsto` is, from the bound with `K = 2`.
+      `defectAnyField F r ≥ Δ(r)` gives the limit over each single field.
+    - The `δ_M` bounds are the abstract results with `M = Mall`: their inputs `M` monotone, `M ≤ H₁₂`,
+      `M(t) ≤ 2t` and the bounds of Theorem 1.2 (2)–(3) on `2t − M(t)` are proved here.
+    - The first assertion of Theorem 1.2 (2) and Lemma 4.2 are not stated for `defectAll`; the bounds that the
+      paper derives from them are.
+    - In `ncrkVals`, fields and index types range over `Type`. The theorems whose field enters `ncrkVals`,
+      `defectAnyField` or `FullAll` take it in `Type`; the base-change tools of the module (`crk_bc_top`,
+      `ncrk_le_ncrk_dsum`, `map_bc_le`, `bc_dsum`, `crk_bc_dsum`, `ncrk_le_two_mul_crk_bc`, `bc_span_range`,
+      `altM_map`, `bc_altSp`, `xM_map`, `bc_xSp`) and the `_anyField` forms allow any universe.
+
 ## Differences from the paper
 
 1. **`δ_M` bounds.** All except `deltaM_superlog` assume `M ≤ H₁₂` (Theorem 1.2 (1)), while the paper's
@@ -480,10 +538,12 @@ hypothesis `SpaceBound K D 0` fails at the zero space, so nothing is lost.
      (`spaceBound_step`).
 3. **One field.**
    - Matrix-space statements are over one field `K`, and `crk` is the largest rank over `K`, except the
-     statements of `AnyField.lean`, `SliceRank.lean` and `DimBounds.lean`: Lemma 2.1, `genRank_eq_crk` and
-     `finrank_bc_le` relate a space over `F` to its base change to an extension `K`, the `_anyField` forms take
-     a matrix space over any field `F` and its commutative rank over `F̄`, and the slice-rank bounds take a
-     tensor over any field `F` and `r = max_{x ∈ F̄^a} rank M(x)`.
+     statements of `AnyField.lean`, `SliceRank.lean`, `DimBounds.lean`, `AnyExt.lean` and `AllFields.lean`:
+     Lemma 2.1, `genRank_eq_crk` and `finrank_bc_le` relate a space over `F` to its base change to an extension
+     `K`, the `_anyField` forms take a matrix space over any field `F` and its commutative rank over `F̄`, the
+     slice-rank bounds take a tensor over any field `F` and `r = max_{x ∈ F̄^a} rank M(x)`, `ncrk_bc_eq_any`
+     relates a space over `F` to its base change to any extension, and the statements of `AllFields.lean` range
+     over all fields `F` in `Type`, with the commutative rank over `F̄`.
    - `thm12_1_lower` takes `crk` over the field of the witnesses itself. Over an algebraically closed field
      this is the paper's lower bound for `M(r)`.
    - Lemma 3.1, Lemma 4.1, Lemma 4.2, Proposition 3.3, Lemma 3.4, Proposition 3.5, the normal form
@@ -505,11 +565,12 @@ hypothesis `SpaceBound K D 0` fails at the zero space, so nothing is lost.
      `ncrk_bc_eq`, and the `_anyField` forms state the bounds of Theorem 1.2 (1)–(3) for matrix spaces over
      every field `F`, with `crk` and the bounds as in the paper. The identity `PR_F(L) = ncrk_F(L)` is not formalized.
    - The paper's `M(r)` ranges over all fields. The `_anyField` forms bound `ncrk_F(L)` for every field `F`
-     and every `L` with `crk(L) = r`, the commutative rank being taken over `F̄` as in the paper.
+     and every `L` with `crk(L) = r`, the commutative rank being taken over `F̄` as in the paper. `Mall`
+     (`AllFields.lean`) is this `M(r)`, with fields and index types in `Type`.
 4. **Theorem 1.2 (4).** The paper states `SR_F(T) ≤ 2r − Δ(r)`, with `Δ(r) = 2r − M(r)` and `M(r)` the
-   largest `ncrk` over all fields. This form is not stated, since `M(r)` over all fields is not defined here.
-   The bounds of Theorem 1.2 (4) that follow from it (`H₁₂(r)`, `2r − 3` for `r ≥ 7`, the logarithmic bound
-   and the bound through `c_K`) are stated directly, together with the forms for `r ≥ T_{K+4}` and through
+   largest `ncrk` over all fields. This form is `sliceRank_le_two_mul_sub_defectAll` (`AllFields.lean`). The
+   bounds of Theorem 1.2 (4) that follow from it (`H₁₂(r)`, `2r − 3` for `r ≥ 7`, the logarithmic bound
+   and the bound through `c_K`) are also stated directly, together with the forms for `r ≥ T_{K+4}` and through
    `log₂*`. Its content for one tensor, `SR_F(T) ≤ ncrk_F(M) = ncrk(M)` with `crk(M) = r`, is
    `sliceRank_le_ncrk` together with `ncrk_bc_eq` and `genRank_eq_crk`.
 5. **Abstract `Δ` and `M`.**
@@ -520,6 +581,9 @@ hypothesis `SpaceBound K D 0` fails at the zero space, so nothing is lost.
      - monotonicity (the paper shows `M` is strictly increasing);
      - `t ≤ M(t)`, i.e. `Δ(t) ≤ t`, from the scalar spaces;
      - the bounds of Theorem 1.2 listed in the table.
+   - For the paper's `M` (`Mall`) these inputs are proved, so the `δ_M` bounds hold for it (`deltaMall_*`), and
+     Theorem 1.2 (1)–(3) for the paper's `Δ` are `three_le_defectAll`, `defectAll_log`, `defectAll_superlog`
+     and their consequences.
 
 6. **The classification of spaces of commutative rank at most 2.** The intermediate theorems take it as the
    named input `Alt3Classification K`: every matrix space `X` over `K` with `crk X = 2` and `ncrk X = 3` is of
@@ -554,8 +618,6 @@ hypothesis `SpaceBound K D 0` fails at the zero space, so nothing is lost.
   finite field `F` they are not needed for the bounds of Theorem 1.2 (1)–(4) and Theorem 1.4 (1)–(2): those
   are obtained over `F̄` and carried to `F` by Lemma 2.1 (the `_anyField` forms, and for slice rank
   `SliceRank.lean`).
-- **Field extensions:** the equality `ncrk_K(L_K) = ncrk_F(L)` for non-algebraic `K/F` (only `≤` is proved,
-  `ncrk_bc_le`).
 - **Theorem 1.2 (2) and Lemma 2.1:** the identity `PR_F(L) = ncrk_F(L)` (cited by the paper; partition
   rank is not defined here). The identity `ncrk_F(L) = ncrk(L)` is formalized (`ncrk_bc_eq`).
 - **Elsewhere in the paper:** Theorem 1.3 (1), the partition-rank bound of Theorem 1.3 (2)
@@ -569,5 +631,5 @@ itself, with its own definitions, so that it stays standalone.
 
 ## Build
 
-Clean from-scratch build of 39 modules: 38 under `PaperIII/` and `AxiomsCheck/PaperIIIAxioms.lean`.
+Clean from-scratch build of 41 modules: 40 under `PaperIII/` and `AxiomsCheck/PaperIIIAxioms.lean`.
 All compile without error and with no compiler messages, apart from the `#print axioms` output (`logs/`).

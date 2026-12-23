@@ -20,6 +20,8 @@ public import PaperIII.SliceRank
 public import PaperIII.TableLowerC
 public import PaperIII.DimBounds
 public import PaperIII.ExactTable
+public import PaperIII.AnyExt
+public import PaperIII.AllFields
 
 /-!
 # Paper III, Sections 3–4 (with parts of Sections 2 and 5): summary
@@ -134,6 +136,23 @@ Formalized (no hypotheses beyond the stated ones):
   `ncrk_eq_crk_of_finrank_le_two_anyField`, `ncrk_le_of_finrank_le_three_anyField`.
 * Spaces of linear maps — `lncrk_map_arrowCongr` (invariance of `ncrk` under changes of basis) and
   `SpaceBound.lin` (transfer of bounds from matrix spaces to spaces of linear maps).
+* Lemma 2.1 for every field extension (`AnyExt.lean`): `ncrk_K(L_K) = ncrk_F(L)` for every extension `K/F`,
+  algebraic or not (`ncrk_bc_eq_any`; the inequality `ncrk_le_ncrk_bc_any`). A minimal compression of `L_K` is a
+  solution in `K` of a polynomial system over `F` (`compSys`), which then has a solution in `F̄` by Hilbert's
+  Nullstellensatz (`exists_zero_algebraicClosure`); that solution gives a compression of `L_{F̄}` of at most the
+  same size (`ncrk_bc_le_of_zero`).
+* `M(r)` and `Δ(r)` over all fields (`AllFields.lean`): `Mall r`, the largest `ncrk_F(L)` over all fields `F` and
+  all matrix spaces `L` over `F` with `crk(L_{F̄}) = r` (fields and index types in `Type`), and
+  `defectAll r = 2r − Mall r`. `M(r)` is attained (`exists_ncrk_eq_Mall`), `r ≤ M(r) ≤ H₁₂(r)` (`le_Mall`,
+  `Mall_le_H12`), and `M` is monotone (`Mall_mono`). The exact table holds for this `M`: `Mall_eq_Mtable`
+  (`M(r) = Mtable r` for `r ≤ 8`), `exists_eq_Mall_of_fin_nine` (attained over every field) and `defectAll_six`
+  (`Δ(6) = 2`).
+  Theorem 1.2 (1)–(3) for `Δ`: `three_le_defectAll`, `defectAll_log`, `defectAll_superlog`,
+  `defectAll_superlog_tower`, `defectAll_logstar` and `defectAll_div_log_tendsto` (`Δ(r)/log r → ∞`); the limit
+  for the least defect over each single field: `defectAnyField_div_log_tendsto`. Theorem 1.2 (4) in the paper's
+  form: `sliceRank_le_two_mul_sub_defectAll` (`SR_F(T) ≤ 2r − Δ(r)`) and `two_mul_sub_defectAll_le_min`.
+  Theorem 1.3 (2) (a)–(e) for the paper's `M`: `deltaMall_ge_s2`, `deltaMall_eight`, `deltaMall_pow`,
+  `deltaMall_ge_log`, `deltaMall_superlog`.
 -/
 
 @[expose] public section
